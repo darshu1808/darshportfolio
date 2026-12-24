@@ -1,117 +1,173 @@
 'use client'
-import React from 'react'
+import React, { useState } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, Check, Copy } from 'lucide-react'
 import Link from 'next/link'
 import { useContent } from '@/context/ContentContext'
 
 export default function About() {
   const { content } = useContent()
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50 })
+  const [copied, setCopied] = useState(false)
+
+  const email = content.settings?.email || 'darshanpandav2@gmail.com'
+  const siteName = content.settings?.siteName || 'Darsh Pandav'
+
+  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    const px = (e.clientX - r.left) / r.width
+    const py = (e.clientY - r.top) / r.height
+    setTilt({
+      rx: (0.5 - py) * 14,
+      ry: (px - 0.5) * 14,
+      gx: px * 100,
+      gy: py * 100,
+    })
+  }
+
+  const resetTilt = () => setTilt({ rx: 0, ry: 0, gx: 50, gy: 50 })
+
+  const copyEmail = () => {
+    navigator.clipboard?.writeText(email).catch(() => {})
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1800)
+  }
+
+  const executiveKpis = [
+    { value: '450%', label: 'Peak Monthly Sales Lift', note: 'House of Falafel' },
+    { value: '₹32L+', label: 'Single-Month Flagship Rev', note: 'Multi-Outlet Scale' },
+    { value: '12M+', label: 'Campaign Audience Reach', note: 'Organic + Paid' },
+    { value: '100+', label: 'Creators Orchestrated', note: 'Launch Activation' },
+  ]
 
   return (
-    <section id="about" className="relative w-full py-20 md:py-28 lg:py-36 px-5 sm:px-8 z-10 text-[#111111]">
-      <div className="max-w-7xl mx-auto">
-        <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          {/* Left — Overlapping Editorial Portrait Card */}
-          <motion.div
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7 }}
-            className="lg:col-span-5 relative max-w-sm sm:max-w-md mx-auto lg:mx-0 w-full"
-          >
-            <div className="relative aspect-[4/5] rounded-[32px] overflow-hidden border border-black/15 bg-[#181C15] shadow-[0_28px_60px_rgba(17,17,17,0.16)]">
+    <section id="about" className="relative w-full py-24 md:py-36 px-5 sm:px-8 lg:px-14 z-10 text-[#111111]">
+      <div className="max-w-[1440px] mx-auto">
+        {/* Top editorial divider row */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-5 mb-12 md:mb-16 border-b border-black/15 text-[11px] font-mono uppercase tracking-[0.22em] text-[#111111]/60">
+          <span>01 / Executive Profile</span>
+          <span>Brand Strategy &amp; AI Growth</span>
+          <span>{content.settings?.location || 'Surat, India'}</span>
+        </div>
+
+        {/* Asymmetric Manifesto Split */}
+        <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+          {/* Left: Monumental Statement + Hairline Ledger */}
+          <div className="lg:col-span-7 space-y-10">
+            <motion.h2
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-4xl sm:text-5xl md:text-6xl xl:text-[4.4rem] font-normal tracking-[-0.035em] leading-[1.02] text-[#111111]"
+            >
+              I turn cultural attention into{' '}
+              <span className="font-editorial text-[1.12em] font-normal">
+                measurable market share
+              </span>{' '}
+              — uniting creative taste, paid performance &amp; AI velocity.
+            </motion.h2>
+
+            <div className="max-w-xl space-y-4 text-sm sm:text-base text-[#111111]/72 leading-relaxed whitespace-pre-line border-l-2 border-[#D2FF00] pl-5">
+              {content.about?.description}
+            </div>
+
+            {/* Direct Executive Actions (zero friction for recruiters/CMOs) */}
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <Link
+                href="/projects"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#141812] hover:bg-[#D2FF00] text-white hover:text-[#111111] text-xs font-bold uppercase tracking-[0.16em]"
+              >
+                <span>Read Flagship Dossier</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </Link>
+              <button
+                onClick={copyEmail}
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-full border border-black/20 hover:border-[#111111] text-[#111111] text-xs font-mono uppercase tracking-wider"
+              >
+                {copied ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copied ? 'Email Copied' : email}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Right: Interactive 3D Tilting Portrait Monolith */}
+          <div className="lg:col-span-5 scene-3d flex justify-center lg:justify-end">
+            <div
+              onMouseMove={handleMove}
+              onMouseLeave={resetTilt}
+              style={{
+                transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+                ['--gx' as any]: `${tilt.gx}%`,
+                ['--gy' as any]: `${tilt.gy}%`,
+              }}
+              className="cube-3d relative w-full max-w-sm aspect-[4/5] rounded-[28px] overflow-hidden bg-[#141812] shadow-[0_40px_90px_rgba(17,17,17,0.22)] cursor-pointer select-none"
+            >
               {content.about?.profileImage ? (
                 <img
                   src={content.about.profileImage}
-                  alt={content.settings?.siteName || 'Darsh Pandav'}
-                  className="w-full h-full object-cover"
+                  alt={siteName}
+                  className="w-full h-full object-cover scale-[1.03]"
                 />
               ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center text-white">
-                  <span className="font-display text-6xl text-[#D2FF00]">DP</span>
+                <div className="w-full h-full flex items-center justify-center font-display text-7xl text-[#D2FF00]">
+                  DP
                 </div>
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-6 text-white">
-                <h4 className="font-display uppercase text-2xl sm:text-3xl tracking-tight">
-                  {content.settings?.siteName || 'Darsh Pandav'}
-                </h4>
-                <p className="font-editorial text-lg text-[#D2FF00] mt-0.5">
-                  {content.settings?.siteTitle || 'Digital Growth Strategist'}
+
+              {/* Live Mouse-Tracked Specular Glare */}
+              <div className="glare-overlay absolute inset-0 pointer-events-none transition-opacity duration-300" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent pointer-events-none" />
+
+              {/* Floating Depth Meta */}
+              <div
+                style={{ transform: 'translateZ(36px)' }}
+                className="absolute top-5 left-5 right-5 flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em] text-white/80"
+              >
+                <span className="px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/15">
+                  3D Monolith
+                </span>
+                <span className="px-2.5 py-1 rounded-full bg-[#D2FF00] text-[#111111] font-bold">
+                  Open to Lead
+                </span>
+              </div>
+
+              <div
+                style={{ transform: 'translateZ(42px)' }}
+                className="absolute bottom-6 left-6 right-6 text-white"
+              >
+                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#D2FF00] mb-1">
+                  Brand Manager &amp; Strategist
+                </p>
+                <p className="font-display uppercase text-3xl sm:text-4xl leading-none tracking-tight">
+                  {siteName}
                 </p>
               </div>
             </div>
+          </div>
+        </div>
 
-            {/* Subtle floating lime stat sticker */}
-            <div className="hidden sm:flex flex-col items-center justify-center absolute -bottom-5 -right-5 w-28 h-28 rounded-full bg-[#D2FF00] text-[#111111] shadow-xl rotate-6 border border-black/10">
-              <span className="font-display text-3xl leading-none">
-                {content.hero?.stats?.[0]?.value || '2+'}
-              </span>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-center leading-tight mt-1 px-2">
-                {content.hero?.stats?.[0]?.label || 'Years Exp'}
-              </span>
-            </div>
-          </motion.div>
-
-          {/* Right — Editorial Copy */}
-          <motion.div
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7, delay: 0.1 }}
-            className="lg:col-span-7"
-          >
-            <span className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.22em] text-[#111111]/60 mb-4">
-              <span className="w-2 h-2 rounded-full bg-[#D2FF00] border border-black/30" />
-              {content.about?.tagline || 'About Me'}
-            </span>
-
-            <h2 className="font-display uppercase text-4xl sm:text-5xl lg:text-6xl leading-[0.94] tracking-[-0.02em] mb-6 text-[#111111]">
-              {content.about?.title || 'Beyond Marketing. Into Brand Building'}
-            </h2>
-
-            <p className="text-[#111111]/72 text-sm sm:text-base md:text-lg leading-relaxed whitespace-pre-line mb-8 max-w-2xl">
-              {content.about?.description}
-            </p>
-
-            {/* Stats Row */}
-            <div className="grid grid-cols-3 gap-3 sm:gap-5 mb-8">
-              {(content.about?.stats || []).map((stat: any, i: number) => (
-                <div
-                  key={i}
-                  className="p-4 sm:p-5 rounded-2xl bg-white/65 border border-black/10 backdrop-blur-sm"
-                >
-                  <div className="font-display text-3xl sm:text-4xl text-[#111111] leading-none">
-                    {stat.value}
-                  </div>
-                  <div className="text-[10px] sm:text-xs font-mono uppercase tracking-wider text-[#111111]/55 mt-1.5">
-                    {stat.label}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Skill Tags */}
-            <div className="flex flex-wrap gap-2 mb-8">
-              {(content.about?.skills || []).map((skill: string, i: number) => (
-                <span
-                  key={i}
-                  className="px-4 py-1.5 rounded-full border border-black/15 bg-white/50 text-xs font-semibold text-[#111111]/85 hover:bg-[#D2FF00] hover:border-[#D2FF00] transition-colors"
-                >
-                  {skill}
-                </span>
-              ))}
-            </div>
-
-            <Link
-              href="/projects"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#141812] hover:bg-[#D2FF00] text-white hover:text-[#111111] text-xs font-bold uppercase tracking-[0.16em]"
+        {/* Naked Hairline Executive KPI Ledger (BMW / Apple Annual Report Style) */}
+        <div className="mt-20 md:mt-24 pt-10 border-t border-black/15 grid grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
+          {executiveKpis.map((kpi, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.06 }}
+              className="group space-y-2 border-t-2 border-transparent hover:border-[#D2FF00] pt-4 transition-colors"
             >
-              <span>Explore Case Studies</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </Link>
-          </motion.div>
+              <div className="font-display text-5xl sm:text-6xl xl:text-7xl tracking-tight leading-none text-[#111111]">
+                {kpi.value}
+              </div>
+              <div className="text-xs sm:text-sm font-semibold text-[#111111]/85">
+                {kpi.label}
+              </div>
+              <div className="text-[11px] font-mono uppercase tracking-widest text-[#111111]/45">
+                {kpi.note}
+              </div>
+            </motion.div>
+          ))}
         </div>
       </div>
     </section>

@@ -1,68 +1,42 @@
 'use client'
 import React from 'react'
-import { motion } from 'framer-motion'
-import { Briefcase, GraduationCap } from 'lucide-react'
 import { useContent } from '@/context/ContentContext'
 
 export default function Timeline() {
   const { content } = useContent()
-  const timeline = content.timeline || {}
-  const items = timeline.items || []
+  const items = content.timeline?.items || []
 
   if (items.length === 0) return null
 
   return (
-    <section className="relative w-full py-20 md:py-28 px-5 sm:px-8 z-10 border-t border-black/10 text-[#111111]">
-      <div className="max-w-5xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="text-center mb-14 md:mb-18"
-        >
-          <span className="inline-block text-xs font-mono uppercase tracking-[0.22em] text-[#111111]/55 mb-3">
-            {timeline.tagline || 'Journey'}
-          </span>
-          <h2 className="font-display uppercase text-4xl sm:text-5xl md:text-6xl leading-[0.94]">
-            {timeline.title || 'My Timeline'}
-          </h2>
-          <p className="text-[#111111]/60 text-sm sm:text-base max-w-xl mx-auto mt-3">
-            {timeline.description || 'A chronological journey through my education and professional experience.'}
-          </p>
-        </motion.div>
+    <section className="relative w-full py-24 md:py-32 px-5 sm:px-8 lg:px-14 z-10 text-[#111111] border-t border-black/15">
+      <div className="max-w-[1440px] mx-auto">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-5 mb-12 border-b border-black/15 text-[11px] font-mono uppercase tracking-[0.22em] text-[#111111]/60">
+          <span>06 / Track Record</span>
+          <span>Selected Experience &amp; Education</span>
+        </div>
 
-        <div className="divide-y divide-black/12 border-y border-black/12">
+        <div className="divide-y divide-black/15 border-b border-black/15">
           {items.map((item: any, index: number) => (
-            <motion.div
+            <div
               key={index}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.06 }}
-              className="group grid md:grid-cols-12 gap-4 py-7 sm:py-9 px-3 sm:px-5 hover:bg-[#D2FF00]/25 transition-colors rounded-xl"
+              className="group grid md:grid-cols-12 gap-4 py-8 px-2 sm:px-4 hover:bg-[#D2FF00] transition-colors duration-300"
             >
-              <div className="md:col-span-3 flex items-center gap-3">
-                <span className="px-3 py-1 rounded-full bg-[#141812] text-[#D2FF00] text-xs font-mono font-bold">
-                  {item.year}
-                </span>
-                {item.type === 'education' ? (
-                  <GraduationCap className="w-4 h-4 text-[#111111]/60" />
-                ) : (
-                  <Briefcase className="w-4 h-4 text-[#111111]/60" />
-                )}
+              <div className="md:col-span-2 font-mono text-sm font-bold text-[#111111]/70 group-hover:text-[#111111]">
+                {item.year}
               </div>
               <div className="md:col-span-4">
-                <h3 className="font-bold text-lg sm:text-xl text-[#111111]">
+                <h3 className="font-display uppercase text-2xl sm:text-3xl tracking-tight leading-none text-[#111111]">
                   {item.title}
                 </h3>
-                <p className="font-editorial text-lg text-[#111111]/70">
+                <p className="font-editorial text-xl text-[#111111]/70 mt-1">
                   {item.subtitle}
                 </p>
               </div>
-              <div className="md:col-span-5 text-sm text-[#111111]/68 leading-relaxed">
+              <div className="md:col-span-6 text-sm sm:text-base text-[#111111]/72 group-hover:text-[#111111] leading-relaxed">
                 {item.description}
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>

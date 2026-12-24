@@ -175,6 +175,38 @@
   color: #111111;
 }
 
+/* Executive Interactive 3D Utilities */
+.scene-3d {
+  perspective: 1400px;
+}
+
+.cube-3d {
+  transform-style: preserve-3d;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cube-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: visible;
+  border: 1px solid rgba(210, 255, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.glare-overlay {
+  background: radial-gradient(
+    circle at var(--gx, 50%) var(--gy, 50%),
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(210, 255, 0, 0.08) 30%,
+    transparent 65%
+  );
+}
+
 *:focus-visible {
   outline: none;
   box-shadow: 0 0 0 2px #D2FF00, 0 0 0 4px #141812;

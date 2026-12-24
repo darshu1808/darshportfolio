@@ -1,110 +1,137 @@
 'use client'
-import React from 'react'
-import { motion } from 'framer-motion'
-import { Share2, PenTool, Target, Wand2, Bot, TrendingUp, ArrowUpRight } from 'lucide-react'
+import React, { useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { ArrowUpRight } from 'lucide-react'
 import { useContent } from '@/context/ContentContext'
 
-const iconMap: Record<string, any> = {
-  Share2,
-  PenTool,
-  Target,
-  Wand2,
-  Bot,
-  TrendingUp,
-}
-
-const fallbackServices = [
-  { icon: 'Share2', title: 'Social Media Management', desc: 'End-to-end community building and brand presence that converts followers into loyal customers.' },
-  { icon: 'PenTool', title: 'Content Strategy', desc: 'Data-driven content pillars and editorial calendars that maximize engagement and reach.' },
-  { icon: 'Target', title: 'Meta Ads', desc: 'Precision-targeted Facebook & Instagram campaigns designed for maximum ROAS.' },
-  { icon: 'Wand2', title: 'Creative Direction', desc: 'Visual storytelling and brand aesthetics that align with premium market standards.' },
-  { icon: 'Bot', title: 'AI Automation', desc: 'Cutting-edge AI workflows that scale your marketing output 10x faster.' },
-  { icon: 'TrendingUp', title: 'Growth Strategy', desc: 'Comprehensive roadmaps for sustainable market dominance and brand scaling.' },
+const executiveCapabilities = [
+  {
+    code: '01',
+    title: 'Brand Positioning & Architecture',
+    outcome: 'Category Differentiation',
+    detail: 'Turning commoditized products into unmistakable cultural brands — narrative frameworks, verbal identity, and executive launch playbooks.',
+  },
+  {
+    code: '02',
+    title: 'Full-Funnel Performance Media',
+    outcome: 'Revenue & ROAS Scale',
+    detail: 'Precision Meta Ads & hyper-local demand engines engineered around contribution margin, CAC efficiency, and measurable footfall or online sales.',
+  },
+  {
+    code: '03',
+    title: 'Short-Form Video & Culture Systems',
+    outcome: '12M+ Organic Reach',
+    detail: 'High-retention Reels, brand commercials, and creator-led launch ecosystems designed for how modern audiences actually discover and buy.',
+  },
+  {
+    code: '04',
+    title: 'AI-Native Creative Operations',
+    outcome: '10× Production Velocity',
+    detail: 'Agentic workflows, rapid creative testing, and automated insight mining that compress campaign turnaround without sacrificing human taste.',
+  },
+  {
+    code: '05',
+    title: 'Influencer & Launch Orchestration',
+    outcome: '100+ Creators Activated',
+    detail: 'Turning outlet openings, product drops, and regional expansions into city-wide cultural moments that sell out before discount pricing.',
+  },
 ]
 
 export default function Services() {
   const { content } = useContent()
-  const items = content.services?.items?.length ? content.services.items : fallbackServices
+  const [hoveredIdx, setHoveredIdx] = useState<number>(0)
+
+  const list = content.services?.items?.length >= 4
+    ? content.services.items.map((item: any, i: number) => ({
+        code: `0${i + 1}`,
+        title: item.title,
+        outcome: executiveCapabilities[i]?.outcome || 'Commercial Impact',
+        detail: item.desc,
+      }))
+    : executiveCapabilities
+
+  const active = list[hoveredIdx] || list[0]
 
   return (
-    <section id="services" className="relative w-full py-20 md:py-28 lg:py-36 px-5 sm:px-8 z-10 text-[#111111]">
-      <div className="max-w-7xl mx-auto">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 md:mb-16">
-          <div>
-            <span className="inline-block text-xs font-mono uppercase tracking-[0.22em] text-[#111111]/55 mb-3">
-              {content.services?.tagline || 'Services'}
-            </span>
-            <h2 className="font-display uppercase text-5xl sm:text-6xl lg:text-7xl leading-[0.9]">
-              What I{' '}
-              <span className="font-editorial lowercase font-normal text-5xl sm:text-6xl lg:text-7xl">
-                actually do
-              </span>
-            </h2>
-          </div>
-          <p className="text-[#111111]/65 text-sm sm:text-base max-w-md">
-            {content.services?.description || 'Comprehensive digital solutions designed to elevate your brand and drive measurable growth.'}
-          </p>
+    <section id="services" className="relative w-full py-24 md:py-36 px-5 sm:px-8 lg:px-14 z-10 text-[#111111] border-t border-black/15">
+      <div className="max-w-[1440px] mx-auto">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-5 mb-12 border-b border-black/15 text-[11px] font-mono uppercase tracking-[0.22em] text-[#111111]/60">
+          <span>03 / Mandate &amp; Capabilities</span>
+          <span>Hover to inspect executive outcome</span>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
-          {items.map((service: any, index: number) => {
-            const Icon = iconMap[service.icon] || TrendingUp
-            const isDark = index % 2 === 1
-            return (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.06 }}
-                className={`group relative p-7 sm:p-8 rounded-[28px] border flex flex-col justify-between min-h-[240px] transition-all duration-300 hover:-translate-y-1.5 ${
-                  isDark
-                    ? 'topo-dark text-white border-white/10 hover:border-[#D2FF00]/60'
-                    : 'bg-white/75 text-[#111111] border-black/12 hover:bg-[#D2FF00] hover:border-[#D2FF00]'
-                }`}
-              >
-                <div className="flex items-start justify-between">
-                  <div
-                    className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
-                      isDark
-                        ? 'bg-[#D2FF00] text-[#111111]'
-                        : 'bg-[#141812] text-[#D2FF00]'
-                    }`}
-                  >
-                    <Icon className="w-5 h-5" />
+        <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+          {/* Left: Full-Width Hairline Interactive Index (Zero Card Clutter!) */}
+          <div className="lg:col-span-8 divide-y divide-black/15 border-b border-black/15">
+            {list.map((item: any, i: number) => {
+              const isActive = i === hoveredIdx
+              return (
+                <button
+                  key={i}
+                  onMouseEnter={() => setHoveredIdx(i)}
+                  onFocus={() => setHoveredIdx(i)}
+                  onClick={() => setHoveredIdx(i)}
+                  className={`w-full text-left py-6 sm:py-8 px-2 sm:px-4 flex items-center justify-between gap-4 transition-all duration-300 ${
+                    isActive ? 'bg-[#141812] text-white rounded-2xl px-5 sm:px-7' : 'hover:pl-5'
+                  }`}
+                >
+                  <div className="flex items-baseline gap-4 sm:gap-7">
+                    <span
+                      className={`font-mono text-xs ${
+                        isActive ? 'text-[#D2FF00]' : 'text-[#111111]/45'
+                      }`}
+                    >
+                      {item.code}
+                    </span>
+                    <span className="font-display uppercase text-2xl sm:text-4xl xl:text-5xl tracking-tight leading-none">
+                      {item.title}
+                    </span>
                   </div>
-                  <span
-                    className={`text-xs font-mono ${
-                      isDark ? 'text-white/40' : 'text-black/40'
+                  <ArrowUpRight
+                    className={`w-5 h-5 sm:w-6 sm:h-6 shrink-0 transition-transform ${
+                      isActive ? 'text-[#D2FF00] translate-x-1 -translate-y-1' : 'text-[#111111]/35'
                     }`}
-                  >
-                    0{index + 1}
-                  </span>
+                  />
+                </button>
+              )
+            })}
+          </div>
+
+          {/* Right: Sticky Sculptural Outcome Preview */}
+          <div className="lg:col-span-4 lg:sticky lg:top-28 scene-3d">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={hoveredIdx}
+                initial={{ opacity: 0, rotateY: -10, y: 12 }}
+                animate={{ opacity: 1, rotateY: 0, y: 0 }}
+                exit={{ opacity: 0, rotateY: 10, y: -12 }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                className="topo-dark text-white rounded-[28px] p-8 min-h-[300px] flex flex-col justify-between shadow-2xl border border-white/10"
+              >
+                <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-[0.2em]">
+                  <span className="text-[#D2FF00]">Mandate {active.code}</span>
+                  <span className="text-white/45">Outcome Focus</span>
                 </div>
 
-                <div className="mt-8">
-                  <h3 className="font-display uppercase text-2xl sm:text-3xl tracking-tight leading-tight mb-2">
-                    {service.title}
-                  </h3>
-                  <p
-                    className={`text-sm leading-relaxed ${
-                      isDark ? 'text-white/65' : 'text-black/70'
-                    }`}
-                  >
-                    {service.desc}
+                <div className="my-8 space-y-3">
+                  <div className="font-editorial text-4xl sm:text-5xl text-[#D2FF00] leading-tight">
+                    {active.outcome}
+                  </div>
+                  <p className="text-sm sm:text-base text-white/75 leading-relaxed">
+                    {active.detail}
                   </p>
                 </div>
 
-                <div className="mt-5 flex justify-end">
-                  <ArrowUpRight
-                    className={`w-5 h-5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
-                      isDark ? 'text-[#D2FF00]' : 'text-[#111111]'
-                    }`}
-                  />
-                </div>
+                <a
+                  href="#contact"
+                  className="inline-flex items-center justify-between px-5 py-3 rounded-full bg-white/10 hover:bg-[#D2FF00] hover:text-[#111111] text-xs font-bold uppercase tracking-widest transition-colors"
+                >
+                  <span>Discuss This Mandate</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </a>
               </motion.div>
-            )
-          })}
+            </AnimatePresence>
+          </div>
         </div>
       </div>
     </section>
