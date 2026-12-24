@@ -23,15 +23,15 @@ export default function Home() {
       <Navigation />
       <main className="relative w-full flex flex-col min-h-screen z-10 overflow-x-hidden">
         <Hero />
-        <About />
-        <Timeline />
-        <Services />
         <Brands />
         <CaseStudies />
         <ContentShowcase />
+        <About />
+        <Services />
         <Workflow />
-        <Testimonials />
+        <Timeline />
         <Skills />
+        <Testimonials />
         <Contact id="contact" />
       </main>
     </>

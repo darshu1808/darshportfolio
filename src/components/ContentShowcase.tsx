@@ -1,232 +1,314 @@
 'use client'
-import React, { useRef, useState, useCallback, useEffect } from 'react'
-import { motion, useInView } from 'framer-motion'
+import React, { useMemo, useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { ChevronLeft, ChevronRight, Play, X, ArrowUpRight } from 'lucide-react'
+import Link from 'next/link'
 import { useContent } from '@/context/ContentContext'
-import { Volume2, VolumeX, Play, Pause, ChevronLeft, ChevronRight } from 'lucide-react'
 
-// Single Row with 3-item carousel
-function ContentRow({
-  items,
-  label,
-  accentColor,
-  aspectRatio
-}: {
-  items: any[],
-  label: string,
-  accentColor: string,
-  aspectRatio: 'vertical' | 'verticalVideo' | 'horizontal'
-}) {
-  const rowRef = useRef<HTMLDivElement>(null)
-  const videoRef = useRef<HTMLVideoElement>(null)
-  const isInView = useInView(rowRef, { amount: 0.3, once: false })
-  const [centerIndex, setCenterIndex] = useState(0)
-  const [isPlaying, setIsPlaying] = useState(true)
-  const [isMuted, setIsMuted] = useState(false)
-  const [key, setKey] = useState(0)
-
-  if (items.length === 0) return null
-
-  const nextSlide = useCallback(() => {
-    setCenterIndex(prev => (prev + 1) % items.length)
-    setKey(prev => prev + 1)
-  }, [items.length])
-
-  const prevSlide = useCallback(() => {
-    setCenterIndex(prev => (prev - 1 + items.length) % items.length)
-    setKey(prev => prev + 1)
-  }, [items.length])
-
-  const togglePlayPause = useCallback(() => {
-    setIsPlaying(prev => !prev)
-  }, [])
-
-  const toggleMute = useCallback(() => {
-    setIsMuted(prev => !prev)
-  }, [])
-
-  // Control video play/pause and mute
-  useEffect(() => {
-    if (videoRef.current) {
-      if (isPlaying && isInView) {
-        videoRef.current.play().catch(() => {})
-      } else {
-        videoRef.current.pause()
-      }
-      videoRef.current.muted = isMuted
-    }
-  }, [isPlaying, isMuted, isInView])
-
-  // Get 3 items: left (-1), center (0), right (+1)
-  const getVisibleItems = () => {
-    const result = []
-    for (let offset = -1; offset <= 1; offset++) {
-      let idx = centerIndex + offset
-      // Wrap around
-      if (idx < 0) idx = items.length + idx
-      if (idx >= items.length) idx = idx - items.length
-      result.push({ ...items[idx], position: offset, originalIndex: idx })
-    }
-    return result
-  }
-
-  const visibleItems = getVisibleItems()
-
-  // Dimensions - Responsive sizes for mobile and desktop
-  const dims = aspectRatio === 'vertical'
-    ? { containerClass: 'w-[180px] h-[225px] md:w-[240px] md:h-[300px]', centerClass: 'w-[220px] h-[275px] md:w-[300px] md:h-[375px]', width: 320 }
-    : aspectRatio === 'verticalVideo'
-    ? { containerClass: 'w-[160px] h-[284px] md:w-[240px] md:h-[427px]', centerClass: 'w-[200px] h-[356px] md:w-[300px] md:h-[533px]', width: 300 }
-    : { containerClass: 'w-[200px] h-[113px] md:w-[380px] md:h-[213px]', centerClass: 'w-[260px] h-[146px] md:w-[480px] md:h-[270px]', width: 400 }
-
-  return (
-    <div
-      ref={rowRef}
-      className="py-8 md:py-12"
-      style={{ opacity: isInView ? 1 : 0.4, transition: 'opacity 0.5s ease' }}
-    >
-      <div className={`relative flex items-center justify-center ${aspectRatio?.includes('vertical') ? 'h-[450px] md:h-[700px]' : 'h-[300px] md:h-[600px]'}`}>
-        {/* Heading above center box */}
-        <div className="absolute left-1/2 -translate-x-1/2 z-40 text-center" style={{ top: aspectRatio === 'verticalVideo' ? '12px' : (aspectRatio === 'vertical' ? '10px' : '18px') }}>
-          <h3 className={`text-lg md:text-2xl lg:text-3xl font-medium ${accentColor}`}>{label}</h3>
-        </div>
-        {/* Prev Button */}
-        <button
-          onClick={prevSlide}
-          className="absolute left-2 md:left-4 z-50 w-8 h-8 md:w-10 md:h-10 rounded-full bg-white/10 border border-white/10 flex items-center justify-center hover:bg-white/20 transition-all"
-        >
-          <ChevronLeft className="w-4 h-4 md:w-6 md:h-6 text-white/70" />
-        </button>
-
-        {/* 3 Cards Container */}
-        <div className="relative flex items-center justify-center gap-2 md:gap-4" style={{ width: dims.width }}>
-          {visibleItems.map((item: any) => {
-            const isCenter = item.position === 0
-            const isLeft = item.position === -1
-
-            return (
-              <motion.div
-                key={`${item.id}-${key}`}
-                className={`absolute transition-all duration-500 ease-out ${
-                  isCenter ? dims.centerClass : dims.containerClass
-                } ${isCenter ? 'z-30 scale-100' : 'z-10 scale-75 opacity-40 blur-[1px]'}`}
-                animate={{
-                  left: isCenter ? '50%' : isLeft ? '15%' : '85%',
-                  x: isCenter ? '-50%' : '-50%',
-                  scale: isCenter ? 1 : 0.75,
-                  opacity: isCenter ? 1 : 0.4,
-                  zIndex: isCenter ? 30 : 10
-                }}
-              >
-                <div className="w-full h-full rounded-2xl overflow-hidden border-2 border-white/10 bg-black shadow-2xl">
-                  {item.type === 'video' ? (
-                    <video
-                      ref={isCenter ? videoRef : null}
-                      src={item.url}
-                      loop
-                      playsInline
-                      muted={isMuted}
-                      autoPlay={isCenter && isPlaying && isInView}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <img src={item.url} alt="" className="w-full h-full object-cover" loading="lazy" />
-                  )}
-
-                  {/* Mute Button - Center Only */}
-                  {item.type === 'video' && isCenter && (
-                    <button
-                      onClick={toggleMute}
-                      className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/60 backdrop-blur-sm flex items-center justify-center z-40 hover:bg-black/80 transition-all"
-                    >
-                      {isMuted ? <VolumeX className="w-4 h-4 text-white" /> : <Volume2 className="w-4 h-4 text-white" />}
-                    </button>
-                  )}
-
-                  {/* Play/Pause Button - Center Only */}
-                  {item.type === 'video' && isCenter && (
-                    <button
-                      onClick={togglePlayPause}
-                      className="absolute bottom-3 right-3 w-8 h-8 rounded-full bg-black/60 backdrop-blur-sm flex items-center justify-center z-40 hover:bg-black/80 transition-all"
-                    >
-                      {isPlaying ? <Pause className="w-4 h-4 text-white" /> : <Play className="w-4 h-4 text-white" />}
-                    </button>
-                  )}
-
-                  {/* Caption */}
-                  {item.caption && isCenter && (
-                    <div className="absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/70 to-transparent">
-                      <p className="text-white text-xs line-clamp-2">{item.caption}</p>
-                    </div>
-                  )}
-                </div>
-              </motion.div>
-            )
-          })}
-        </div>
-
-        {/* Next Button */}
-        <button
-          onClick={nextSlide}
-          className="absolute right-2 md:right-4 z-50 w-8 h-8 md:w-10 md:h-10 rounded-full bg-white/10 border border-white/10 flex items-center justify-center hover:bg-white/20 transition-all"
-        >
-          <ChevronRight className="w-4 h-4 md:w-6 md:h-6 text-white/70" />
-        </button>
-      </div>
-
-      {/* Dots */}
-      <div className="flex justify-center gap-1 md:gap-1.5 mt-3 md:mt-4">
-        {items.map((_: any, i: number) => (
-          <button
-            key={i}
-            onClick={() => { setCenterIndex(i); setIsPlaying(true); setKey(prev => prev + 1) }}
-            className={`transition-all duration-300 ${
-              centerIndex === i ? 'w-5 h-1.5 bg-white rounded-full' : 'w-1.5 h-1.5 bg-white/30 rounded-full hover:bg-white/50'
-            }`}
-          />
-        ))}
-      </div>
-    </div>
-  )
+interface MediaCard {
+  id: string
+  url: string
+  type: 'video' | 'image'
+  caption?: string
+  projectSlug?: string
 }
 
 export default function ContentShowcase() {
   const { content } = useContent()
-  const showcase = content.contentShowcase || {}
+  const [activeOffset, setActiveOffset] = useState(0)
+  const [lightboxItem, setLightboxItem] = useState<MediaCard | null>(null)
 
-  const verticalReels = showcase.verticalReels || []
-  const horizontalReels = showcase.horizontalReels || []
-  const verticalPosts = showcase.verticalPosts || []
-  const horizontalPosts = showcase.horizontalPosts || []
-  const labels = showcase.labels || {}
+  // Gather vertical reels & images from BOTH contentShowcase and projects so the fanned deck is always rich
+  const cards = useMemo<MediaCard[]>(() => {
+    const collected: MediaCard[] = []
+    const showcase = (content as any).contentShowcase || {}
 
-  const hasContent = verticalReels.length > 0 || horizontalReels.length > 0 || verticalPosts.length > 0 || horizontalPosts.length > 0
+    ;(showcase.verticalReels || []).forEach((r: any, i: number) => {
+      const url = typeof r === 'string' ? r : r?.url
+      if (url) collected.push({ id: `sc-v-${i}`, url, type: 'video', caption: r?.caption })
+    })
+    ;(showcase.verticalPosts || []).forEach((p: any, i: number) => {
+      const url = typeof p === 'string' ? p : p?.url
+      if (url) collected.push({ id: `sc-p-${i}`, url, type: p?.type === 'video' ? 'video' : 'image', caption: p?.caption })
+    })
 
-  if (!hasContent) return null
+    ;((content as any).projects?.items || []).forEach((proj: any) => {
+      const slug = proj.slug || proj.id
+      ;(proj.verticalReels || []).forEach((r: any, i: number) => {
+        const url = typeof r === 'string' ? r : r?.url
+        if (url && !collected.some((c) => c.url === url)) {
+          collected.push({ id: `pr-${slug}-v-${i}`, url, type: 'video', caption: r?.caption || proj.title, projectSlug: slug })
+        }
+      })
+      ;(proj.gallery || []).forEach((img: string, i: number) => {
+        if (img && !collected.some((c) => c.url === img)) {
+          collected.push({ id: `pr-${slug}-g-${i}`, url: img, type: 'image', caption: proj.title, projectSlug: slug })
+        }
+      })
+    })
+
+    // Ensure at least 5 visual slots for graceful fan aesthetics
+    return collected
+  }, [content])
+
+  const total = cards.length
+  const visibleCount = Math.min(5, total)
+
+  const fannedCards = useMemo(() => {
+    if (total === 0) return []
+    const result: Array<{ card: MediaCard; slot: number }> = []
+    const half = Math.floor(visibleCount / 2)
+    for (let s = -half; s < visibleCount - half; s++) {
+      const idx = (activeOffset + s + total * 10) % total
+      result.push({ card: cards[idx], slot: s })
+    }
+    return result
+  }, [cards, total, activeOffset, visibleCount])
+
+  const socials = content.contact?.socials || [
+    { label: 'Instagram', url: '#' },
+    { label: 'LinkedIn', url: '#' },
+    { label: 'Email', url: `mailto:${content.settings?.email || 'darsh@example.com'}` },
+    { label: 'WhatsApp', url: '#' },
+  ]
+
+  // Fan geometry directly inspired by Lando Norris "WHAT'S UP ON SOCIALS" screenshot
+  const getFanStyle = (slot: number) => {
+    const map: Record<number, { x: string; y: number; rotate: number; scale: number; z: number }> = {
+      [-2]: { x: '-165%', y: 54, rotate: -18, scale: 0.78, z: 10 },
+      [-1]: { x: '-88%', y: 18, rotate: -9, scale: 0.9, z: 20 },
+      [0]: { x: '0%', y: -12, rotate: 0, scale: 1.04, z: 30 },
+      [1]: { x: '88%', y: 18, rotate: 9, scale: 0.9, z: 20 },
+      [2]: { x: '165%', y: 54, rotate: 18, scale: 0.78, z: 10 },
+    }
+    return map[slot] || map[0]
+  }
 
   return (
-    <section className="relative w-full py-16 px-3 md:px-4 z-10 overflow-hidden">
-      <div className="absolute inset-0 bg-dark" />
-      <div className="absolute inset-0 opacity-[0.015]" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)', backgroundSize: '32px 32px' }} />
+    <section
+      id="socials"
+      className="relative w-full py-24 md:py-32 px-5 sm:px-8 overflow-hidden bg-[#F3F4F0] text-[#111111]"
+    >
+      {/* Signature Acid-Lime Bottom Horizon Glow (Lando Norris Screenshot) */}
+      <div className="lime-bottom-glow absolute inset-x-0 bottom-0 h-[55%] pointer-events-none" />
 
-      <div className="max-w-6xl mx-auto relative">
+      {/* Delicate wavy lines */}
+      <div className="absolute inset-0 topo-light opacity-60 pointer-events-none" />
+
+      <div className="max-w-6xl mx-auto relative z-10">
+        {/* Mixed Condensed + Serif Italic Headline */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-12"
+          transition={{ duration: 0.7 }}
+          className="text-center mb-12 md:mb-16"
         >
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-display font-bold mb-3">
-            Content <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-purple-400 to-white">Showcase</span>
+          <h2 className="font-display uppercase text-5xl sm:text-6xl md:text-7xl lg:text-[5.5rem] leading-[0.88] tracking-[-0.02em] text-[#111111]">
+            WHAT&apos;S UP
+            <span className="block font-sans font-extrabold tracking-[-0.04em] text-4xl sm:text-5xl md:text-6xl lg:text-7xl mt-1">
+              ON SOCIALS
+            </span>
           </h2>
-          <p className="text-white/40 text-sm md:text-base">High-converting creatives designed for maximum retention.</p>
         </motion.div>
 
-        <ContentRow items={verticalReels} label={labels.verticalReels || "Vertical Videos"} accentColor="text-purple-400" aspectRatio="verticalVideo" />
-        <ContentRow items={horizontalReels} label={labels.horizontalReels || "Horizontal Videos"} accentColor="text-blue-400" aspectRatio="horizontal" />
-        <ContentRow items={verticalPosts} label={labels.verticalPosts || "Vertical Posts"} accentColor="text-pink-400" aspectRatio="vertical" />
-        <ContentRow items={horizontalPosts} label={labels.horizontalPosts || "Horizontal Posts"} accentColor="text-emerald-400" aspectRatio="horizontal" />
+        {/* Fanned 9:16 Card Deck */}
+        {total > 0 ? (
+          <div className="relative h-[360px] sm:h-[430px] md:h-[500px] flex items-center justify-center my-6">
+            {/* Desktop side loop controls */}
+            {total > 1 && (
+              <>
+                <button
+                  onClick={() => setActiveOffset((p) => (p - 1 + total) % total)}
+                  aria-label="Previous reel"
+                  className="hidden sm:flex absolute left-0 md:left-4 z-40 w-12 h-12 rounded-full bg-white/85 hover:bg-[#D2FF00] border border-black/15 text-[#111111] items-center justify-center shadow-lg transition-all hover:scale-110"
+                >
+                  <ChevronLeft className="w-6 h-6" />
+                </button>
+                <button
+                  onClick={() => setActiveOffset((p) => (p + 1) % total)}
+                  aria-label="Next reel"
+                  className="hidden sm:flex absolute right-0 md:right-4 z-40 w-12 h-12 rounded-full bg-white/85 hover:bg-[#D2FF00] border border-black/15 text-[#111111] items-center justify-center shadow-lg transition-all hover:scale-110"
+                >
+                  <ChevronRight className="w-6 h-6" />
+                </button>
+              </>
+            )}
+
+            <div className="relative w-[200px] sm:w-[230px] md:w-[255px] h-[330px] sm:h-[395px] md:h-[445px]">
+              {fannedCards.map(({ card, slot }) => {
+                const pos = getFanStyle(slot)
+                const isCenter = slot === 0
+                return (
+                  <motion.div
+                    key={`${card.id}-${slot}`}
+                    onClick={() => {
+                      if (isCenter) {
+                        setLightboxItem(card)
+                      } else {
+                        setActiveOffset((p) => (p + slot + total) % total)
+                      }
+                    }}
+                    initial={false}
+                    animate={{
+                      x: pos.x,
+                      y: pos.y,
+                      rotate: pos.rotate,
+                      scale: pos.scale,
+                      zIndex: pos.z,
+                    }}
+                    whileHover={{
+                      y: pos.y - 22,
+                      rotate: isCenter ? 0 : pos.rotate * 0.4,
+                      scale: pos.scale * 1.06,
+                      zIndex: 45,
+                    }}
+                    transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+                    className={`absolute inset-0 rounded-[28px] overflow-hidden cursor-pointer bg-[#141812] shadow-[0_26px_60px_rgba(0,0,0,0.28)] border-2 ${
+                      isCenter ? 'border-[#D2FF00]' : 'border-white/70'
+                    }`}
+                  >
+                    {card.type === 'video' ? (
+                      <video
+                        src={card.url}
+                        muted
+                        loop
+                        playsInline
+                        preload="metadata"
+                        onMouseEnter={(e) => e.currentTarget.play().catch(() => {})}
+                        onMouseLeave={(e) => e.currentTarget.pause()}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <img
+                        src={card.url}
+                        alt={card.caption || 'Social creative'}
+                        loading="lazy"
+                        className="w-full h-full object-cover"
+                      />
+                    )}
+
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/15 pointer-events-none" />
+
+                    {card.type === 'video' && isCenter && (
+                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <div className="w-14 h-14 rounded-full bg-[#D2FF00] text-[#111111] flex items-center justify-center shadow-xl">
+                          <Play className="w-6 h-6 ml-0.5 fill-[#111111]" />
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-2">
+                      <span className="text-white text-xs font-semibold line-clamp-1">
+                        {card.caption || 'Campaign Reel'}
+                      </span>
+                      {isCenter && (
+                        <span className="px-2 py-0.5 rounded-full bg-[#D2FF00] text-[#111111] text-[10px] font-bold uppercase shrink-0">
+                          {card.type === 'video' ? 'Play' : 'View'}
+                        </span>
+                      )}
+                    </div>
+                  </motion.div>
+                )
+              })}
+            </div>
+          </div>
+        ) : (
+          <div className="py-12 text-center text-sm text-black/50">
+            Upload vertical reels or campaign posts in Admin Panel to populate this fanned stack.
+          </div>
+        )}
+
+        {/* Mobile loop controls */}
+        {total > 1 && (
+          <div className="flex sm:hidden items-center justify-center gap-4 mt-4 mb-6">
+            <button
+              onClick={() => setActiveOffset((p) => (p - 1 + total) % total)}
+              className="w-10 h-10 rounded-full bg-white border border-black/15 flex items-center justify-center"
+              aria-label="Previous"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <span className="text-xs font-mono text-black/70">
+              {(activeOffset % total) + 1} / {total}
+            </span>
+            <button
+              onClick={() => setActiveOffset((p) => (p + 1) % total)}
+              className="w-10 h-10 rounded-full bg-white border border-black/15 flex items-center justify-center"
+              aria-label="Next"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+          </div>
+        )}
+
+        {/* Editorial Serif Subline + Minimal Horizontal Social Links (Lando Screenshot) */}
+        <div className="text-center mt-8 md:mt-12 space-y-4">
+          <p className="font-editorial text-2xl sm:text-3xl md:text-4xl text-[#111111]">
+            Follow {content.settings?.siteName?.split(' ')[0] || 'Darsh'} on social media
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-10">
+            {socials.map((s: any, i: number) => (
+              <a
+                key={i}
+                href={s.url || '#'}
+                target={s.url?.startsWith('http') ? '_blank' : '_self'}
+                rel={s.url?.startsWith('http') ? 'noopener noreferrer' : undefined}
+                className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#111111]/80 hover:text-[#111111] hover:underline underline-offset-4"
+              >
+                {s.label}
+              </a>
+            ))}
+          </div>
+        </div>
       </div>
+
+      {/* Lightbox Modal for Selected Reel / Post */}
+      <AnimatePresence>
+        {lightboxItem && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setLightboxItem(null)}
+            className="fixed inset-0 z-[80] bg-black/92 backdrop-blur-md flex items-center justify-center p-4"
+          >
+            <button
+              onClick={() => setLightboxItem(null)}
+              aria-label="Close"
+              className="absolute top-5 right-5 w-11 h-11 rounded-full bg-white/15 hover:bg-[#D2FF00] text-white hover:text-[#111111] flex items-center justify-center"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <div className="relative max-w-md w-full flex flex-col items-center gap-4" onClick={(e) => e.stopPropagation()}>
+              {lightboxItem.type === 'video' ? (
+                <video
+                  src={lightboxItem.url}
+                  controls
+                  autoPlay
+                  playsInline
+                  className="max-h-[78vh] w-auto rounded-3xl shadow-2xl border border-white/15"
+                />
+              ) : (
+                <img
+                  src={lightboxItem.url}
+                  alt={lightboxItem.caption || 'Creative'}
+                  className="max-h-[78vh] w-auto rounded-3xl shadow-2xl border border-white/15 object-contain"
+                />
+              )}
+              {lightboxItem.projectSlug && (
+                <Link
+                  href={`/projects/${lightboxItem.projectSlug}`}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#D2FF00] text-[#111111] text-xs font-bold uppercase tracking-wider"
+                >
+                  <span>Open Full Case Study</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </Link>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   )
 }

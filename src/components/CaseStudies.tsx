@@ -1,152 +1,123 @@
 'use client'
 import React from 'react'
+import Link from 'next/link'
 import { motion } from 'framer-motion'
-import { ArrowUpRight, TrendingUp, Target, Users } from 'lucide-react'
-
-const projects = [
-  {
-    name: 'TechNova Launch',
-    category: 'Tech Startup',
-    challenge: '0 to 1M reach in 30 days',
-    strategy: 'Viral Reels + UGC Ads',
-    results: '+1.2M Reach, 30k followers',
-    metric: '1M+',
-    metricLabel: 'Impressions'
-  },
-  {
-    name: 'Aura Lifestyle',
-    category: 'E-Commerce',
-    challenge: 'Low conversion rate',
-    strategy: 'Retargeting + Premium Aesthetics',
-    results: '3x ROAS, +40% Sales',
-    metric: '3x',
-    metricLabel: 'ROAS'
-  },
-  {
-    name: 'Nexus AI',
-    category: 'SaaS',
-    challenge: 'Complex product education',
-    strategy: 'Explainer Series + LinkedIn Growth',
-    results: '5k B2B Leads',
-    metric: '5K+',
-    metricLabel: 'Leads'
-  }
-]
+import { ArrowUpRight } from 'lucide-react'
+import { useContent } from '@/context/ContentContext'
 
 export default function CaseStudies() {
+  const { content } = useContent()
+  const projects = content.projects?.items || []
+
+  if (projects.length === 0) return null
+
   return (
-    <section className="relative w-full py-16 md:py-24 lg:py-32 px-4 md:px-6 z-10 overflow-hidden">
-      {/* Background */}
-      <div className="absolute inset-0 gradient-mesh" />
-      <div className="absolute inset-0">
-        <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-white/5 to-transparent" />
-        <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-white/5 to-transparent" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-accent-purple/3 rounded-full blur-[150px]" />
-      </div>
-
-      <div className="max-w-6xl mx-auto relative">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-10 md:mb-16"
-        >
-          <span className="inline-block text-xs font-semibold uppercase tracking-[0.2em] text-accent-blue mb-3 md:mb-4">
-            Case Studies
-          </span>
-          <h2 className="text-2xl md:text-4xl lg:text-5xl font-display font-bold mb-3 md:mb-4">
-            Proven{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent-blue via-accent-purple to-white">
-              Results
+    <section className="relative w-full py-24 md:py-32 px-5 sm:px-8 z-10 topo-dark text-white overflow-hidden">
+      <div className="max-w-7xl mx-auto">
+        {/* Top Tick-Ruler Bar */}
+        <div className="flex items-center justify-between gap-4 pb-8 mb-12 border-b border-white/10">
+          <div>
+            <span className="text-[11px] font-mono uppercase tracking-[0.25em] text-[#D2FF00]">
+              {content.projects?.tagline || 'Selected Case Studies'}
             </span>
-          </h2>
-          <p className="text-white/50 text-sm md:text-base max-w-xl mx-auto">
-            Real projects, real growth. Here's how I helped brands achieve their goals.
-          </p>
-        </motion.div>
+            <h2 className="font-display uppercase text-5xl sm:text-6xl md:text-7xl leading-[0.9] mt-2">
+              {content.projects?.title || 'Featured Work'}
+            </h2>
+          </div>
 
-        {/* Cards Grid */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-          {projects.map((project, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              className="group relative rounded-2xl md:rounded-3xl bg-white/[0.02] border border-white/5 overflow-hidden hover:border-white/10 transition-all duration-500 card-lift"
-            >
-              {/* Gradient overlay on hover */}
-              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-br from-accent-purple/5 to-accent-blue/5" />
-
-              {/* Content */}
-              <div className="relative p-5 md:p-6 lg:p-7">
-                {/* Category Tag */}
-                <span className="inline-block text-[10px] md:text-xs font-medium uppercase tracking-wider text-accent-blue mb-2 md:mb-3">
-                  {project.category}
-                </span>
-
-                {/* Title */}
-                <h3 className="text-lg md:text-xl lg:text-2xl font-display font-bold text-white mb-3 md:mb-4 group-hover:text-white/90 transition-colors">
-                  {project.name}
-                </h3>
-
-                {/* Details */}
-                <div className="space-y-2 md:space-y-3 mb-4 md:mb-5">
-                  <div className="flex items-start gap-2">
-                    <Target className="w-3 h-3 md:w-4 md:h-4 text-accent-purple mt-0.5 shrink-0" />
-                    <div>
-                      <p className="text-[10px] md:text-xs text-white/40 uppercase tracking-wider mb-0.5">Challenge</p>
-                      <p className="text-xs md:text-sm text-white/70">{project.challenge}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <Users className="w-3 h-3 md:w-4 md:h-4 text-accent-blue mt-0.5 shrink-0" />
-                    <div>
-                      <p className="text-[10px] md:text-xs text-white/40 uppercase tracking-wider mb-0.5">Strategy</p>
-                      <p className="text-xs md:text-sm text-white/70">{project.strategy}</p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Results */}
-                <div className="pt-4 md:pt-5 border-t border-white/5">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-[10px] md:text-xs text-white/40 uppercase tracking-wider mb-1">Results</p>
-                      <p className="text-sm md:text-base font-semibold text-white">{project.results}</p>
-                    </div>
-                    {/* Metric Circle */}
-                    <div className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-gradient-to-br from-accent-purple to-accent-blue flex items-center justify-center shadow-lg">
-                      <span className="text-xs md:text-sm font-bold text-white">{project.metric}</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Arrow Button */}
-                <button className="absolute bottom-5 md:bottom-6 right-5 md:right-6 w-8 h-8 md:w-9 md:h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 group-hover:translate-x-1 -translate-x-1">
-                  <ArrowUpRight className="w-3 h-3 md:w-4 md:h-4 text-white" />
-                </button>
-              </div>
-            </motion.div>
-          ))}
+          <Link
+            href="/projects"
+            className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#D2FF00] hover:bg-white text-[#111111] text-xs font-extrabold uppercase tracking-[0.14em] shrink-0"
+          >
+            <span>All Projects</span>
+            <ArrowUpRight className="w-4 h-4" />
+          </Link>
         </div>
 
-        {/* Bottom CTA */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.3 }}
-          className="mt-10 md:mt-14 text-center"
-        >
-          <p className="text-white/40 text-sm">
-            Want similar results?{' '}
-            <a href="#contact" className="text-accent-blue hover:underline">Let's discuss your project</a>
-          </p>
-        </motion.div>
+        {/* Dynamic Project Cards */}
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {projects.map((project: any, index: number) => {
+            const href = `/projects/${project.slug || project.id}`
+            const cover = project.coverImage || project.image
+            const topResult = project.results?.[0]
+
+            return (
+              <motion.div
+                key={project.id || index}
+                initial={{ opacity: 0, y: 28 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.08 }}
+              >
+                <Link
+                  href={href}
+                  className="group block rounded-[28px] overflow-hidden bg-white/[0.04] border border-white/10 hover:border-[#D2FF00] transition-all duration-300 h-full flex flex-col"
+                >
+                  <div className="relative aspect-[4/3] overflow-hidden bg-black">
+                    {cover ? (
+                      <img
+                        src={cover}
+                        alt={project.title}
+                        className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center bg-[#1D211B]">
+                        <span className="font-display text-4xl text-white/25">0{index + 1}</span>
+                      </div>
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
+                    <div className="absolute top-4 left-4">
+                      <span className="px-3 py-1 rounded-full bg-black/70 backdrop-blur-md text-[10px] font-mono uppercase tracking-wider text-white border border-white/15">
+                        {project.category || 'Campaign'}
+                      </span>
+                    </div>
+                    {topResult && (
+                      <div className="absolute bottom-4 left-4 right-4">
+                        <span className="inline-block px-3 py-1 rounded-full bg-[#D2FF00] text-[#111111] text-[11px] font-bold">
+                          {topResult}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="p-6 flex flex-col flex-1 justify-between gap-4">
+                    <div>
+                      <p className="text-xs font-mono uppercase tracking-wider text-white/45 mb-1">
+                        {project.client}
+                      </p>
+                      <h3 className="font-display uppercase text-2xl sm:text-3xl leading-tight text-white group-hover:text-[#D2FF00] transition-colors">
+                        {project.title}
+                      </h3>
+                      <p className="text-sm text-white/60 mt-2 line-clamp-2">
+                        {project.description}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-4 border-t border-white/10">
+                      <span className="text-xs font-mono uppercase tracking-wider text-white/55 group-hover:text-white">
+                        Open Case Study
+                      </span>
+                      <div className="w-9 h-9 rounded-full border border-white/20 group-hover:bg-[#D2FF00] group-hover:border-[#D2FF00] group-hover:text-[#111111] flex items-center justify-center transition-all">
+                        <ArrowUpRight className="w-4 h-4" />
+                      </div>
+                    </div>
+                  </div>
+                </Link>
+              </motion.div>
+            )
+          })}
+        </div>
+
+        <div className="mt-10 text-center sm:hidden">
+          <Link
+            href="/projects"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#D2FF00] text-[#111111] text-xs font-extrabold uppercase tracking-[0.14em]"
+          >
+            <span>All Projects</span>
+            <ArrowUpRight className="w-4 h-4" />
+          </Link>
+        </div>
       </div>
     </section>
   )

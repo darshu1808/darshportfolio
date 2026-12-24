@@ -1,276 +1,208 @@
 'use client'
-import React, { useEffect, useRef, useState } from 'react'
-import { motion, useScroll, useTransform } from 'framer-motion'
+import React, { useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { ArrowUp, ArrowUpRight, Sparkles, X } from 'lucide-react'
+import Link from 'next/link'
 import { useContent } from '@/context/ContentContext'
 
 export default function Hero() {
   const { content } = useContent()
-  const heroRef = useRef<HTMLDivElement>(null)
-  const [dimensions, setDimensions] = useState({ width: 1200, height: 800 })
-  const { scrollY } = useScroll()
+  const [prompt, setPrompt] = useState('')
+  const [aiOpen, setAiOpen] = useState(false)
+  const [aiReply, setAiReply] = useState<string | null>(null)
 
-  useEffect(() => {
-    setDimensions({
-      width: window.innerWidth || 1200,
-      height: window.innerHeight || 800
-    })
-  }, [])
+  const line1 = content.hero?.title?.line1 || 'A DIFFERENT'
+  const line2 = content.hero?.title?.line2 || 'CREATIVE'
+  const line3 = content.hero?.title?.line3 || 'APPROACH'
 
-  const y1 = useTransform(scrollY, [0, 500], [0, 100])
-  const y2 = useTransform(scrollY, [0, 500], [0, -80])
-  const y3 = useTransform(scrollY, [0, 500], [0, 50])
+  const quickPrompts = [
+    { label: 'Best Campaign?', target: '/projects', reply: 'House of Falafel scaled 450% monthly sales (₹4L → ₹22L), ₹32L+ flagship month, and 12M+ reach across 3 outlets.' },
+    { label: 'Watch Reels', target: '#socials', reply: 'Jump down to the fanned reels deck to preview vertical campaigns & brand storytelling.' },
+    { label: 'Services', target: '#services', reply: 'Social media management, Meta ads, content strategy, creative direction & AI marketing automation.' },
+    { label: 'Book a Call', target: '#contact', reply: 'Scroll to the footer and tap "Business Enquiries ↗" to start your campaign.' },
+  ]
 
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      const cards = document.querySelectorAll('.floating-card')
-      cards.forEach((card) => {
-        const rect = card.getBoundingClientRect()
-        const x = e.clientX - rect.left - rect.width / 2
-        const y = e.clientY - rect.top - rect.height / 2
-        const depth = card.getAttribute('data-depth') || '0.5'
-        const moveX = x * parseFloat(depth) * 0.05
-        const moveY = y * parseFloat(depth) * 0.05
-        ;(card as HTMLElement).style.transform = `translate(${moveX}px, ${moveY}px)`
-      })
+  const handleAsk = (text: string) => {
+    const q = text.trim().toLowerCase()
+    if (!q) {
+      setAiOpen(true)
+      return
     }
-
-    window.addEventListener('mousemove', handleMouseMove)
-    return () => window.removeEventListener('mousemove', handleMouseMove)
-  }, [])
+    setAiOpen(true)
+    if (q.includes('reel') || q.includes('video') || q.includes('social')) {
+      setAiReply('Opening your Reels showcase — check out the fanned vertical deck below!')
+      setTimeout(() => document.getElementById('socials')?.scrollIntoView({ behavior: 'smooth' }), 450)
+    } else if (q.includes('project') || q.includes('work') || q.includes('case') || q.includes('falafel')) {
+      setAiReply('House of Falafel is our flagship case study: +450% sales growth & 12M+ reach. Click "View Projects" below.')
+    } else if (q.includes('contact') || q.includes('hire') || q.includes('book') || q.includes('call') || q.includes('price')) {
+      setAiReply('Ready to scale your brand? Jumping you straight to Business Enquiries!')
+      setTimeout(() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }), 450)
+    } else if (q.includes('service') || q.includes('ads') || q.includes('ai')) {
+      setAiReply('Darsh specializes in Meta Ads, Content Strategy, Creative Direction & AI-Powered Growth Workflows.')
+      setTimeout(() => document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' }), 450)
+    } else {
+      setAiReply(`Great question about "${text}"! Darsh blends brand strategy, high-retention reels, and AI automation to scale growth. Tap Contact below to discuss directly.`)
+    }
+    setPrompt('')
+  }
 
   return (
-    <section ref={heroRef} className="relative w-full min-h-screen min-h-[100dvh] overflow-hidden bg-dark">
-
-      {/* Animated Gradient Mesh Background */}
-      <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-dark-alt" />
-        <div className="absolute top-0 left-0 w-full h-full opacity-60">
-          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-accent-purple/20 rounded-full blur-[120px] animate-pulse-slow" />
-          <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-accent-blue/15 rounded-full blur-[100px] animate-pulse-slow delay-1000" />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-accent-purple/5 rounded-full blur-[150px]" />
-        </div>
-
-        {/* Subtle Grid Pattern */}
-        <div className="absolute inset-0 opacity-[0.03]"
-          style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)', backgroundSize: '60px 60px' }}
+    <section className="relative w-full min-h-[100dvh] flex flex-col items-center justify-center px-5 sm:px-8 pt-24 pb-28 overflow-hidden">
+      {/* Centered OFF+BRAND Glowing Iridescent Orb */}
+      <div className="relative flex items-center justify-center w-full max-w-5xl my-auto">
+        <motion.div
+          initial={{ scale: 0.82, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ duration: 1.0, ease: [0.22, 1, 0.36, 1] }}
+          className="ai-orb animate-orb-float w-[300px] h-[300px] sm:w-[440px] sm:h-[440px] md:w-[540px] md:h-[540px] lg:w-[620px] lg:h-[620px] rounded-full shrink-0"
+          aria-hidden="true"
         />
-      </div>
 
-      {/* Floating Light Streaks */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/3 left-0 w-full h-px bg-gradient-to-r from-transparent via-accent-blue/30 to-transparent animate-light-streak" />
-        <div className="absolute top-2/3 left-0 w-full h-px bg-gradient-to-r from-transparent via-accent-purple/20 to-transparent animate-light-streak delay-700" />
-      </div>
-
-      {/* Main Content - Vertically Centered */}
-      <div className="relative z-10 w-full h-screen min-h-[600px] flex flex-col items-center justify-center px-4 md:px-8 lg:px-24">
-
-        {/* Top Tag */}
+        {/* Crisp Giant Uppercase Headline Layered Across the Orb */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          className="mb-6 md:mb-8"
+          transition={{ duration: 0.85, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+          className="absolute inset-0 flex flex-col items-center justify-center text-center z-10 px-2"
         >
-          <span className="inline-flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 bg-white/5 backdrop-blur-md border border-white/10 rounded-full">
-            <span className="w-2 h-2 bg-accent-blue rounded-full animate-pulse" />
-            <span className="text-xs md:text-sm text-white/70 tracking-wide">{content.hero.tagline}</span>
+          <span className="inline-flex items-center gap-2 mb-4 sm:mb-6 text-[11px] sm:text-xs font-mono uppercase tracking-[0.22em] text-[#111111]/75">
+            <span className="w-2 h-2 rounded-full bg-[#111111]" />
+            {content.hero?.tagline || 'AI-Powered Marketing Strategy'}
           </span>
-        </motion.div>
 
-        {/* Main Heading */}
-        <motion.h1
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
-          className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-display font-bold text-center mb-4 md:mb-6 tracking-tight px-2"
-        >
-          <span className="text-white">{content.hero.title.line1}</span>{' '}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent-blue via-accent-purple to-white">{content.hero.title.line2}</span>{' '}
-          <span className="text-white">{content.hero.title.line3}</span>
-        </motion.h1>
+          <h1 className="text-[2.75rem] sm:text-6xl md:text-7xl lg:text-[5.5rem] xl:text-[6.25rem] font-sans font-normal uppercase leading-[0.94] tracking-[-0.04em] text-[#111111] select-none">
+            <span className="block">{line1}</span>
+            <span className="block">{line2}</span>
+            <span className="block">{line3}</span>
+          </h1>
 
-        {/* Subtitle */}
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.4, ease: "easeOut" }}
-          className="text-sm md:text-lg lg:text-xl text-white/50 text-center max-w-xl md:max-w-2xl mb-8 md:mb-12 font-light px-4"
-        >
-          {content.hero.subtitle}
-        </motion.p>
+          <p className="mt-5 sm:mt-6 max-w-md sm:max-w-lg text-xs sm:text-sm md:text-base text-[#111111]/75 font-medium leading-relaxed">
+            {content.hero?.subtitle}
+          </p>
 
-        {/* CTA Buttons */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.6, ease: "easeOut" }}
-          className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4"
-        >
-          <a
-            href="/projects"
-            className="px-6 md:px-8 py-3 md:py-4 bg-white text-dark rounded-full font-semibold hover:scale-105 transition-transform text-center text-sm md:text-base"
-          >
-            {content.hero.cta.primary}
-          </a>
-          <button
-            onClick={() => {
-              const contactSection = document.getElementById('contact')
-              if (contactSection) {
-                contactSection.scrollIntoView({ behavior: 'smooth' })
-              }
-            }}
-            className="px-6 md:px-8 py-3 md:py-4 bg-white/5 backdrop-blur-md border border-white/10 text-white rounded-full font-semibold hover:bg-white/10 transition-all text-sm md:text-base"
-          >
-            {content.hero.cta.secondary}
-          </button>
+          {/* Compact CTA row */}
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/projects"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#D2FF00] text-[#111111] text-xs font-bold uppercase tracking-[0.14em] hover:scale-105 shadow-md"
+            >
+              <span>{content.hero?.cta?.primary || 'View Projects'}</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </Link>
+            <button
+              onClick={() => document.getElementById('socials')?.scrollIntoView({ behavior: 'smooth' })}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#111111]/90 text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#111111] hover:scale-105"
+            >
+              <span>Watch Reels</span>
+            </button>
+          </div>
         </motion.div>
       </div>
 
-      {/* Floating Analytics Cards - Left - PC Only */}
+      {/* Subtle Stats Strip Bottom-Left Desktop */}
       <motion.div
-        style={{ y: y1 }}
-        className="absolute left-4 md:left-8 lg:left-16 top-1/2 -translate-y-1/2 hidden lg:block floating-card"
-        data-depth="0.3"
-      >
-        <div className="glass-card p-5 w-56">
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-xs text-white/50 uppercase tracking-wider">Reach</span>
-            <span className="text-xs text-accent-blue">+127%</span>
-          </div>
-          <div className="h-16 flex items-end gap-1">
-            {[40, 65, 45, 80, 60, 90, 75, 55, 70, 85].map((h, i) => (
-              <div
-                key={i}
-                className="flex-1 bg-gradient-to-t from-accent-blue/30 to-accent-blue rounded-t-sm"
-                style={{ height: `${h}%` }}
-              />
-            ))}
-          </div>
-          <div className="mt-3 text-2xl font-bold text-white">2.4M</div>
-        </div>
-      </motion.div>
-
-      {/* Floating Analytics Card - Right - PC Only */}
-      <motion.div
-        style={{ y: y2 }}
-        className="absolute right-4 md:right-8 lg:right-16 top-1/3 hidden lg:block floating-card"
-        data-depth="0.4"
-      >
-        <div className="glass-card p-5 w-52">
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-xs text-white/50 uppercase tracking-wider">Engagement</span>
-            <span className="text-xs text-accent-purple">+89%</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="relative w-16 h-16">
-              <svg className="w-16 h-16 -rotate-90" viewBox="0 0 36 36">
-                <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="3" />
-                <circle cx="18" cy="18" r="15" fill="none" stroke="url(#gradient)" strokeWidth="3" strokeDasharray="75 100" />
-                <defs>
-                  <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#6D5EF3" />
-                    <stop offset="100%" stopColor="#00C2FF" />
-                  </linearGradient>
-                </defs>
-              </svg>
-              <span className="absolute inset-0 flex items-center justify-center text-sm font-bold text-white">75%</span>
-            </div>
-            <div>
-              <div className="text-xl font-bold text-white">Active</div>
-              <div className="text-xs text-white/50">Community</div>
-            </div>
-          </div>
-        </div>
-      </motion.div>
-
-      {/* Floating AI Card - Bottom Right - PC Only */}
-      <motion.div
-        style={{ y: y3 }}
-        className="absolute right-8 lg:right-16 bottom-32 hidden lg:block floating-card"
-        data-depth="0.25"
-      >
-        <div className="glass-card p-4 w-48">
-          <div className="flex items-center gap-2 mb-3">
-            <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-accent-purple to-accent-blue flex items-center justify-center">
-              <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M12.433 10.07C11.387 10.585 10 11.12 10 12c0 .88.387 1.415 1.433 1.93a3.343 3.343 0 013.134 3.134c.515.515.929 1.175.929 1.933v.5a.75.75 0 01-.75.75h-1.5a.75.75 0 01-.75-.75v-.5c0-1.108.806-2.057 1.907-2.622a6.513 6.513 0 01-1.497-.417zM16.5 10c0-.88-.387-1.415-1.433-1.93a3.343 3.343 0 00-3.134-3.134C11.387 4.415 10 3.88 10 3c0-.88.387-1.415 1.433-1.93a6.513 6.513 0 011.497.417A3.343 3.343 0 0114.5 2c.88 0 1.415.387 1.933 1.433a3.343 3.343 0 013.134 3.134c.515.515.929 1.175.929 1.933v.5a.75.75 0 01-.75.75h-1.5a.75.75 0 00-.75.75v.5c0 1.108-.806 2.057-1.907 2.622a6.513 6.513 0 01-1.497-.417z" />
-              </svg>
-            </div>
-            <span className="text-xs text-white/70">AI Analytics</span>
-          </div>
-          <div className="space-y-2">
-            <div className="flex justify-between text-xs">
-              <span className="text-white/50">Best Time</span>
-              <span className="text-white">9:00 PM</span>
-            </div>
-            <div className="flex justify-between text-xs">
-              <span className="text-white/50">Top Format</span>
-              <span className="text-white">Reels</span>
-            </div>
-            <div className="flex justify-between text-xs">
-              <span className="text-white/50">Audience</span>
-              <span className="text-accent-blue">18-34</span>
-            </div>
-          </div>
-        </div>
-      </motion.div>
-
-      {/* Stats Bar - Bottom */}
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
+        initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, delay: 0.8 }}
-        className="absolute bottom-16 md:bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-6 md:gap-16"
+        transition={{ delay: 0.7 }}
+        className="hidden xl:flex flex-col gap-2 absolute bottom-8 left-10 z-20"
       >
-        {content.hero.stats.map((stat: any, i: number) => (
-          <div key={i} className="text-center hidden sm:block">
-            <div className="text-xl md:text-3xl font-bold text-white">{stat.value}</div>
-            <div className="text-[10px] md:text-xs text-white/40 uppercase tracking-wider">{stat.label}</div>
-          </div>
-        ))}
+        <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-[#111111]/60">
+          <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
+          <span>Available for Brands • 2026</span>
+        </div>
+        <div className="flex items-center gap-5 pt-1">
+          {(content.hero?.stats || []).slice(0, 3).map((stat: any, i: number) => (
+            <div key={i}>
+              <div className="text-lg font-bold text-[#111111] leading-none">{stat.value}</div>
+              <div className="text-[10px] uppercase tracking-wider text-[#111111]/55 mt-0.5">{stat.label}</div>
+            </div>
+          ))}
+        </div>
       </motion.div>
 
-      {/* Floating Particles */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        {[...Array(20)].map((_, i) => (
-          <motion.div
-            key={i}
-            className="absolute w-1 h-1 bg-white/20 rounded-full"
-            initial={{
-              x: Math.random() * dimensions.width,
-              y: Math.random() * dimensions.height
-            }}
-            animate={{
-              y: [null, -100],
-              opacity: [0, 1, 0],
-            }}
-            transition={{
-              duration: Math.random() * 10 + 10,
-              repeat: Infinity,
-              delay: Math.random() * 5,
-              ease: "linear",
-            }}
-          />
-        ))}
-      </div>
+      {/* Bottom-Left Scroll Dot on Smaller Screens */}
+      <div className="absolute bottom-7 left-6 w-2.5 h-2.5 rounded-full bg-[#111111] xl:hidden" aria-hidden="true" />
 
-      {/* Scroll Indicator */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.2 }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 lg:hidden"
-      >
-        <motion.div
-          animate={{ y: [0, 8, 0] }}
-          transition={{ repeat: Infinity, duration: 2 }}
-          className="w-6 h-10 border-2 border-white/20 rounded-full flex items-start justify-center p-2"
+      {/* Floating Dark Frosted Glass "Ask Darsh AI" Command Bar (OFF+BRAND Signature) */}
+      <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-6.5rem)] sm:w-auto max-w-md sm:min-w-[380px]">
+        <AnimatePresence>
+          {aiOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: 12, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.96 }}
+              className="mb-3 p-4 rounded-2xl bg-[#181C15]/95 backdrop-blur-xl border border-white/15 text-white shadow-2xl space-y-3"
+            >
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-[#D2FF00]">
+                  <Sparkles className="w-3.5 h-3.5" /> Darsh Assistant
+                </span>
+                <button
+                  onClick={() => { setAiOpen(false); setAiReply(null) }}
+                  className="text-white/50 hover:text-white"
+                  aria-label="Close assistant"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              {aiReply && (
+                <p className="text-xs text-white/85 leading-relaxed bg-white/5 border border-white/10 rounded-xl p-3">
+                  {aiReply}
+                </p>
+              )}
+              <div className="flex flex-wrap gap-1.5">
+                {quickPrompts.map((qp) => (
+                  <button
+                    key={qp.label}
+                    onClick={() => {
+                      setAiReply(qp.reply)
+                      if (qp.target.startsWith('#')) {
+                        setTimeout(() => document.getElementById(qp.target.slice(1))?.scrollIntoView({ behavior: 'smooth' }), 350)
+                      }
+                    }}
+                    className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-[#D2FF00] hover:text-[#111111] text-[11px] font-medium transition-colors"
+                  >
+                    {qp.label}
+                  </button>
+                ))}
+                <Link
+                  href="/projects"
+                  className="px-2.5 py-1 rounded-full bg-[#D2FF00] text-[#111111] text-[11px] font-bold"
+                >
+                  Open Projects ↗
+                </Link>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <form
+          onSubmit={(e) => { e.preventDefault(); handleAsk(prompt) }}
+          className="flex items-center gap-2.5 pl-2.5 pr-2 py-2 rounded-full bg-[#242622]/85 backdrop-blur-xl border border-white/15 shadow-[0_14px_40px_rgba(0,0,0,0.28)]"
         >
-          <div className="w-1 h-2 bg-white/50 rounded-full" />
-        </motion.div>
-      </motion.div>
-
+          <button
+            type="button"
+            onClick={() => setAiOpen((v) => !v)}
+            aria-label="Toggle quick assistant"
+            className="w-8 h-8 rounded-full ai-orb-mini shrink-0 hover:scale-110 transition-transform"
+          />
+          <input
+            type="text"
+            value={prompt}
+            onFocus={() => setAiOpen(true)}
+            onChange={(e) => setPrompt(e.target.value)}
+            placeholder="Ask Darsh OS"
+            className="flex-1 min-w-0 bg-transparent text-white placeholder:text-white/55 text-xs sm:text-sm focus:outline-none focus:ring-0"
+          />
+          <button
+            type="submit"
+            aria-label="Send"
+            className="w-8 h-8 rounded-full bg-white/15 hover:bg-[#D2FF00] text-white hover:text-[#111111] flex items-center justify-center shrink-0 transition-colors"
+          >
+            <ArrowUp className="w-4 h-4" />
+          </button>
+        </form>
+      </div>
     </section>
   )
 }

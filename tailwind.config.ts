@@ -10,19 +10,31 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        dark: "#0B1020",
-        "dark-alt": "#111827",
+        dark: "#141812",
+        "dark-alt": "#1D211B",
+        stone: {
+          canvas: "#ECEAE4",
+          light: "#F3F4F0",
+          border: "#D8D5CD",
+        },
+        limebrand: {
+          DEFAULT: "#D2FF00",
+          soft: "#E4FF5A",
+          dark: "#B4DC00",
+        },
         accent: {
-          blue: "#00C2FF",
-          purple: "#6D5EF3",
-          silver: "#FFFFFF"
+          blue: "#D2FF00",
+          purple: "#1D211B",
+          silver: "#111111",
+          lime: "#D2FF00",
+          ink: "#111111",
         },
         obsidian: {
-          950: "#060913",
-          900: "#0B1120",
-          850: "#0F172A",
-          800: "#1E293B",
-          700: "#334155",
+          950: "#0D100C",
+          900: "#141812",
+          850: "#1A1E18",
+          800: "#242921",
+          700: "#373D33",
         },
         brand: {
           50: "#EEF2FC",
@@ -57,7 +69,9 @@ const config: Config = {
       },
       fontFamily: {
         sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-        display: ['Syncopate', 'sans-serif']
+        display: ['Anton', 'Impact', 'Arial Narrow', 'sans-serif'],
+        serif: ['Instrument Serif', 'Georgia', 'Times New Roman', 'serif'],
+        wide: ['Syncopate', 'Inter', 'sans-serif'],
       },
       animation: {
         marquee: 'marquee 25s linear infinite',

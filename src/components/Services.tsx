@@ -2,133 +2,109 @@
 import React from 'react'
 import { motion } from 'framer-motion'
 import { Share2, PenTool, Target, Wand2, Bot, TrendingUp, ArrowUpRight } from 'lucide-react'
+import { useContent } from '@/context/ContentContext'
 
-const services = [
-  {
-    icon: Share2,
-    title: 'Social Media Management',
-    desc: 'End-to-end community building and brand presence that converts followers into loyal customers.',
-    color: '#00C2FF'
-  },
-  {
-    icon: PenTool,
-    title: 'Content Strategy',
-    desc: 'Data-driven content pillars and editorial calendars that maximize engagement and reach.',
-    color: '#6D5EF3'
-  },
-  {
-    icon: Target,
-    title: 'Meta Ads',
-    desc: 'Precision-targeted Facebook & Instagram campaigns designed for maximum ROAS.',
-    color: '#00C2FF'
-  },
-  {
-    icon: Wand2,
-    title: 'Creative Direction',
-    desc: 'Visual storytelling and brand aesthetics that align with premium market standards.',
-    color: '#6D5EF3'
-  },
-  {
-    icon: Bot,
-    title: 'AI Automation',
-    desc: 'Cutting-edge AI workflows that scale your marketing output 10x faster.',
-    color: '#00C2FF'
-  },
-  {
-    icon: TrendingUp,
-    title: 'Growth Strategy',
-    desc: 'Comprehensive roadmaps for sustainable market dominance and brand scaling.',
-    color: '#6D5EF3'
-  }
+const iconMap: Record<string, any> = {
+  Share2,
+  PenTool,
+  Target,
+  Wand2,
+  Bot,
+  TrendingUp,
+}
+
+const fallbackServices = [
+  { icon: 'Share2', title: 'Social Media Management', desc: 'End-to-end community building and brand presence that converts followers into loyal customers.' },
+  { icon: 'PenTool', title: 'Content Strategy', desc: 'Data-driven content pillars and editorial calendars that maximize engagement and reach.' },
+  { icon: 'Target', title: 'Meta Ads', desc: 'Precision-targeted Facebook & Instagram campaigns designed for maximum ROAS.' },
+  { icon: 'Wand2', title: 'Creative Direction', desc: 'Visual storytelling and brand aesthetics that align with premium market standards.' },
+  { icon: 'Bot', title: 'AI Automation', desc: 'Cutting-edge AI workflows that scale your marketing output 10x faster.' },
+  { icon: 'TrendingUp', title: 'Growth Strategy', desc: 'Comprehensive roadmaps for sustainable market dominance and brand scaling.' },
 ]
 
 export default function Services() {
+  const { content } = useContent()
+  const items = content.services?.items?.length ? content.services.items : fallbackServices
+
   return (
-    <section className="relative w-full py-20 md:py-32 lg:py-40 px-4 md:px-6 z-10 overflow-hidden">
-      {/* Enhanced Background */}
-      <div className="absolute inset-0 gradient-mesh" />
-      <div className="absolute inset-0">
-        <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-white/5 to-transparent" />
-        <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-white/5 to-transparent" />
-      </div>
-
-      <div className="max-w-7xl mx-auto relative">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-12 md:mb-20"
-        >
-          <span className="inline-block text-xs font-semibold uppercase tracking-[0.3em] text-accent-blue mb-4">
-            Services
-          </span>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold mb-4 md:mb-6">
-            What I{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent-blue via-accent-purple to-white">
-              Do
+    <section id="services" className="relative w-full py-20 md:py-28 lg:py-36 px-5 sm:px-8 z-10 text-[#111111]">
+      <div className="max-w-7xl mx-auto">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 md:mb-16">
+          <div>
+            <span className="inline-block text-xs font-mono uppercase tracking-[0.22em] text-[#111111]/55 mb-3">
+              {content.services?.tagline || 'Services'}
             </span>
-          </h2>
-          <p className="text-white/50 text-base md:text-lg max-w-2xl mx-auto">
-            Comprehensive digital solutions designed to elevate your brand and drive measurable growth.
+            <h2 className="font-display uppercase text-5xl sm:text-6xl lg:text-7xl leading-[0.9]">
+              What I{' '}
+              <span className="font-editorial lowercase font-normal text-5xl sm:text-6xl lg:text-7xl">
+                actually do
+              </span>
+            </h2>
+          </div>
+          <p className="text-[#111111]/65 text-sm sm:text-base max-w-md">
+            {content.services?.description || 'Comprehensive digital solutions designed to elevate your brand and drive measurable growth.'}
           </p>
-        </motion.div>
+        </div>
 
-        {/* Services Grid */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-          {services.map((service, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ duration: 0.6, delay: index * 0.1 }}
-              whileHover={{ y: -8, scale: 1.02 }}
-              className="group relative p-6 md:p-8 rounded-3xl bg-white/[0.02] border border-white/5 hover:border-white/10 transition-all duration-500 card-lift"
-            >
-              {/* Hover gradient effect */}
-              <div
-                className="absolute inset-0 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                style={{
-                  background: `linear-gradient(135deg, ${service.color}08 0%, transparent 50%)`
-                }}
-              />
-
-              {/* Icon */}
-              <div
-                className="w-12 h-12 md:w-14 md:h-14 rounded-2xl flex items-center justify-center mb-4 md:mb-6 transition-transform group-hover:scale-110"
-                style={{
-                  background: `linear-gradient(135deg, ${service.color}20 0%, ${service.color}08 100%)`,
-                  border: `1px solid ${service.color}20`
-                }}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
+          {items.map((service: any, index: number) => {
+            const Icon = iconMap[service.icon] || TrendingUp
+            const isDark = index % 2 === 1
+            return (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.06 }}
+                className={`group relative p-7 sm:p-8 rounded-[28px] border flex flex-col justify-between min-h-[240px] transition-all duration-300 hover:-translate-y-1.5 ${
+                  isDark
+                    ? 'topo-dark text-white border-white/10 hover:border-[#D2FF00]/60'
+                    : 'bg-white/75 text-[#111111] border-black/12 hover:bg-[#D2FF00] hover:border-[#D2FF00]'
+                }`}
               >
-                <service.icon className="w-6 h-6 md:w-7 md:h-7" style={{ color: service.color }} />
-              </div>
+                <div className="flex items-start justify-between">
+                  <div
+                    className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
+                      isDark
+                        ? 'bg-[#D2FF00] text-[#111111]'
+                        : 'bg-[#141812] text-[#D2FF00]'
+                    }`}
+                  >
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <span
+                    className={`text-xs font-mono ${
+                      isDark ? 'text-white/40' : 'text-black/40'
+                    }`}
+                  >
+                    0{index + 1}
+                  </span>
+                </div>
 
-              {/* Content */}
-              <h3 className="text-lg md:text-xl font-bold text-white mb-2 md:mb-3 group-hover:text-white/90 transition-colors">
-                {service.title}
-              </h3>
-              <p className="text-white/50 text-sm md:text-base leading-relaxed mb-3 md:mb-4">
-                {service.desc}
-              </p>
+                <div className="mt-8">
+                  <h3 className="font-display uppercase text-2xl sm:text-3xl tracking-tight leading-tight mb-2">
+                    {service.title}
+                  </h3>
+                  <p
+                    className={`text-sm leading-relaxed ${
+                      isDark ? 'text-white/65' : 'text-black/70'
+                    }`}
+                  >
+                    {service.desc}
+                  </p>
+                </div>
 
-              {/* Arrow */}
-              <div className="flex items-center text-sm font-medium opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0">
-                <span style={{ color: service.color }}>Learn more</span>
-                <ArrowUpRight className="w-4 h-4 ml-1" style={{ color: service.color }} />
-              </div>
-
-              {/* Corner accent */}
-              <div
-                className="absolute top-0 right-0 w-16 h-16 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                style={{
-                  background: `linear-gradient(135deg, transparent 50%, ${service.color}08 50%)`
-                }}
-              />
-            </motion.div>
-          ))}
+                <div className="mt-5 flex justify-end">
+                  <ArrowUpRight
+                    className={`w-5 h-5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
+                      isDark ? 'text-[#D2FF00]' : 'text-[#111111]'
+                    }`}
+                  />
+                </div>
+              </motion.div>
+            )
+          })}
         </div>
       </div>
     </section>
