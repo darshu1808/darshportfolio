@@ -1,8 +1,8 @@
 'use client'
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
-import { motion, AnimatePresence, useInView } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -10,13 +10,6 @@ import {
   ChevronRight,
   X,
   Play,
-  Pause,
-  Volume2,
-  VolumeX,
-  Maximize2,
-  Film,
-  Video,
-  Image as ImageIcon,
   Calendar,
   Wrench,
   Briefcase,
@@ -35,209 +28,78 @@ function getCloudinaryPoster(url: string): string | undefined {
     .replace(/\.(mp4|mov|webm)(\?.*)?$/i, '.jpg')
 }
 
-function reelUrl(r: any): string {
-  if (typeof r === 'string') return r
-  return r?.url || ''
+interface DeckItem {
+  id: string
+  url: string
+  type: 'video' | 'image'
+  caption?: string
 }
 
-// Hover (Desktop) & In-View/Tap (Mobile) Video Card styled in Lando + Mona Sans
-function ProjectVideoCard({
-  item,
-  aspectRatio = 'vertical',
-  onExpand,
-}: {
-  item: { url: string; caption?: string; id?: string }
-  aspectRatio?: 'vertical' | 'horizontal'
-  onExpand?: (url: string) => void
-}) {
-  const cardRef = useRef<HTMLDivElement>(null)
-  const videoRef = useRef<HTMLVideoElement>(null)
-  const isInView = useInView(cardRef, { amount: 0.5, once: false })
-  const [isPlaying, setIsPlaying] = useState(false)
-  const [isMuted, setIsMuted] = useState(true)
-  const [isTouchDevice, setIsTouchDevice] = useState(false)
-
-  useEffect(() => {
-    setIsTouchDevice('ontouchstart' in window || navigator.maxTouchPoints > 0)
-  }, [])
-
-  useEffect(() => {
-    setIsPlaying(false)
-    if (videoRef.current) {
-      videoRef.current.pause()
-      videoRef.current.currentTime = 0
-    }
-  }, [item.url])
-
-  const handleMouseEnter = () => {
-    if (!isTouchDevice && videoRef.current) {
-      videoRef.current.play().then(() => setIsPlaying(true)).catch(() => {})
-    }
-  }
-
-  const handleMouseLeave = () => {
-    if (!isTouchDevice && videoRef.current) {
-      videoRef.current.pause()
-      setIsPlaying(false)
-    }
-  }
-
-  useEffect(() => {
-    if (isTouchDevice && videoRef.current) {
-      if (isInView) {
-        videoRef.current.play().then(() => setIsPlaying(true)).catch(() => {})
-      } else {
-        videoRef.current.pause()
-        setIsPlaying(false)
-      }
-    }
-  }, [isInView, isTouchDevice])
-
-  const togglePlay = (e: React.MouseEvent) => {
-    e.stopPropagation()
-    if (!videoRef.current) return
-    if (isPlaying) {
-      videoRef.current.pause()
-      setIsPlaying(false)
-    } else {
-      videoRef.current.play().then(() => setIsPlaying(true)).catch(() => {})
-    }
-  }
-
-  const toggleMute = (e: React.MouseEvent) => {
-    e.stopPropagation()
-    if (videoRef.current) {
-      const nextMuted = !isMuted
-      videoRef.current.muted = nextMuted
-      setIsMuted(nextMuted)
-    }
-  }
-
-  return (
-    <div
-      ref={cardRef}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-      onClick={togglePlay}
-      className={`group relative overflow-hidden rounded-2xl sm:rounded-3xl bg-[#141812] border-2 border-[#141812]/15 hover:border-[#D2FF00] transition-all duration-300 shadow-[0_20px_50px_rgba(20,24,18,0.18)] cursor-pointer ${
-        aspectRatio === 'vertical' ? 'aspect-[9/16]' : 'aspect-video'
-      }`}
-    >
-      <video
-        ref={videoRef}
-        src={item.url}
-        poster={getCloudinaryPoster(item.url)}
-        loop
-        playsInline
-        muted={isMuted}
-        preload="metadata"
-        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-      />
-
-      <div
-        className={`absolute inset-0 bg-gradient-to-t from-[#141812]/90 via-black/15 to-black/35 pointer-events-none transition-opacity duration-300 ${
-          isPlaying ? 'opacity-25 group-hover:opacity-55' : 'opacity-70'
-        }`}
-      />
-
-      {!isPlaying && (
-        <div className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none">
-          <div className="w-14 h-14 rounded-full bg-[#D2FF00] text-[#111112] flex items-center justify-center shadow-2xl group-hover:scale-110 transition-transform">
-            <Play className="w-6 h-6 ml-0.5 fill-[#111112]" />
-          </div>
-        </div>
-      )}
-
-      {/* Top Left Status Pill */}
-      <div className="absolute top-3 left-3 z-30">
-        <span className="px-2.5 py-1 rounded-lg bg-[#141812]/80 backdrop-blur-md text-[10px] font-bold uppercase tracking-[0.1em] text-white border border-white/15 flex items-center gap-1.5">
-          <span
-            className={`w-2 h-2 rounded-full ${
-              isPlaying ? 'bg-[#D2FF00] animate-pulse' : 'bg-white/40'
-            }`}
-          />
-          {isPlaying ? 'Playing' : isTouchDevice ? 'Tap' : 'Hover'}
-        </span>
-      </div>
-
-      {/* Top Right Controls */}
-      <div className="absolute top-3 right-3 z-30 flex items-center gap-1.5">
-        <button
-          onClick={toggleMute}
-          className="w-8 h-8 rounded-lg bg-[#141812]/80 backdrop-blur-md border border-white/15 flex items-center justify-center text-white hover:bg-[#D2FF00] hover:text-[#111112] transition-colors"
-          title={isMuted ? 'Unmute' : 'Mute'}
-        >
-          {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
-        </button>
-        {onExpand && (
-          <button
-            onClick={(e) => {
-              e.stopPropagation()
-              onExpand(item.url)
-            }}
-            className="w-8 h-8 rounded-lg bg-[#141812]/80 backdrop-blur-md border border-white/15 flex items-center justify-center text-white hover:bg-[#D2FF00] hover:text-[#111112] transition-colors"
-            title="Expand Fullscreen"
-          >
-            <Maximize2 className="w-3.5 h-3.5" />
-          </button>
-        )}
-      </div>
-
-      {/* Bottom Bar */}
-      <div className="absolute bottom-0 left-0 right-0 p-4 z-30 flex items-end justify-between gap-3 bg-gradient-to-t from-[#141812]/95 via-[#141812]/60 to-transparent">
-        <div className="flex-1 min-w-0">
-          <p className="text-white text-xs sm:text-sm font-semibold line-clamp-2">
-            {item.caption || (isTouchDevice ? 'Tap to toggle playback' : 'Hover to preview')}
-          </p>
-        </div>
-        <button
-          onClick={togglePlay}
-          className="w-8 h-8 rounded-lg bg-[#D2FF00] text-[#111112] flex items-center justify-center shrink-0 hover:bg-[#C4EE00] transition-colors"
-          title={isPlaying ? 'Pause' : 'Play'}
-        >
-          {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 ml-0.5 fill-[#111112]" />}
-        </button>
-      </div>
-    </div>
-  )
-}
-
-// Infinite Loop Slider (3 vertical / 2 horizontal on desktop, 1 centered on mobile)
-function PaginatedVideoGrid({
+// Pure "WHAT'S UP on socials" fanned deck — zero hover text, zero dots, zero clutter
+function SocialFanDeck({
+  titleTop,
+  titleBottom,
   items,
-  pageSize = 3,
-  desktopCount,
-  aspectRatio = 'vertical',
-  onExpand,
+  variant = 'vertical',
+  onOpen,
+  glow = true,
 }: {
-  items: any[]
-  pageSize?: number
-  desktopCount?: number
-  aspectRatio?: 'vertical' | 'horizontal'
-  onExpand?: (url: string) => void
+  titleTop: string
+  titleBottom: string
+  items: DeckItem[]
+  variant?: 'vertical' | 'horizontal' | 'portrait'
+  onOpen: (item: DeckItem) => void
+  glow?: boolean
 }) {
-  const [startIndex, setStartIndex] = useState(0)
-  const [isMobile, setIsMobile] = useState(false)
+  const [activeOffset, setActiveOffset] = useState(0)
   const [touchStartX, setTouchStartX] = useState<number | null>(null)
   const [touchEndX, setTouchEndX] = useState<number | null>(null)
 
-  const count = items ? items.length : 0
-  const targetDesktopCount = desktopCount || pageSize || (aspectRatio === 'vertical' ? 3 : 2)
+  const total = items.length
+  const visibleCount = Math.min(variant === 'horizontal' ? 3 : 5, total)
 
-  useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 768)
-    checkMobile()
-    window.addEventListener('resize', checkMobile)
-    return () => window.removeEventListener('resize', checkMobile)
-  }, [])
+  const fannedCards = useMemo(() => {
+    if (total === 0) return []
+    const result: Array<{ item: DeckItem; slot: number }> = []
+    if (total === 1) {
+      return [{ item: items[0], slot: 0 }]
+    }
+    if (total === 2) {
+      const curr = activeOffset % total
+      const next = (activeOffset + 1) % total
+      return [
+        { item: items[next], slot: 1 },
+        { item: items[curr], slot: 0 },
+      ]
+    }
+    const half = Math.floor(visibleCount / 2)
+    for (let s = -half; s < visibleCount - half; s++) {
+      const idx = (activeOffset + s + total * 10) % total
+      result.push({ item: items[idx], slot: s })
+    }
+    return result
+  }, [items, total, activeOffset, visibleCount])
 
-  if (count === 0) return null
+  if (total === 0) return null
 
-  const visibleCount = isMobile ? 1 : Math.min(count, targetDesktopCount)
-  const showControls = isMobile ? count > 1 : count > targetDesktopCount
-
-  const handlePrev = () => setStartIndex((prev) => (prev - 1 + count) % count)
-  const handleNext = () => setStartIndex((prev) => (prev + 1) % count)
+  const getFanStyle = (slot: number) => {
+    if (variant === 'horizontal') {
+      const map: Record<number, { x: string; y: number; rotate: number; scale: number; z: number }> = {
+        [-1]: { x: '-62%', y: 24, rotate: -6, scale: 0.84, z: 16 },
+        [0]: { x: '0%', y: -6, rotate: 0, scale: 1.02, z: 32 },
+        [1]: { x: '62%', y: 24, rotate: 6, scale: 0.84, z: 18 },
+      }
+      return map[slot] || map[0]
+    }
+    const map: Record<number, { x: string; y: number; rotate: number; scale: number; z: number }> = {
+      [-2]: { x: '-160%', y: 56, rotate: -15, scale: 0.78, z: 10 },
+      [-1]: { x: '-82%', y: 12, rotate: -7, scale: 0.92, z: 22 },
+      [0]: { x: '0%', y: -6, rotate: 0, scale: 1.03, z: 32 },
+      [1]: { x: '82%', y: 16, rotate: 8, scale: 0.93, z: 24 },
+      [2]: { x: '160%', y: 52, rotate: 16, scale: 0.79, z: 12 },
+    }
+    return map[slot] || map[0]
+  }
 
   const onTouchStart = (e: React.TouchEvent) => {
     setTouchEndX(null)
@@ -245,146 +107,140 @@ function PaginatedVideoGrid({
   }
   const onTouchMove = (e: React.TouchEvent) => setTouchEndX(e.targetTouches[0].clientX)
   const onTouchEnd = () => {
-    if (!touchStartX || !touchEndX) return
-    const distance = touchStartX - touchEndX
-    if (distance > 40) handleNext()
-    else if (distance < -40) handlePrev()
+    if (touchStartX === null || touchEndX === null) return
+    const dist = touchStartX - touchEndX
+    if (dist > 40) setActiveOffset((p) => (p + 1) % total)
+    else if (dist < -40) setActiveOffset((p) => (p - 1 + total) % total)
   }
 
-  const visibleItems = []
-  for (let i = 0; i < visibleCount; i++) {
-    const idx = (startIndex + i) % count
-    visibleItems.push({ item: items[idx], originalIndex: idx, displaySlot: i })
-  }
+  const frameSize =
+    variant === 'horizontal'
+      ? 'w-[280px] sm:w-[430px] md:w-[540px] h-[162px] sm:h-[244px] md:h-[306px]'
+      : variant === 'portrait'
+        ? 'w-[215px] sm:w-[255px] md:w-[285px] h-[270px] sm:h-[320px] md:h-[360px]'
+        : 'w-[195px] sm:w-[228px] md:w-[258px] h-[325px] sm:h-[390px] md:h-[448px]'
+
+  const stageHeight =
+    variant === 'horizontal'
+      ? 'h-[230px] sm:h-[320px] md:h-[380px]'
+      : variant === 'portrait'
+        ? 'h-[330px] sm:h-[390px] md:h-[430px]'
+        : 'h-[365px] sm:h-[440px] md:h-[510px]'
 
   return (
     <div
-      className={`relative px-0 ${showControls ? 'md:px-16 lg:px-[4.5rem]' : ''}`}
+      className="relative w-full py-20 md:py-28 px-5 sm:px-8 overflow-hidden"
       onTouchStart={onTouchStart}
       onTouchMove={onTouchMove}
       onTouchEnd={onTouchEnd}
     >
-      {/* Desktop Outer Arrows — cleanly inside the padded gutter, never clipped */}
-      {showControls && (
-        <>
-          <button
-            onClick={handlePrev}
-            className="hidden md:flex absolute left-0 top-1/2 -translate-y-1/2 z-30 w-12 h-12 rounded-xl bg-[#F5F5F0] hover:bg-[#D2FF00] border border-[#141812]/25 hover:border-[#141812] text-[#141812] items-center justify-center shadow-lg transition-all hover:scale-105"
-            aria-label="Previous reel"
-          >
-            <ChevronLeft className="w-6 h-6" />
-          </button>
-          <button
-            onClick={handleNext}
-            className="hidden md:flex absolute right-0 top-1/2 -translate-y-1/2 z-30 w-12 h-12 rounded-xl bg-[#F5F5F0] hover:bg-[#D2FF00] border border-[#141812]/25 hover:border-[#141812] text-[#141812] items-center justify-center shadow-lg transition-all hover:scale-105"
-            aria-label="Next reel"
-          >
-            <ChevronRight className="w-6 h-6" />
-          </button>
-        </>
+      {glow && (
+        <div className="lime-bottom-glow absolute inset-x-0 bottom-0 h-[55%] pointer-events-none" />
       )}
 
-      {/* Mobile Floating Side Arrows */}
-      {showControls && isMobile && (
-        <>
-          <button
-            onClick={handlePrev}
-            className="flex md:hidden absolute left-1 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-xl bg-[#141812]/90 border border-white/25 text-[#D2FF00] items-center justify-center shadow-xl active:scale-90"
-            aria-label="Previous reel"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-          <button
-            onClick={handleNext}
-            className="flex md:hidden absolute right-1 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-xl bg-[#141812]/90 border border-white/25 text-[#D2FF00] items-center justify-center shadow-xl active:scale-90"
-            aria-label="Next reel"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </button>
-        </>
-      )}
+      <div className="max-w-6xl mx-auto relative z-10">
+        {/* Clean "WHAT'S UP / on socials" Headline Style — Zero extra text */}
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.55 }}
+          className="text-center mb-10 md:mb-14"
+        >
+          <h2 className="font-display font-bold uppercase text-[clamp(2.1rem,4.6vw,3.8rem)] leading-[0.95] tracking-[-0.03em] text-[#141812]">
+            {titleTop}
+            <br />
+            <span className="font-editorial italic font-normal normal-case text-[1.08em] tracking-tight">
+              {titleBottom}
+            </span>
+          </h2>
+        </motion.div>
 
-      {/* Video Cards Grid */}
-      <div
-        className={
-          isMobile
-            ? aspectRatio === 'vertical'
-              ? 'max-w-[330px] mx-auto'
-              : 'max-w-md mx-auto'
-            : aspectRatio === 'vertical'
-              ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'
-              : 'grid grid-cols-1 md:grid-cols-2 gap-6'
-        }
-      >
-        <AnimatePresence mode="popLayout" initial={false}>
-          {visibleItems.map(({ item, originalIndex, displaySlot }) => {
-            const normalized = typeof item === 'string' ? { url: reelUrl(item) } : item
-            return (
-              <motion.div
-                key={`${originalIndex}-${displaySlot}`}
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                transition={{ duration: 0.25, ease: 'easeInOut' }}
-                className="w-full"
+        {/* Fanned Card Stage */}
+        <div className={`relative ${stageHeight} flex items-center justify-center`}>
+          {total > 1 && (
+            <>
+              <button
+                onClick={() => setActiveOffset((p) => (p - 1 + total) % total)}
+                aria-label="Previous"
+                className="flex absolute left-0 sm:left-2 md:left-4 z-40 w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#F5F5F0] hover:bg-[#141812] border border-[#111112]/20 text-[#111112] hover:text-[#D2FF00] items-center justify-center shadow-lg transition-all hover:scale-105"
               >
-                <ProjectVideoCard
-                  item={normalized}
-                  aspectRatio={aspectRatio}
-                  onExpand={onExpand}
-                />
-              </motion.div>
-            )
-          })}
-        </AnimatePresence>
-      </div>
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <button
+                onClick={() => setActiveOffset((p) => (p + 1) % total)}
+                aria-label="Next"
+                className="flex absolute right-0 sm:right-2 md:right-4 z-40 w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#F5F5F0] hover:bg-[#141812] border border-[#111112]/20 text-[#111112] hover:text-[#D2FF00] items-center justify-center shadow-lg transition-all hover:scale-105"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </>
+          )}
 
-      {/* Bottom Loop Indicator Controls */}
-      {showControls && (
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-8">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={handlePrev}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#F5F5F0] hover:bg-[#141812] border border-[#141812]/20 text-[#141812] hover:text-[#D2FF00] text-xs font-bold uppercase tracking-[0.08em]"
-              aria-label="Previous"
-            >
-              <ChevronLeft className="w-4 h-4" />
-              <span>Prev</span>
-            </button>
+          <div className={`relative ${frameSize}`}>
+            {fannedCards.map(({ item, slot }) => {
+              const pos = getFanStyle(slot)
+              const isCenter = slot === 0
+              return (
+                <motion.div
+                  key={`${item.id}-${slot}`}
+                  onClick={() => {
+                    if (isCenter) onOpen(item)
+                    else setActiveOffset((p) => (p + slot + total) % total)
+                  }}
+                  initial={false}
+                  animate={{
+                    x: pos.x,
+                    y: pos.y,
+                    rotate: pos.rotate,
+                    scale: pos.scale,
+                    zIndex: pos.z,
+                  }}
+                  whileHover={{
+                    y: pos.y - 20,
+                    rotate: isCenter ? 0 : pos.rotate * 0.35,
+                    scale: pos.scale * 1.05,
+                    zIndex: 45,
+                  }}
+                  transition={{ type: 'spring', stiffness: 250, damping: 24 }}
+                  className={`absolute inset-0 rounded-[22px] sm:rounded-[26px] overflow-hidden cursor-pointer bg-[#141812] shadow-[0_26px_60px_rgba(20,24,18,0.24)] border-2 ${
+                    isCenter ? 'border-[#D2FF00]' : 'border-white'
+                  }`}
+                >
+                  {item.type === 'video' ? (
+                    <video
+                      src={item.url}
+                      poster={getCloudinaryPoster(item.url)}
+                      muted
+                      loop
+                      playsInline
+                      preload={isCenter ? 'metadata' : 'none'}
+                      onMouseEnter={(e) => e.currentTarget.play().catch(() => {})}
+                      onMouseLeave={(e) => e.currentTarget.pause()}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <img
+                      src={item.url}
+                      alt={item.caption || ''}
+                      loading="lazy"
+                      className="w-full h-full object-cover"
+                    />
+                  )}
 
-            <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#141812]/5 border border-[#141812]/10">
-              {items.map((_, pIdx) => {
-                const isActive = pIdx === startIndex
-                return (
-                  <button
-                    key={pIdx}
-                    onClick={() => setStartIndex(pIdx)}
-                    className={`h-2 rounded-full transition-all duration-300 ${
-                      isActive
-                        ? 'w-7 bg-[#141812]'
-                        : 'w-2 bg-[#141812]/25 hover:bg-[#141812]/55'
-                    }`}
-                    aria-label={`Go to item ${pIdx + 1}`}
-                  />
-                )
-              })}
-            </div>
-
-            <button
-              onClick={handleNext}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#F5F5F0] hover:bg-[#141812] border border-[#141812]/20 text-[#141812] hover:text-[#D2FF00] text-xs font-bold uppercase tracking-[0.08em]"
-              aria-label="Next"
-            >
-              <span>Next</span>
-              <ChevronRight className="w-4 h-4" />
-            </button>
+                  {item.type === 'video' && isCenter && (
+                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                      <div className="w-14 h-14 rounded-full bg-[#D2FF00] text-[#111112] flex items-center justify-center shadow-xl">
+                        <Play className="w-5 h-5 ml-0.5 fill-[#111112]" />
+                      </div>
+                    </div>
+                  )}
+                </motion.div>
+              )
+            })}
           </div>
-
-          <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#555550]">
-            {aspectRatio === 'vertical' ? 'Reel' : 'Film'} {startIndex + 1} / {count} • Loop
-          </span>
         </div>
-      )}
+      </div>
     </div>
   )
 }
@@ -396,8 +252,7 @@ export default function ProjectDetailsPage() {
   const [currentProject, setCurrentProject] = useState<any>(null)
   const [prevProject, setPrevProject] = useState<any>(null)
   const [nextProject, setNextProject] = useState<any>(null)
-  const [lightboxImage, setLightboxImage] = useState<string | null>(null)
-  const [activeVideoModal, setActiveVideoModal] = useState<string | null>(null)
+  const [lightboxItem, setLightboxItem] = useState<DeckItem | null>(null)
 
   useEffect(() => {
     if (slug && content.projects?.items) {
@@ -411,6 +266,38 @@ export default function ProjectDetailsPage() {
       }
     }
   }, [slug, content.projects?.items])
+
+  const verticalItems = useMemo<DeckItem[]>(() => {
+    return (currentProject?.verticalReels || [])
+      .map((r: any, i: number) => {
+        const url = typeof r === 'string' ? r : r?.url
+        return url ? { id: `v-${i}`, url, type: 'video' as const, caption: r?.caption } : null
+      })
+      .filter(Boolean) as DeckItem[]
+  }, [currentProject])
+
+  const horizontalItems = useMemo<DeckItem[]>(() => {
+    const arr = (currentProject?.horizontalReels || [])
+      .map((r: any, i: number) => {
+        const url = typeof r === 'string' ? r : r?.url
+        return url ? { id: `h-${i}`, url, type: 'video' as const, caption: r?.caption } : null
+      })
+      .filter(Boolean) as DeckItem[]
+    if (arr.length === 0 && verticalItems.length === 0 && currentProject?.video) {
+      return [{ id: 'legacy-v', url: currentProject.video, type: 'video' }]
+    }
+    return arr
+  }, [currentProject, verticalItems.length])
+
+  const creativeItems = useMemo<DeckItem[]>(() => {
+    return (currentProject?.gallery || [])
+      .filter(Boolean)
+      .map((img: string, i: number) => ({
+        id: `c-${i}`,
+        url: img,
+        type: 'image' as const,
+      }))
+  }, [currentProject])
 
   if (!currentProject) {
     return (
@@ -438,12 +325,6 @@ export default function ProjectDetailsPage() {
   }
 
   const projectImage = currentProject.coverImage || currentProject.image
-  const gallery = currentProject.gallery || []
-  const hasMedia =
-    (currentProject.verticalReels && currentProject.verticalReels.length > 0) ||
-    (currentProject.horizontalReels && currentProject.horizontalReels.length > 0) ||
-    currentProject.video ||
-    gallery.length > 0
 
   return (
     <>
@@ -493,7 +374,6 @@ export default function ProjectDetailsPage() {
             )}
           </motion.div>
 
-          {/* Cover Image */}
           {projectImage && (
             <motion.div
               initial={{ opacity: 0, y: 24 }}
@@ -513,7 +393,6 @@ export default function ProjectDetailsPage() {
         {/* Dark Charcoal-Olive Strategy & Results Band */}
         <section className="w-full bg-[#141812] topo-dark text-[#F5F5F0] py-20 md:py-28 px-5 sm:px-8 lg:px-14">
           <div className="max-w-[1440px] mx-auto space-y-16">
-            {/* Results Strip */}
             {currentProject.results?.length > 0 && (
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#D2FF00] mb-6">
@@ -532,7 +411,6 @@ export default function ProjectDetailsPage() {
               </div>
             )}
 
-            {/* Narrative + Details Grid */}
             <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
               <div className="lg:col-span-8 space-y-10 divide-y divide-white/12">
                 {currentProject.fullDescription && (
@@ -595,7 +473,6 @@ export default function ProjectDetailsPage() {
                 )}
               </div>
 
-              {/* Sticky Sidebar Details Card */}
               <div className="lg:col-span-4 lg:sticky lg:top-28">
                 <div className="rounded-2xl bg-[#1D201B] border border-white/12 p-7 space-y-6">
                   <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#D2FF00]">
@@ -672,140 +549,49 @@ export default function ProjectDetailsPage() {
           </div>
         </section>
 
-        {/* Light Canvas Media, Reels & Creative Showcase */}
-        {hasMedia && (
-          <section className="max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-14 py-20 md:py-28 space-y-20">
-            <div className="text-center max-w-2xl mx-auto">
-              <p className="font-signature text-3xl text-[#141812] mb-1">Interactive Gallery</p>
-              <h2 className="font-display font-bold uppercase text-3xl sm:text-5xl tracking-[-0.03em] text-[#141812]">
-                MEDIA &amp;{' '}
-                <span className="inline-block bg-[#D2FF00] px-2.5 rounded-md">CREATIVES</span>
-              </h2>
-              <p className="text-xs sm:text-sm text-[#555550] mt-3">
-                Hover on desktop or scroll/tap on mobile to preview reels and campaign films.
-              </p>
+        {/* All 3 Media Sections Styled Identically to "WHAT'S UP on socials" */}
+        <section className="w-full bg-[#F5F5F0]">
+          {verticalItems.length > 0 && (
+            <SocialFanDeck
+              titleTop="CAMPAIGN"
+              titleBottom="reels & shorts"
+              items={verticalItems}
+              variant="vertical"
+              onOpen={(item) => setLightboxItem(item)}
+              glow={true}
+            />
+          )}
+
+          {horizontalItems.length > 0 && (
+            <div className="border-t border-[#111112]/10">
+              <SocialFanDeck
+                titleTop="BRAND"
+                titleBottom="commercials & films"
+                items={horizontalItems}
+                variant="horizontal"
+                onOpen={(item) => setLightboxItem(item)}
+                glow={true}
+              />
             </div>
+          )}
 
-            {/* 1. Campaign Reels & Shorts */}
-            {currentProject.verticalReels && currentProject.verticalReels.length > 0 && (
-              <div>
-                <div className="flex flex-wrap items-end justify-between gap-4 pb-5 mb-8 border-b border-[#111112]/12">
-                  <div>
-                    <h3 className="font-display font-bold uppercase text-2xl sm:text-3xl text-[#141812] tracking-[-0.025em] flex items-center gap-2.5">
-                      <Film className="w-5 h-5" />
-                      <span>Campaign Reels &amp; Shorts</span>
-                    </h3>
-                    <p className="text-xs text-[#555550] mt-1">
-                      Vertical 9:16 video storytelling • Hover or tap to play
-                    </p>
-                  </div>
-                  <span className="px-3 py-1 rounded-lg bg-[#D2FF00] text-[#111112] text-[11px] font-extrabold uppercase tracking-[0.1em]">
-                    {currentProject.verticalReels.length} Reels
-                  </span>
-                </div>
-
-                <PaginatedVideoGrid
-                  items={currentProject.verticalReels}
-                  pageSize={3}
-                  aspectRatio="vertical"
-                  onExpand={(url) => setActiveVideoModal(url)}
-                />
-              </div>
-            )}
-
-            {/* 2. Brand Commercials & Feature Films */}
-            {currentProject.horizontalReels && currentProject.horizontalReels.length > 0 && (
-              <div>
-                <div className="flex flex-wrap items-end justify-between gap-4 pb-5 mb-8 border-b border-[#111112]/12">
-                  <div>
-                    <h3 className="font-display font-bold uppercase text-2xl sm:text-3xl text-[#141812] tracking-[-0.025em] flex items-center gap-2.5">
-                      <Video className="w-5 h-5" />
-                      <span>Brand Commercials &amp; Films</span>
-                    </h3>
-                    <p className="text-xs text-[#555550] mt-1">
-                      Wide-format campaign films • Hover or tap to play
-                    </p>
-                  </div>
-                  <span className="px-3 py-1 rounded-lg bg-[#141812] text-[#D2FF00] text-[11px] font-extrabold uppercase tracking-[0.1em]">
-                    {currentProject.horizontalReels.length} Films
-                  </span>
-                </div>
-
-                <PaginatedVideoGrid
-                  items={currentProject.horizontalReels}
-                  pageSize={2}
-                  aspectRatio="horizontal"
-                  onExpand={(url) => setActiveVideoModal(url)}
-                />
-              </div>
-            )}
-
-            {/* Legacy Single Video Fallback */}
-            {(!currentProject.verticalReels || currentProject.verticalReels.length === 0) &&
-              (!currentProject.horizontalReels || currentProject.horizontalReels.length === 0) &&
-              currentProject.video && (
-                <div className="max-w-3xl mx-auto">
-                  <h3 className="font-display font-bold uppercase text-2xl text-[#141812] mb-5 text-center">
-                    Featured Campaign Video
-                  </h3>
-                  <ProjectVideoCard
-                    item={{ url: currentProject.video }}
-                    aspectRatio="horizontal"
-                    onExpand={(url) => setActiveVideoModal(url)}
-                  />
-                </div>
-              )}
-
-            {/* 3. Campaign Creatives & Visual Assets */}
-            {gallery.length > 0 && (
-              <div>
-                <div className="flex flex-wrap items-end justify-between gap-4 pb-5 mb-8 border-b border-[#111112]/12">
-                  <div>
-                    <h3 className="font-display font-bold uppercase text-2xl sm:text-3xl text-[#141812] tracking-[-0.025em] flex items-center gap-2.5">
-                      <ImageIcon className="w-5 h-5" />
-                      <span>Campaign Creatives &amp; Posts</span>
-                    </h3>
-                    <p className="text-xs text-[#555550] mt-1">
-                      Promotional posters, social posts, and launch visuals
-                    </p>
-                  </div>
-                  <span className="px-3 py-1 rounded-lg bg-[#D2FF00] text-[#111112] text-[11px] font-extrabold uppercase tracking-[0.1em]">
-                    {gallery.length} Creatives
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {gallery.map((image: string, i: number) => (
-                    <div
-                      key={i}
-                      onClick={() => setLightboxImage(image)}
-                      className="group relative aspect-[4/5] rounded-2xl sm:rounded-3xl overflow-hidden cursor-pointer bg-[#141812] border-2 border-[#141812]/10 hover:border-[#D2FF00] transition-all duration-300 shadow-[0_18px_45px_rgba(20,24,18,0.14)]"
-                    >
-                      <img
-                        src={image}
-                        alt={`${currentProject.title} creative ${i + 1}`}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        loading="lazy"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#141812]/85 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between p-5">
-                        <span className="text-xs font-bold uppercase tracking-[0.1em] text-white">
-                          Asset {String(i + 1).padStart(2, '0')}
-                        </span>
-                        <span className="w-10 h-10 rounded-xl bg-[#D2FF00] text-[#111112] flex items-center justify-center shadow-lg">
-                          <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </section>
-        )}
+          {creativeItems.length > 0 && (
+            <div className="border-t border-[#111112]/10">
+              <SocialFanDeck
+                titleTop="CAMPAIGN"
+                titleBottom="creatives & posts"
+                items={creativeItems}
+                variant="portrait"
+                onOpen={(item) => setLightboxItem(item)}
+                glow={true}
+              />
+            </div>
+          )}
+        </section>
 
         {/* Prev / Next Project Navigation */}
         {(prevProject || nextProject) && (
-          <div className="max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-14 pb-16">
+          <div className="max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-14 pb-16 bg-[#F5F5F0]">
             <div className="flex justify-between items-center pt-8 border-t border-[#111112]/12 gap-4">
               {prevProject ? (
                 <Link
@@ -854,20 +640,20 @@ export default function ProjectDetailsPage() {
         {/* Matching Notched Neon Lime Footer */}
         <Contact id="contact" />
 
-        {/* Fullscreen Video Modal */}
+        {/* Unified Fullscreen Lightbox (Video + Image) */}
         <AnimatePresence>
-          {activeVideoModal && (
+          {lightboxItem && (
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               className="fixed inset-0 z-[95] bg-[#141812]/95 backdrop-blur-md flex items-center justify-center p-4 md:p-8"
-              onClick={() => setActiveVideoModal(null)}
+              onClick={() => setLightboxItem(null)}
             >
               <button
-                onClick={() => setActiveVideoModal(null)}
+                onClick={() => setLightboxItem(null)}
                 className="absolute top-5 right-5 w-11 h-11 rounded-xl bg-white/15 hover:bg-[#D2FF00] text-white hover:text-[#111112] flex items-center justify-center z-50"
-                aria-label="Close video"
+                aria-label="Close"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -875,41 +661,22 @@ export default function ProjectDetailsPage() {
                 className="relative max-w-4xl max-h-[85vh] w-full flex items-center justify-center"
                 onClick={(e) => e.stopPropagation()}
               >
-                <video
-                  src={activeVideoModal}
-                  controls
-                  autoPlay
-                  playsInline
-                  className="max-w-full max-h-[85vh] rounded-2xl object-contain shadow-2xl"
-                />
+                {lightboxItem.type === 'video' ? (
+                  <video
+                    src={lightboxItem.url}
+                    controls
+                    autoPlay
+                    playsInline
+                    className="max-w-full max-h-[85vh] rounded-2xl object-contain shadow-2xl"
+                  />
+                ) : (
+                  <img
+                    src={lightboxItem.url}
+                    alt=""
+                    className="max-w-full max-h-[85vh] object-contain rounded-2xl shadow-2xl"
+                  />
+                )}
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Fullscreen Image Lightbox */}
-        <AnimatePresence>
-          {lightboxImage && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[95] bg-[#141812]/95 backdrop-blur-md flex items-center justify-center p-4 md:p-8"
-              onClick={() => setLightboxImage(null)}
-            >
-              <button
-                onClick={() => setLightboxImage(null)}
-                className="absolute top-5 right-5 w-11 h-11 rounded-xl bg-white/15 hover:bg-[#D2FF00] text-white hover:text-[#111112] flex items-center justify-center z-50"
-                aria-label="Close image"
-              >
-                <X className="w-5 h-5" />
-              </button>
-              <img
-                src={lightboxImage}
-                alt="Lightbox"
-                className="max-w-full max-h-[85vh] object-contain rounded-2xl shadow-2xl"
-                onClick={(e) => e.stopPropagation()}
-              />
             </motion.div>
           )}
         </AnimatePresence>
