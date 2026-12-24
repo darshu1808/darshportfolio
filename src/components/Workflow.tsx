@@ -35,7 +35,7 @@ export default function Workflow() {
                 <span className="text-[11px] font-bold tracking-[0.16em] block mb-1">
                   {p.num}
                 </span>
-                <span className="font-condensed uppercase text-2xl sm:text-4xl leading-none">
+                <span className="font-display font-bold uppercase text-xl sm:text-2xl lg:text-3xl leading-none tracking-[-0.025em]">
                   {p.title}
                 </span>
                 {isSelected && (
@@ -58,12 +58,12 @@ export default function Workflow() {
             transition={{ duration: 0.28 }}
             className="grid lg:grid-cols-12 gap-8 items-center"
           >
-            <div className="lg:col-span-3 font-condensed text-[6.5rem] sm:text-[9rem] leading-[0.82] text-[#D2FF00] select-none">
+            <div className="lg:col-span-3 font-display font-bold text-[5.2rem] sm:text-[7.2rem] leading-[0.86] tracking-[-0.04em] text-[#D2FF00] select-none">
               {phase.num}
             </div>
             <div className="lg:col-span-9 space-y-5">
               <div>
-                <p className="font-condensed uppercase text-3xl sm:text-5xl text-white leading-tight">
+                <p className="font-display font-bold uppercase text-2xl sm:text-4xl text-white leading-tight tracking-[-0.03em]">
                   {phase.subtitle}
                 </p>
                 <p className="text-sm sm:text-base text-white/75 leading-relaxed mt-3 max-w-2xl">

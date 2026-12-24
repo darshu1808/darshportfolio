@@ -22,11 +22,11 @@ export default function Timeline() {
               key={index}
               className="group grid md:grid-cols-12 gap-4 py-7 px-3 sm:px-5 hover:bg-[#D2FF00] transition-colors duration-200 rounded-xl"
             >
-              <div className="md:col-span-2 font-condensed text-2xl sm:text-3xl text-[#141812]">
+              <div className="md:col-span-2 font-display font-bold text-xl sm:text-2xl text-[#141812] tracking-[-0.02em]">
                 {item.year}
               </div>
               <div className="md:col-span-4">
-                <h3 className="font-condensed uppercase text-2xl sm:text-3xl text-[#141812] leading-tight">
+                <h3 className="font-display font-bold uppercase text-lg sm:text-xl text-[#141812] leading-tight tracking-[-0.02em]">
                   {item.title}
                 </h3>
                 <p className="text-xs font-bold uppercase tracking-[0.1em] text-[#555550] group-hover:text-[#111112]/75 mt-1">

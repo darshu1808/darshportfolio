@@ -102,7 +102,7 @@ export default function Navigation() {
                     <span className="text-xs font-bold tracking-[0.18em] text-[#D2FF00]/75 group-hover:text-[#D2FF00]">
                       {item.num}
                     </span>
-                    <span className="font-condensed text-4xl sm:text-6xl lg:text-7xl tracking-tight uppercase text-[#F5F5F0] group-hover:text-[#D2FF00] group-hover:translate-x-2 transition-all duration-200">
+                    <span className="font-display font-bold text-3xl sm:text-5xl lg:text-6xl tracking-[-0.03em] uppercase text-[#F5F5F0] group-hover:text-[#D2FF00] group-hover:translate-x-2 transition-all duration-200">
                       {item.label}
                     </span>
                     <ArrowUpRight className="w-6 h-6 ml-auto text-white/25 group-hover:text-[#D2FF00] transition-colors" />

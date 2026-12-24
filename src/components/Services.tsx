@@ -63,7 +63,7 @@ export default function Services() {
                     >
                       {item.code}
                     </span>
-                    <span className="font-condensed uppercase text-2xl sm:text-4xl leading-none tracking-[0.01em]">
+                    <span className="font-display font-semibold uppercase text-xl sm:text-2xl lg:text-3xl leading-none tracking-[-0.025em]">
                       {item.title}
                     </span>
                   </div>
@@ -91,7 +91,7 @@ export default function Services() {
                   Focus — {active.code}
                 </p>
                 <div className="my-8 space-y-3">
-                  <div className="font-condensed uppercase text-4xl sm:text-5xl text-[#D2FF00] leading-[0.95]">
+                  <div className="font-display font-bold uppercase text-3xl sm:text-4xl text-[#D2FF00] leading-[1.02] tracking-[-0.03em]">
                     {active.outcome}
                   </div>
                   <p className="text-sm sm:text-base text-white/80 leading-relaxed">

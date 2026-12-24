@@ -50,7 +50,7 @@ export default function Hero() {
             initial={{ opacity: 0, y: 36 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="font-condensed uppercase text-[clamp(5.2rem,22vw,18.5rem)] leading-[0.82] tracking-[-0.02em] text-[#141812] text-center whitespace-nowrap"
+            className="font-display font-bold uppercase text-[clamp(3.6rem,15.5vw,13.2rem)] leading-[0.86] tracking-[-0.04em] text-[#141812] text-center whitespace-nowrap"
           >
             {firstName}
           </motion.span>
@@ -58,7 +58,7 @@ export default function Hero() {
             initial={{ opacity: 0, y: 46 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.75, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-            className="font-condensed uppercase text-[clamp(4.6rem,19.5vw,16.5rem)] leading-[0.82] tracking-[-0.02em] text-transparent text-center whitespace-nowrap"
+            className="font-display font-bold uppercase text-[clamp(3.2rem,14vw,12rem)] leading-[0.86] tracking-[-0.04em] text-transparent text-center whitespace-nowrap"
             style={{ WebkitTextStroke: '2px rgba(20, 24, 18, 0.85)' }}
           >
             {lastName}
@@ -108,7 +108,7 @@ export default function Hero() {
             <span className="w-2 h-2 rounded-full bg-[#D2FF00] border border-[#141812]" />
             Latest Result
           </span>
-          <span className="font-display font-extrabold text-xl uppercase leading-none text-[#141812] mt-0.5">
+          <span className="font-display font-bold text-lg uppercase leading-none tracking-[-0.02em] text-[#141812] mt-0.5">
             HOF • +450%
           </span>
           <span className="text-[11px] text-[#555550] leading-tight">
@@ -124,7 +124,7 @@ export default function Hero() {
           transition={{ duration: 0.7, delay: 0.38 }}
           className="hidden md:flex flex-col items-end gap-3 absolute right-6 lg:right-10 bottom-8 z-20 max-w-[250px] text-right"
         >
-          <h1 className="font-display font-extrabold text-lg uppercase leading-[1.05] tracking-[0.02em] text-[#141812]">
+          <h1 className="font-display font-bold text-sm sm:text-base uppercase leading-[1.15] tracking-[-0.01em] text-[#141812]">
             {roleText}
           </h1>
           <div className="flex items-center gap-2">
@@ -144,7 +144,7 @@ export default function Hero() {
 
         {/* Mobile Role + CTA */}
         <div className="flex md:hidden flex-col items-center text-center gap-3 mt-6 z-20">
-          <h1 className="font-display font-extrabold text-lg uppercase tracking-[0.04em] text-[#141812]">
+          <h1 className="font-display font-bold text-base uppercase leading-[1.15] tracking-[-0.01em] text-[#141812]">
             {roleText}
           </h1>
           <div className="flex items-center gap-2.5">
@@ -167,7 +167,7 @@ export default function Hero() {
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14 py-5 grid grid-cols-2 sm:grid-cols-4 gap-5">
           {(content.hero?.stats || []).slice(0, 4).map((stat: any, i: number) => (
             <div key={i} className="flex items-baseline gap-3">
-              <span className="font-condensed text-3xl sm:text-4xl text-[#141812] leading-none tracking-tight">
+              <span className="font-display font-bold text-2xl sm:text-3xl text-[#141812] leading-none tracking-[-0.03em]">
                 {stat.value}
               </span>
               <span className="text-[11px] uppercase tracking-[0.12em] font-semibold text-[#555550] leading-tight">

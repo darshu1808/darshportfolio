@@ -65,7 +65,7 @@ export default function CaseStudies() {
             <p className="font-signature text-3xl sm:text-4xl text-[#D2FF00] leading-none mb-2">
               {project.client}
             </p>
-            <h2 className="font-condensed uppercase text-4xl sm:text-6xl xl:text-7xl leading-[0.9] max-w-4xl text-white">
+            <h2 className="font-display font-bold uppercase text-3xl sm:text-5xl xl:text-6xl leading-[0.98] tracking-[-0.03em] max-w-4xl text-white">
               {project.title}
             </h2>
           </div>
@@ -102,7 +102,7 @@ export default function CaseStudies() {
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center font-condensed text-5xl uppercase text-white/25">
+                <div className="w-full h-full flex items-center justify-center font-display font-bold text-4xl uppercase text-white/25 tracking-[-0.02em]">
                   {project.client}
                 </div>
               )}

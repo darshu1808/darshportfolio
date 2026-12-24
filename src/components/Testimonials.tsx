@@ -39,7 +39,7 @@ export default function Testimonials() {
             </blockquote>
 
             <div className="flex flex-col items-center gap-3">
-              <div className="w-14 h-14 rounded-full bg-[#141812] text-[#D2FF00] overflow-hidden flex items-center justify-center font-condensed text-2xl border-2 border-[#D2FF00]">
+              <div className="w-14 h-14 rounded-full bg-[#141812] text-[#D2FF00] overflow-hidden flex items-center justify-center font-display font-bold text-xl border-2 border-[#D2FF00]">
                 {current.profileImage ? (
                   <img
                     src={current.profileImage}

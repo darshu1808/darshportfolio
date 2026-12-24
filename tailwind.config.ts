@@ -57,12 +57,12 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ['"Inter"', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
-        display: ['"Barlow Condensed"', '"Anton"', 'sans-serif'],
-        condensed: ['"Anton"', '"Barlow Condensed"', 'sans-serif'],
+        sans: ['"Mona Sans"', '"Inter"', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+        display: ['"Mona Sans"', '"Inter"', 'sans-serif'],
+        condensed: ['"Mona Sans"', '"Inter"', 'sans-serif'],
         serif: ['"Instrument Serif"', 'Georgia', 'Times New Roman', 'serif'],
         script: ['"Caveat"', 'cursive'],
-        mono: ['"Inter"', 'sans-serif'],
+        mono: ['"Mona Sans"', '"Inter"', 'sans-serif'],
       },
       animation: {
         marquee: 'marquee 26s linear infinite',

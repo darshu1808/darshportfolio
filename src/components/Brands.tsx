@@ -21,7 +21,7 @@ export default function Brands() {
             rel={brand.website ? 'noopener noreferrer' : undefined}
             className="flex items-center gap-6 px-7 sm:px-10 opacity-90 hover:opacity-100 transition-opacity whitespace-nowrap"
           >
-            <span className="font-condensed uppercase text-2xl sm:text-3xl tracking-[0.04em] text-[#111112]">
+            <span className="font-display font-bold uppercase text-lg sm:text-xl tracking-[0.04em] text-[#111112]">
               {brand.name}
             </span>
             <span className="w-2 h-2 rounded-full bg-[#111112]" />

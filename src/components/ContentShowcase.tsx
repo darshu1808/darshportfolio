@@ -121,7 +121,7 @@ export default function ContentShowcase() {
           transition={{ duration: 0.6 }}
           className="text-center mb-12 md:mb-16"
         >
-          <h2 className="font-condensed uppercase text-[clamp(2.8rem,6.5vw,5.2rem)] leading-[0.88] tracking-[-0.015em] text-[#141812]">
+          <h2 className="font-display font-bold uppercase text-[clamp(2.2rem,4.8vw,4rem)] leading-[0.96] tracking-[-0.03em] text-[#141812]">
             WHAT&apos;S UP
             <br />
             <span className="font-editorial italic font-normal normal-case text-[1.06em] tracking-tight">

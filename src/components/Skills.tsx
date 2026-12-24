@@ -24,7 +24,7 @@ export default function Skills() {
           {pillars.map((pillar) => (
             <div key={pillar.code} className="border-t-2 border-[#141812] pt-5 space-y-5">
               <div className="flex items-baseline justify-between gap-2">
-                <h3 className="font-condensed uppercase text-3xl text-[#141812] leading-none">
+                <h3 className="font-display font-bold uppercase text-xl sm:text-2xl text-[#141812] leading-tight tracking-[-0.025em]">
                   {pillar.title}
                 </h3>
                 <span className="inline-block px-2 py-0.5 rounded bg-[#D2FF00] text-[#111112] font-bold text-xs">

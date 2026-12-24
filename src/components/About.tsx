@@ -62,13 +62,13 @@ export default function About() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-              className="font-condensed uppercase text-[clamp(3.3rem,7.2vw,6.4rem)] leading-[0.88] tracking-[-0.015em] text-[#141812]"
+              className="font-display font-bold uppercase text-[clamp(2.4rem,5.2vw,4.4rem)] leading-[0.96] tracking-[-0.035em] text-[#141812]"
             >
               BUILDING
               <br />
               BRANDS THAT
               <br />
-              <span className="inline-block bg-[#D2FF00] px-2 -mx-1 leading-[0.94]">
+              <span className="inline-block bg-[#D2FF00] px-2.5 -mx-1 leading-[1.02] rounded-md">
                 DOMINATE
               </span>
             </motion.h2>
@@ -115,7 +115,7 @@ export default function About() {
                 <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#D2FF00]">
                   Featured Campaign
                 </p>
-                <p className="font-display font-bold uppercase text-2xl leading-tight mt-0.5">
+                <p className="font-display font-semibold uppercase text-xl leading-tight tracking-[-0.02em] mt-0.5">
                   {flagship?.client || 'House of Falafel'}
                 </p>
               </div>
@@ -128,7 +128,7 @@ export default function About() {
             >
               <span className="text-[10px] font-bold uppercase tracking-[0.16em]">Peak ROI</span>
               <div>
-                <p className="font-condensed text-5xl leading-none">450%</p>
+                <p className="font-display font-bold text-4xl leading-none tracking-[-0.03em]">450%</p>
                 <p className="text-[10px] font-bold uppercase tracking-[0.12em] mt-1">
                   Sales Jump
                 </p>
@@ -153,7 +153,7 @@ export default function About() {
         <div className="mt-20 pt-10 border-t border-[#111112]/12 grid grid-cols-2 lg:grid-cols-4 gap-8">
           {impact.map((kpi, i) => (
             <div key={i} className="space-y-1">
-              <div className="font-condensed text-5xl sm:text-6xl text-[#141812] leading-none">
+              <div className="font-display font-bold text-4xl sm:text-5xl text-[#141812] leading-none tracking-[-0.035em]">
                 {kpi.value}
               </div>
               <div className="text-xs font-bold uppercase tracking-[0.1em] text-[#141812] pt-1">

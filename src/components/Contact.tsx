@@ -79,14 +79,14 @@ export default function Contact({ id }: ContactProps) {
                   <Link
                     key={p.label}
                     href={p.href}
-                    className="font-condensed uppercase text-2xl sm:text-[1.75rem] leading-[1.08] tracking-[0.02em] text-white hover:text-[#D2FF00] transition-colors"
+                    className="font-display font-semibold uppercase text-lg sm:text-xl leading-[1.2] tracking-[0.01em] text-white hover:text-[#D2FF00] transition-colors"
                   >
                     {p.label}
                   </Link>
                 ))}
                 <Link
                   href="/admin"
-                  className="font-condensed uppercase text-xl leading-none text-[#D2FF00] hover:underline underline-offset-4 mt-3"
+                  className="font-display font-semibold uppercase text-base leading-none text-[#D2FF00] hover:underline underline-offset-4 mt-3"
                 >
                   Admin
                 </Link>
@@ -98,7 +98,7 @@ export default function Contact({ id }: ContactProps) {
                   {siteName}
                 </p>
 
-                <h2 className="font-condensed uppercase text-[clamp(3rem,6.6vw,5.4rem)] leading-[0.84] tracking-[-0.015em] text-white select-none z-10">
+                <h2 className="font-display font-bold uppercase text-[clamp(2.2rem,4.8vw,3.9rem)] leading-[0.93] tracking-[-0.035em] text-white select-none z-10">
                   ALWAYS
                   <br />
                   <span className="text-[#D2FF00]">SCALING</span>
@@ -127,7 +127,7 @@ export default function Contact({ id }: ContactProps) {
                     href={s.url || '#'}
                     target={s.url?.startsWith('http') ? '_blank' : '_self'}
                     rel={s.url?.startsWith('http') ? 'noopener noreferrer' : undefined}
-                    className="font-condensed uppercase text-2xl sm:text-[1.75rem] leading-[1.08] tracking-[0.02em] text-white hover:text-[#D2FF00] transition-colors"
+                    className="font-display font-semibold uppercase text-lg sm:text-xl leading-[1.2] tracking-[0.01em] text-white hover:text-[#D2FF00] transition-colors"
                   >
                     {s.label}
                   </a>
@@ -154,7 +154,7 @@ export default function Contact({ id }: ContactProps) {
                         className="w-full h-full object-contain rounded-md"
                       />
                     ) : (
-                      <span className="font-condensed text-[10px] font-bold text-[#111112] uppercase">
+                      <span className="font-display text-[10px] font-bold text-[#111112] uppercase">
                         {brand.name.slice(0, 3)}
                       </span>
                     )}
@@ -220,7 +220,7 @@ export default function Contact({ id }: ContactProps) {
                   <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#555550]">
                     Business Enquiries
                   </p>
-                  <h3 className="font-condensed uppercase text-4xl sm:text-5xl text-[#141812] leading-none mt-1">
+                  <h3 className="font-display font-bold uppercase text-3xl sm:text-4xl text-[#141812] leading-none tracking-[-0.03em] mt-1">
                     Let&apos;s Talk Growth
                   </h3>
                 </div>
