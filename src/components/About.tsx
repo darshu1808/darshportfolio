@@ -1,24 +1,33 @@
 'use client'
-import React, { useState } from 'react'
-import { motion } from 'framer-motion'
+import React, { useRef, useState } from 'react'
+import { motion, useScroll, useTransform } from 'framer-motion'
 import { ArrowUpRight, Check, Copy } from 'lucide-react'
 import Link from 'next/link'
 import { useContent } from '@/context/ContentContext'
 
+// Exact Lando Norris editorial split layout ("WORLD DRIVERS' CHAMPION" screenshot)
 export default function About() {
   const { content } = useContent()
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50 })
   const [copied, setCopied] = useState(false)
+  const sectionRef = useRef<HTMLElement>(null)
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  })
+
+  const mainPhotoY = useTransform(scrollYProgress, [0, 1], ['8%', '-8%'])
+  const accentCardY = useTransform(scrollYProgress, [0, 1], ['22%', '-16%'])
+  const smallCardY = useTransform(scrollYProgress, [0, 1], ['-10%', '14%'])
 
   const email = content.settings?.email || 'darshanpandav2@gmail.com'
   const siteName = content.settings?.siteName || 'Darsh Pandav'
 
-  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const r = e.currentTarget.getBoundingClientRect()
-    const px = (e.clientX - r.left) / r.width
-    const py = (e.clientY - r.top) / r.height
-    setTilt({ rx: (0.5 - py) * 10, ry: (px - 0.5) * 10, gx: px * 100, gy: py * 100 })
-  }
+  const flagship = content.projects?.items?.[0]
+  const gallery = flagship?.gallery || []
+  const mainImg = flagship?.coverImage || flagship?.image || '/darsh-portrait.png'
+  const secondaryImg = gallery[0] || '/darsh-portrait.png'
+  const tertiaryImg = gallery[1] || flagship?.coverImage || '/darsh-portrait.png'
 
   const copyEmail = () => {
     navigator.clipboard?.writeText(email).catch(() => {})
@@ -34,82 +43,123 @@ export default function About() {
   ]
 
   return (
-    <section id="about" className="relative w-full py-24 md:py-36 px-5 sm:px-8 lg:px-14 z-10 text-[#1A1816]">
+    <section
+      id="about"
+      ref={sectionRef}
+      className="relative w-full py-24 md:py-36 px-5 sm:px-8 lg:px-14 z-10 text-[#111112] overflow-hidden"
+    >
       <div className="max-w-[1440px] mx-auto">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-5 mb-14 border-b border-[#1A1816]/12 text-xs text-[#1A1816]/55">
-          <span>Profile</span>
-          <span>Brand Strategy &amp; Digital Growth</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-5 mb-14 border-b border-[#111112]/12 text-[11px] font-bold uppercase tracking-[0.18em] text-[#555550]">
+          <span>01 — Profile &amp; Impact</span>
+          <span>Brand Strategy &amp; Growth</span>
         </div>
 
-        <div className="grid lg:grid-cols-12 gap-12 lg:gap-20 items-center">
-          <div className="lg:col-span-7 space-y-8">
+        {/* Asymmetric Editorial Split matching screenshot 2 */}
+        <div className="grid lg:grid-cols-12 gap-14 lg:gap-10 items-center">
+          <div className="lg:col-span-6 space-y-7 relative z-20">
             <motion.h2
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="font-display font-medium text-4xl sm:text-5xl xl:text-[3.9rem] leading-[1.05] tracking-[-0.02em] text-[#1A1816]"
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+              className="font-condensed uppercase text-[clamp(3.3rem,7.2vw,6.4rem)] leading-[0.88] tracking-[-0.015em] text-[#141812]"
             >
-              I turn cultural attention into{' '}
-              <span className="italic text-[#1E3F2E]">lasting brand growth</span>{' '}
-              — uniting clear strategy, storytelling, and performance marketing.
+              BUILDING
+              <br />
+              BRANDS THAT
+              <br />
+              <span className="inline-block bg-[#D2FF00] px-2 -mx-1 leading-[0.94]">
+                DOMINATE
+              </span>
             </motion.h2>
 
-            <div className="max-w-xl text-sm sm:text-base text-[#1A1816]/72 leading-relaxed whitespace-pre-line">
+            <motion.p
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.6, delay: 0.1 }}
+              className="max-w-lg text-sm sm:text-base text-[#555550] leading-relaxed whitespace-pre-line"
+            >
               {content.about?.description}
-            </div>
+            </motion.p>
 
-            <div className="flex flex-wrap items-center gap-4 pt-2">
-              <Link
-                href="/projects"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#1E3F2E] hover:bg-[#B84A2D] text-[#FAF8F4] text-sm font-medium transition-colors"
-              >
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <Link href="/projects" className="lando-pill">
                 <span>Read Case Study</span>
-                <ArrowUpRight className="w-4 h-4" />
+                <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
               </Link>
               <button
                 onClick={copyEmail}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-full border border-[#1A1816]/20 hover:border-[#1A1816] text-[#1A1816] text-sm transition-colors"
+                className="inline-flex items-center gap-2 rounded-lg border border-[#111112]/25 hover:border-[#141812] hover:bg-[#141812] hover:text-[#D2FF00] px-5 py-3 text-xs font-bold uppercase tracking-[0.06em]"
               >
-                {copied ? <Check className="w-4 h-4 text-[#1E3F2E]" /> : <Copy className="w-4 h-4" />}
-                <span>{copied ? 'Copied' : email}</span>
+                {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copied ? 'Email Copied' : email}</span>
               </button>
             </div>
           </div>
 
-          <div className="lg:col-span-5 scene-3d flex justify-center lg:justify-end">
-            <div
-              onMouseMove={handleMove}
-              onMouseLeave={() => setTilt({ rx: 0, ry: 0, gx: 50, gy: 50 })}
-              style={{
-                transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
-                ['--gx' as any]: `${tilt.gx}%`,
-                ['--gy' as any]: `${tilt.gy}%`,
-              }}
-              className="tilt-card relative w-full max-w-sm aspect-[4/5] rounded-2xl overflow-hidden bg-[#EFEBE3] shadow-[0_30px_70px_rgba(26,24,22,0.16)] cursor-pointer select-none"
+          {/* Right: Overlapping Staggered Campaign Photos with Scroll Parallax */}
+          <div className="lg:col-span-6 relative min-h-[420px] sm:min-h-[520px] lg:min-h-[560px] flex items-center justify-center">
+            {/* Background Main Tall Photo */}
+            <motion.div
+              style={{ y: mainPhotoY }}
+              className="relative w-[78%] sm:w-[70%] aspect-[4/5] rounded-2xl overflow-hidden shadow-[0_30px_70px_rgba(20,24,18,0.18)] bg-[#141812] ml-auto mr-4 sm:mr-10"
             >
-              {content.about?.profileImage ? (
-                <img src={content.about.profileImage} alt={siteName} className="w-full h-full object-cover" />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center font-display text-6xl text-[#1E3F2E]">DP</div>
-              )}
-              <div className="glare-warm absolute inset-0 pointer-events-none" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#1A1816]/75 via-transparent to-transparent pointer-events-none" />
-              <div className="absolute bottom-6 left-6 right-6 text-[#FAF8F4]">
-                <p className="font-display italic text-2xl leading-tight">{siteName}</p>
-                <p className="text-xs text-[#FAF8F4]/80 mt-0.5">{content.settings?.siteTitle || 'Brand Manager & Strategist'}</p>
+              <img
+                src={mainImg}
+                alt={flagship?.title || siteName}
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#141812]/60 via-transparent to-transparent" />
+              <div className="absolute bottom-5 left-5 right-5 text-white">
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#D2FF00]">
+                  Featured Campaign
+                </p>
+                <p className="font-display font-bold uppercase text-2xl leading-tight mt-0.5">
+                  {flagship?.client || 'House of Falafel'}
+                </p>
               </div>
-            </div>
+            </motion.div>
+
+            {/* Right Peeking Neon Lime / Accent Square Card */}
+            <motion.div
+              style={{ y: accentCardY }}
+              className="hidden sm:flex flex-col justify-between absolute right-0 bottom-12 w-36 h-36 rounded-2xl bg-[#D2FF00] text-[#111112] p-4 shadow-[0_20px_50px_rgba(20,24,18,0.16)] border border-[#141812]/10"
+            >
+              <span className="text-[10px] font-bold uppercase tracking-[0.16em]">Peak ROI</span>
+              <div>
+                <p className="font-condensed text-5xl leading-none">450%</p>
+                <p className="text-[10px] font-bold uppercase tracking-[0.12em] mt-1">
+                  Sales Jump
+                </p>
+              </div>
+            </motion.div>
+
+            {/* Lower-Left Overlapping Framed Card */}
+            <motion.div
+              style={{ y: smallCardY }}
+              className="absolute left-0 sm:left-2 bottom-2 sm:bottom-6 w-36 sm:w-44 aspect-[4/5] rounded-2xl overflow-hidden bg-white p-2 shadow-[0_24px_55px_rgba(20,24,18,0.2)] border border-[#111112]/10"
+            >
+              <img
+                src={secondaryImg === mainImg ? tertiaryImg : secondaryImg}
+                alt={siteName}
+                className="w-full h-full object-cover rounded-xl"
+              />
+            </motion.div>
           </div>
         </div>
 
-        <div className="mt-20 pt-10 border-t border-[#1A1816]/12 grid grid-cols-2 lg:grid-cols-4 gap-8">
+        {/* Clean High-Contrast Figures Row */}
+        <div className="mt-20 pt-10 border-t border-[#111112]/12 grid grid-cols-2 lg:grid-cols-4 gap-8">
           {impact.map((kpi, i) => (
-            <div key={i} className="space-y-1.5">
-              <div className="font-display text-5xl sm:text-6xl font-medium text-[#1E3F2E] leading-none">
+            <div key={i} className="space-y-1">
+              <div className="font-condensed text-5xl sm:text-6xl text-[#141812] leading-none">
                 {kpi.value}
               </div>
-              <div className="text-sm font-medium text-[#1A1816]">{kpi.label}</div>
-              <div className="text-xs text-[#1A1816]/50">{kpi.note}</div>
+              <div className="text-xs font-bold uppercase tracking-[0.1em] text-[#141812] pt-1">
+                {kpi.label}
+              </div>
+              <div className="text-xs text-[#555550]">{kpi.note}</div>
             </div>
           ))}
         </div>

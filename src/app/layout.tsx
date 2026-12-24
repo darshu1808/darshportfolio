@@ -4,7 +4,7 @@ import { ContentProvider } from '@/context/ContentContext'
 
 export const metadata: Metadata = {
   title: 'Darsh Pandav | Brand Manager & Growth Strategist',
-  description: 'Editorial portfolio showcasing brand strategy, multi-outlet growth campaigns, short-form storytelling, and performance marketing.',
+  description: 'High-impact portfolio showcasing brand strategy, multi-outlet growth campaigns, short-form storytelling, and performance marketing.',
 }
 
 export default function RootLayout({
@@ -18,11 +18,11 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,700;1,800&family=Caveat:wght@600;700&family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700;800&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body className="bg-[#FAF8F4] text-[#1A1816] font-sans antialiased selection:bg-[#1E3F2E] selection:text-[#FAF8F4]">
+      <body className="bg-[#F5F5F0] text-[#111112] font-sans antialiased selection:bg-[#D2FF00] selection:text-[#111112]">
         <ContentProvider>
           {children}
         </ContentProvider>

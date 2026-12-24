@@ -14,25 +14,36 @@ export default function Workflow() {
   const phase = phases[active]
 
   return (
-    <section className="relative w-full py-24 md:py-32 px-5 sm:px-8 lg:px-14 z-10 bg-[#EFEBE3] text-[#1A1816]">
+    <section className="relative w-full py-24 md:py-32 px-5 sm:px-8 lg:px-14 z-10 bg-[#141812] topo-dark text-[#F5F5F0]">
       <div className="max-w-[1440px] mx-auto">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-5 mb-12 border-b border-[#1A1816]/12 text-xs text-[#1A1816]/55">
-          <span>Process</span>
-          <span>How Campaigns Come Together</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-5 mb-12 border-b border-white/12 text-[11px] font-bold uppercase tracking-[0.18em] text-white/55">
+          <span>05 — Process</span>
+          <span>How Campaigns Scale</span>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 border-b border-[#1A1816]/15 mb-12">
+        <div className="grid grid-cols-2 lg:grid-cols-4 border-b border-white/15 mb-12">
           {phases.map((p, i) => {
             const isSelected = i === active
             return (
               <button
                 key={p.num}
                 onClick={() => setActive(i)}
-                className={`relative text-left py-5 px-2 sm:px-4 transition-colors ${isSelected ? 'text-[#1A1816]' : 'text-[#1A1816]/40 hover:text-[#1A1816]/75'}`}
+                className={`relative text-left py-5 px-2 sm:px-4 transition-colors ${
+                  isSelected ? 'text-[#D2FF00]' : 'text-white/40 hover:text-white/85'
+                }`}
               >
-                <span className={`text-xs block mb-1 ${isSelected ? 'text-[#B84A2D] font-medium' : ''}`}>{p.num}</span>
-                <span className="font-display font-medium text-2xl sm:text-3xl">{p.title}</span>
-                {isSelected && <motion.div layoutId="phaseEditorialBar" className="absolute bottom-[-1px] left-0 right-0 h-[2px] bg-[#1E3F2E]" />}
+                <span className="text-[11px] font-bold tracking-[0.16em] block mb-1">
+                  {p.num}
+                </span>
+                <span className="font-condensed uppercase text-2xl sm:text-4xl leading-none">
+                  {p.title}
+                </span>
+                {isSelected && (
+                  <motion.div
+                    layoutId="landoPhaseBar"
+                    className="absolute bottom-[-1px] left-0 right-0 h-[3px] bg-[#D2FF00]"
+                  />
+                )}
               </button>
             )
           })}
@@ -44,20 +55,27 @@ export default function Workflow() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.3 }}
+            transition={{ duration: 0.28 }}
             className="grid lg:grid-cols-12 gap-8 items-center"
           >
-            <div className="lg:col-span-3 font-display italic text-[6rem] sm:text-[8rem] leading-[0.85] text-[#1E3F2E] select-none">
+            <div className="lg:col-span-3 font-condensed text-[6.5rem] sm:text-[9rem] leading-[0.82] text-[#D2FF00] select-none">
               {phase.num}
             </div>
             <div className="lg:col-span-9 space-y-5">
               <div>
-                <p className="font-display text-3xl sm:text-4xl text-[#1A1816]">{phase.subtitle}</p>
-                <p className="text-sm sm:text-base text-[#1A1816]/72 leading-relaxed mt-3 max-w-2xl">{phase.desc}</p>
+                <p className="font-condensed uppercase text-3xl sm:text-5xl text-white leading-tight">
+                  {phase.subtitle}
+                </p>
+                <p className="text-sm sm:text-base text-white/75 leading-relaxed mt-3 max-w-2xl">
+                  {phase.desc}
+                </p>
               </div>
               <div className="flex flex-wrap gap-2.5">
                 {phase.deliverables.map((d) => (
-                  <span key={d} className="px-4 py-1.5 rounded-full bg-[#FAF8F4] border border-[#1A1816]/15 text-[#1A1816] text-xs font-medium">
+                  <span
+                    key={d}
+                    className="px-4 py-1.5 rounded-lg bg-[#D2FF00]/12 border border-[#D2FF00]/45 text-[#D2FF00] text-[11px] font-bold uppercase tracking-[0.1em]"
+                  >
                     {d}
                   </span>
                 ))}

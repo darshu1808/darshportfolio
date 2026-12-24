@@ -15,7 +15,7 @@ export default function CustomCursor() {
 
     const attach = () => {
       const els = document.querySelectorAll('button, a, input, textarea')
-      els.forEach(el => {
+      els.forEach((el) => {
         el.addEventListener('mouseenter', enter)
         el.addEventListener('mouseleave', leave)
       })
@@ -24,7 +24,7 @@ export default function CustomCursor() {
 
     let els = attach()
     const observer = new MutationObserver(() => {
-      els.forEach(el => {
+      els.forEach((el) => {
         el.removeEventListener('mouseenter', enter)
         el.removeEventListener('mouseleave', leave)
       })
@@ -35,7 +35,7 @@ export default function CustomCursor() {
     return () => {
       window.removeEventListener('mousemove', move)
       observer.disconnect()
-      els.forEach(el => {
+      els.forEach((el) => {
         el.removeEventListener('mouseenter', enter)
         el.removeEventListener('mouseleave', leave)
       })
@@ -44,14 +44,15 @@ export default function CustomCursor() {
 
   return (
     <motion.div
-      className="fixed top-0 left-0 w-3 h-3 rounded-full bg-[#1E3F2E] pointer-events-none z-[9999] hidden md:block"
+      className="fixed top-0 left-0 w-3 h-3 rounded-full pointer-events-none z-[9999] hidden md:block border border-[#141812]"
+      style={{ backgroundColor: hovered ? '#D2FF00' : '#141812' }}
       animate={{
         x: pos.x - 6,
         y: pos.y - 6,
-        scale: hovered ? 2.8 : 1,
-        opacity: hovered ? 0.25 : 0.75,
+        scale: hovered ? 2.4 : 1,
+        opacity: hovered ? 0.85 : 0.75,
       }}
-      transition={{ type: 'spring', stiffness: 420, damping: 28, mass: 0.4 }}
+      transition={{ type: 'spring', stiffness: 460, damping: 28, mass: 0.35 }}
     />
   )
 }

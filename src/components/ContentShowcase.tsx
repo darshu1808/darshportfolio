@@ -20,6 +20,7 @@ function getCloudinaryPoster(url: string): string | undefined {
     .replace(/\.(mp4|mov|webm)(\?.*)?$/i, '.jpg')
 }
 
+// Exact Lando Norris "WHAT'S UP ON SOCIALS" fanned deck with rising #D2FF00 glow
 export default function ContentShowcase() {
   const { content } = useContent()
   const [activeOffset, setActiveOffset] = useState(0)
@@ -35,19 +36,38 @@ export default function ContentShowcase() {
     })
     ;(showcase.verticalPosts || []).forEach((p: any, i: number) => {
       const url = typeof p === 'string' ? p : p?.url
-      if (url) collected.push({ id: `sc-p-${i}`, url, type: p?.type === 'video' ? 'video' : 'image', caption: p?.caption })
+      if (url) {
+        collected.push({
+          id: `sc-p-${i}`,
+          url,
+          type: p?.type === 'video' ? 'video' : 'image',
+          caption: p?.caption,
+        })
+      }
     })
     ;((content as any).projects?.items || []).forEach((proj: any) => {
       const slug = proj.slug || proj.id
       ;(proj.verticalReels || []).forEach((r: any, i: number) => {
         const url = typeof r === 'string' ? r : r?.url
         if (url && !collected.some((c) => c.url === url)) {
-          collected.push({ id: `pr-${slug}-v-${i}`, url, type: 'video', caption: r?.caption || proj.title, projectSlug: slug })
+          collected.push({
+            id: `pr-${slug}-v-${i}`,
+            url,
+            type: 'video',
+            caption: r?.caption || proj.title,
+            projectSlug: slug,
+          })
         }
       })
       ;(proj.gallery || []).forEach((img: string, i: number) => {
         if (img && !collected.some((c) => c.url === img)) {
-          collected.push({ id: `pr-${slug}-g-${i}`, url: img, type: 'image', caption: proj.title, projectSlug: slug })
+          collected.push({
+            id: `pr-${slug}-g-${i}`,
+            url: img,
+            type: 'image',
+            caption: proj.title,
+            projectSlug: slug,
+          })
         }
       })
     })
@@ -70,51 +90,69 @@ export default function ContentShowcase() {
 
   const socials = content.contact?.socials || []
 
+  // Exact fan geometry matching Lando Norris screenshot 3
   const getFanStyle = (slot: number) => {
     const map: Record<number, { x: string; y: number; rotate: number; scale: number; z: number }> = {
-      [-2]: { x: '-165%', y: 54, rotate: -18, scale: 0.78, z: 10 },
-      [-1]: { x: '-88%', y: 18, rotate: -9, scale: 0.9, z: 20 },
-      [0]: { x: '0%', y: -12, rotate: 0, scale: 1.04, z: 30 },
-      [1]: { x: '88%', y: 18, rotate: 9, scale: 0.9, z: 20 },
-      [2]: { x: '165%', y: 54, rotate: 18, scale: 0.78, z: 10 },
+      [-2]: { x: '-162%', y: 58, rotate: -15, scale: 0.78, z: 10 },
+      [-1]: { x: '-84%', y: 12, rotate: -7, scale: 0.92, z: 22 },
+      [0]: { x: '0%', y: -6, rotate: 0, scale: 1.03, z: 32 },
+      [1]: { x: '84%', y: 16, rotate: 8, scale: 0.93, z: 24 },
+      [2]: { x: '162%', y: 52, rotate: 16, scale: 0.79, z: 12 },
     }
     return map[slot] || map[0]
   }
 
+  const firstName = content.settings?.siteName?.split(' ')[0] || 'Darsh'
+
   return (
-    <section id="socials" className="relative w-full py-24 md:py-36 px-5 sm:px-8 overflow-hidden z-10 bg-[#EFEBE3] text-[#1A1816]">
-      <div className="warm-horizon absolute inset-x-0 bottom-0 h-[55%] pointer-events-none" />
+    <section
+      id="socials"
+      className="relative w-full pt-24 pb-20 md:pt-32 md:pb-24 px-5 sm:px-8 overflow-hidden z-10 bg-[#F5F5F0] text-[#111112]"
+    >
+      {/* Signature rising soft neon lime horizon glow */}
+      <div className="lime-bottom-glow absolute inset-x-0 bottom-0 h-[58%] pointer-events-none" />
 
       <div className="max-w-6xl mx-auto relative z-10">
-        <div className="text-center mb-12 md:mb-16">
-          <p className="text-sm text-[#B84A2D] font-medium mb-2">Short-Form Campaigns</p>
-          <h2 className="font-display font-medium text-5xl sm:text-6xl md:text-7xl leading-[0.95] text-[#1A1816]">
-            Stories &amp; <span className="italic text-[#1E3F2E]">Reels</span>
+        {/* Centered Headline matching "WHAT'S UP / ON SOCIALS" */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.6 }}
+          className="text-center mb-12 md:mb-16"
+        >
+          <h2 className="font-condensed uppercase text-[clamp(2.8rem,6.5vw,5.2rem)] leading-[0.88] tracking-[-0.015em] text-[#141812]">
+            WHAT&apos;S UP
+            <br />
+            <span className="font-editorial italic font-normal normal-case text-[1.06em] tracking-tight">
+              on socials
+            </span>
           </h2>
-        </div>
+        </motion.div>
 
+        {/* Fanned 5-Card 9:16 Deck */}
         {total > 0 && (
-          <div className="relative h-[360px] sm:h-[430px] md:h-[500px] flex items-center justify-center my-6">
+          <div className="relative h-[360px] sm:h-[430px] md:h-[500px] flex items-center justify-center my-4 sm:my-6">
             {total > 1 && (
               <>
                 <button
                   onClick={() => setActiveOffset((p) => (p - 1 + total) % total)}
                   aria-label="Previous reel"
-                  className="hidden sm:flex absolute left-0 md:left-4 z-40 w-12 h-12 rounded-full bg-[#FAF8F4] hover:bg-[#1E3F2E] border border-[#1A1816]/15 text-[#1A1816] hover:text-[#FAF8F4] items-center justify-center shadow-md transition-all hover:scale-105"
+                  className="hidden sm:flex absolute left-0 md:left-4 z-40 w-12 h-12 rounded-xl bg-[#F5F5F0] hover:bg-[#141812] border border-[#111112]/20 text-[#111112] hover:text-[#D2FF00] items-center justify-center shadow-lg transition-all hover:scale-105"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
                 <button
                   onClick={() => setActiveOffset((p) => (p + 1) % total)}
                   aria-label="Next reel"
-                  className="hidden sm:flex absolute right-0 md:right-4 z-40 w-12 h-12 rounded-full bg-[#FAF8F4] hover:bg-[#1E3F2E] border border-[#1A1816]/15 text-[#1A1816] hover:text-[#FAF8F4] items-center justify-center shadow-md transition-all hover:scale-105"
+                  className="hidden sm:flex absolute right-0 md:right-4 z-40 w-12 h-12 rounded-xl bg-[#F5F5F0] hover:bg-[#141812] border border-[#111112]/20 text-[#111112] hover:text-[#D2FF00] items-center justify-center shadow-lg transition-all hover:scale-105"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
               </>
             )}
 
-            <div className="relative w-[200px] sm:w-[230px] md:w-[255px] h-[330px] sm:h-[395px] md:h-[445px]">
+            <div className="relative w-[195px] sm:w-[228px] md:w-[258px] h-[325px] sm:h-[390px] md:h-[448px]">
               {fannedCards.map(({ card, slot }) => {
                 const pos = getFanStyle(slot)
                 const isCenter = slot === 0
@@ -126,11 +164,22 @@ export default function ContentShowcase() {
                       else setActiveOffset((p) => (p + slot + total) % total)
                     }}
                     initial={false}
-                    animate={{ x: pos.x, y: pos.y, rotate: pos.rotate, scale: pos.scale, zIndex: pos.z }}
-                    whileHover={{ y: pos.y - 20, rotate: isCenter ? 0 : pos.rotate * 0.4, scale: pos.scale * 1.05, zIndex: 45 }}
-                    transition={{ type: 'spring', stiffness: 240, damping: 24 }}
-                    className={`absolute inset-0 rounded-[24px] overflow-hidden cursor-pointer bg-[#1A1816] shadow-[0_28px_60px_rgba(26,24,22,0.22)] border-2 ${
-                      isCenter ? 'border-[#1E3F2E]' : 'border-[#FAF8F4]'
+                    animate={{
+                      x: pos.x,
+                      y: pos.y,
+                      rotate: pos.rotate,
+                      scale: pos.scale,
+                      zIndex: pos.z,
+                    }}
+                    whileHover={{
+                      y: pos.y - 22,
+                      rotate: isCenter ? 0 : pos.rotate * 0.35,
+                      scale: pos.scale * 1.06,
+                      zIndex: 45,
+                    }}
+                    transition={{ type: 'spring', stiffness: 250, damping: 24 }}
+                    className={`absolute inset-0 rounded-[22px] sm:rounded-[26px] overflow-hidden cursor-pointer bg-[#141812] shadow-[0_28px_60px_rgba(20,24,18,0.26)] border-2 ${
+                      isCenter ? 'border-[#D2FF00]' : 'border-white'
                     }`}
                   >
                     {card.type === 'video' ? (
@@ -146,21 +195,26 @@ export default function ContentShowcase() {
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <img src={card.url} alt={card.caption || 'Social creative'} loading="lazy" className="w-full h-full object-cover" />
+                      <img
+                        src={card.url}
+                        alt={card.caption || 'Social creative'}
+                        loading="lazy"
+                        className="w-full h-full object-cover"
+                      />
                     )}
 
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none" />
 
                     {card.type === 'video' && isCenter && (
                       <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                        <div className="w-14 h-14 rounded-full bg-[#FAF8F4] text-[#1A1816] flex items-center justify-center shadow-xl">
-                          <Play className="w-5 h-5 ml-0.5 fill-[#1A1816]" />
+                        <div className="w-14 h-14 rounded-full bg-[#D2FF00] text-[#111112] flex items-center justify-center shadow-xl">
+                          <Play className="w-5 h-5 ml-0.5 fill-[#111112]" />
                         </div>
                       </div>
                     )}
 
                     <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-2">
-                      <span className="text-white text-xs font-medium line-clamp-1">
+                      <span className="text-white text-xs font-semibold line-clamp-1">
                         {card.caption || 'Campaign Reel'}
                       </span>
                     </div>
@@ -171,21 +225,33 @@ export default function ContentShowcase() {
           </div>
         )}
 
+        {/* Mobile Controls */}
         {total > 1 && (
-          <div className="flex sm:hidden items-center justify-center gap-4 mt-4 mb-6">
-            <button onClick={() => setActiveOffset((p) => (p - 1 + total) % total)} className="w-10 h-10 rounded-full bg-[#FAF8F4] border border-black/15 flex items-center justify-center" aria-label="Previous">
+          <div className="flex sm:hidden items-center justify-center gap-4 mt-6 mb-4">
+            <button
+              onClick={() => setActiveOffset((p) => (p - 1 + total) % total)}
+              className="w-10 h-10 rounded-lg bg-[#F5F5F0] border border-[#111112]/20 flex items-center justify-center"
+              aria-label="Previous"
+            >
               <ChevronLeft className="w-5 h-5" />
             </button>
-            <span className="text-xs text-[#1A1816]/65">{(activeOffset % total) + 1} / {total}</span>
-            <button onClick={() => setActiveOffset((p) => (p + 1) % total)} className="w-10 h-10 rounded-full bg-[#FAF8F4] border border-black/15 flex items-center justify-center" aria-label="Next">
+            <span className="text-xs font-bold tracking-[0.1em] text-[#141812]">
+              {(activeOffset % total) + 1} / {total}
+            </span>
+            <button
+              onClick={() => setActiveOffset((p) => (p + 1) % total)}
+              className="w-10 h-10 rounded-lg bg-[#F5F5F0] border border-[#111112]/20 flex items-center justify-center"
+              aria-label="Next"
+            >
               <ChevronRight className="w-5 h-5" />
             </button>
           </div>
         )}
 
+        {/* Serif tagline + Minimal uppercase horizontal links (exact Lando footer lead-in) */}
         <div className="text-center mt-10 md:mt-14 space-y-4">
-          <p className="font-display italic text-2xl sm:text-3xl text-[#1A1816]">
-            Follow {content.settings?.siteName?.split(' ')[0] || 'Darsh'} on social media
+          <p className="font-editorial text-2xl sm:text-3xl md:text-[2.1rem] text-[#141812]">
+            Follow {firstName} on social media
           </p>
           <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-10">
             {socials.map((s: any, i: number) => (
@@ -194,7 +260,7 @@ export default function ContentShowcase() {
                 href={s.url || '#'}
                 target={s.url?.startsWith('http') ? '_blank' : '_self'}
                 rel={s.url?.startsWith('http') ? 'noopener noreferrer' : undefined}
-                className="text-xs font-semibold uppercase tracking-[0.16em] text-[#1A1816]/75 hover:text-[#1E3F2E] hover:underline underline-offset-4"
+                className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#141812] hover:underline underline-offset-4"
               >
                 {s.label}
               </a>
@@ -203,6 +269,7 @@ export default function ContentShowcase() {
         </div>
       </div>
 
+      {/* Lightbox Modal */}
       <AnimatePresence>
         {lightboxItem && (
           <motion.div
@@ -210,21 +277,41 @@ export default function ContentShowcase() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setLightboxItem(null)}
-            className="fixed inset-0 z-[80] bg-[#1A1816]/95 backdrop-blur-md flex items-center justify-center p-4"
+            className="fixed inset-0 z-[90] bg-[#141812]/95 backdrop-blur-md flex items-center justify-center p-4"
           >
-            <button onClick={() => setLightboxItem(null)} aria-label="Close" className="absolute top-5 right-5 w-11 h-11 rounded-full bg-white/15 hover:bg-[#FAF8F4] text-white hover:text-[#1A1816] flex items-center justify-center">
+            <button
+              onClick={() => setLightboxItem(null)}
+              aria-label="Close"
+              className="absolute top-5 right-5 w-11 h-11 rounded-xl bg-white/15 hover:bg-[#D2FF00] text-white hover:text-[#111112] flex items-center justify-center"
+            >
               <X className="w-5 h-5" />
             </button>
-            <div className="relative max-w-md w-full flex flex-col items-center gap-4" onClick={(e) => e.stopPropagation()}>
+            <div
+              className="relative max-w-md w-full flex flex-col items-center gap-4"
+              onClick={(e) => e.stopPropagation()}
+            >
               {lightboxItem.type === 'video' ? (
-                <video src={lightboxItem.url} controls autoPlay playsInline className="max-h-[78vh] w-auto rounded-2xl shadow-2xl" />
+                <video
+                  src={lightboxItem.url}
+                  controls
+                  autoPlay
+                  playsInline
+                  className="max-h-[78vh] w-auto rounded-2xl shadow-2xl"
+                />
               ) : (
-                <img src={lightboxItem.url} alt={lightboxItem.caption || 'Creative'} className="max-h-[78vh] w-auto rounded-2xl shadow-2xl object-contain" />
+                <img
+                  src={lightboxItem.url}
+                  alt={lightboxItem.caption || 'Creative'}
+                  className="max-h-[78vh] w-auto rounded-2xl shadow-2xl object-contain"
+                />
               )}
               {lightboxItem.projectSlug && (
-                <Link href={`/projects/${lightboxItem.projectSlug}`} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#FAF8F4] text-[#1A1816] text-xs font-medium">
+                <Link
+                  href={`/projects/${lightboxItem.projectSlug}`}
+                  className="lando-pill"
+                >
                   <span>Open Case Study</span>
-                  <ArrowUpRight className="w-4 h-4" />
+                  <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
                 </Link>
               )}
             </div>

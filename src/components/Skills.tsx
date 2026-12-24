@@ -10,25 +10,33 @@ const pillars = [
 
 export default function Skills() {
   return (
-    <section id="pillars" className="relative w-full py-24 md:py-32 px-5 sm:px-8 lg:px-14 z-10 bg-[#FAF8F4] text-[#1A1816] border-t border-[#1A1816]/12">
+    <section
+      id="pillars"
+      className="relative w-full py-24 md:py-32 px-5 sm:px-8 lg:px-14 z-10 bg-[#F5F5F0] text-[#111112] border-t border-[#111112]/12"
+    >
       <div className="max-w-[1440px] mx-auto">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-5 mb-14 border-b border-[#1A1816]/12 text-xs text-[#1A1816]/55">
-          <span>Disciplines</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-5 mb-14 border-b border-[#111112]/12 text-[11px] font-bold uppercase tracking-[0.18em] text-[#555550]">
+          <span>04 — Disciplines</span>
           <span>Four Strategic Pillars</span>
         </div>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-10">
           {pillars.map((pillar) => (
-            <div key={pillar.code} className="border-t border-[#1A1816]/25 pt-5 space-y-5">
-              <div className="flex items-baseline justify-between">
-                <h3 className="font-display font-medium text-2xl sm:text-3xl text-[#1A1816]">
+            <div key={pillar.code} className="border-t-2 border-[#141812] pt-5 space-y-5">
+              <div className="flex items-baseline justify-between gap-2">
+                <h3 className="font-condensed uppercase text-3xl text-[#141812] leading-none">
                   {pillar.title}
                 </h3>
-                <span className="font-display italic text-xl text-[#B84A2D]">{pillar.code}</span>
+                <span className="inline-block px-2 py-0.5 rounded bg-[#D2FF00] text-[#111112] font-bold text-xs">
+                  {pillar.code}
+                </span>
               </div>
-              <ul className="space-y-2.5 text-sm text-[#1A1816]/72">
+              <ul className="space-y-2.5 text-sm font-medium text-[#555550]">
                 {pillar.items.map((item) => (
-                  <li key={item}>{item}</li>
+                  <li key={item} className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#141812]" />
+                    <span>{item}</span>
+                  </li>
                 ))}
               </ul>
             </div>

@@ -1,84 +1,181 @@
 'use client'
-import React from 'react'
-import { motion } from 'framer-motion'
-import { ArrowUpRight } from 'lucide-react'
+import React, { useRef } from 'react'
+import { motion, useScroll, useTransform } from 'framer-motion'
+import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
 import Link from 'next/link'
 import { useContent } from '@/context/ContentContext'
 
 export default function Hero() {
   const { content } = useContent()
+  const sectionRef = useRef<HTMLElement>(null)
 
-  const hasTitle = Boolean(content.hero?.title?.line1 || content.hero?.title?.line2 || content.hero?.title?.line3)
-  const line1 = hasTitle ? (content.hero?.title?.line1 || '') : 'Brand Manager &'
-  const line2 = hasTitle ? (content.hero?.title?.line2 || '') : 'Growth Strategist'
-  const line3 = hasTitle ? (content.hero?.title?.line3 || '') : ''
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  })
+
+  // Lando-style scroll parallax: giant name drifts faster than portrait
+  const textY = useTransform(scrollYProgress, [0, 1], ['0%', '22%'])
+  const portraitY = useTransform(scrollYProgress, [0, 1], ['0%', '10%'])
+  const portraitScale = useTransform(scrollYProgress, [0, 1], [1, 1.06])
+  const badgeY = useTransform(scrollYProgress, [0, 1], ['0%', '-28%'])
+
+  const siteName = content.settings?.siteName || 'Darsh Pandav'
+  const parts = siteName.trim().split(/\s+/)
+  const firstName = (parts[0] || 'DARSH').toUpperCase()
+  const lastName = (parts.slice(1).join(' ') || 'PANDAV').toUpperCase()
+
+  const hasTitle = Boolean(
+    content.hero?.title?.line1 || content.hero?.title?.line2 || content.hero?.title?.line3
+  )
+  const roleLine1 = hasTitle ? content.hero?.title?.line1 || '' : 'BRAND MANAGER &'
+  const roleLine2 = hasTitle ? content.hero?.title?.line2 || '' : 'GROWTH STRATEGIST'
+  const roleLine3 = hasTitle ? content.hero?.title?.line3 || '' : ''
+  const roleText = [roleLine1, roleLine2, roleLine3].filter(Boolean).join(' ')
 
   return (
-    <section className="relative w-full min-h-[100dvh] flex flex-col justify-between px-5 sm:px-8 lg:px-14 pt-32 sm:pt-36 pb-12 overflow-hidden z-10 text-[#1A1816]">
-      <div className="max-w-[1440px] w-full mx-auto my-auto">
-        <div className="max-w-4xl">
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
+    <section
+      ref={sectionRef}
+      className="relative w-full min-h-[100dvh] flex flex-col justify-between overflow-hidden z-10 text-[#111112] pt-20 sm:pt-24"
+    >
+      {/* Center Composition: Massive stacked condensed name BEHIND portrait */}
+      <div className="relative flex-1 flex flex-col items-center justify-center px-4 sm:px-8 py-6 sm:py-8">
+        {/* Background Giant Name Typography */}
+        <motion.div
+          style={{ y: textY }}
+          aria-hidden="true"
+          className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none select-none z-0 px-2"
+        >
+          <motion.span
+            initial={{ opacity: 0, y: 36 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-sm sm:text-base text-[#B84A2D] font-medium mb-6"
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className="font-condensed uppercase text-[clamp(5.2rem,22vw,18.5rem)] leading-[0.82] tracking-[-0.02em] text-[#141812] text-center whitespace-nowrap"
           >
-            {content.settings?.siteTitle || 'Brand Manager & Digital Growth Strategist'} — {content.settings?.location || 'Surat, India'}
-          </motion.p>
+            {firstName}
+          </motion.span>
+          <motion.span
+            initial={{ opacity: 0, y: 46 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            className="font-condensed uppercase text-[clamp(4.6rem,19.5vw,16.5rem)] leading-[0.82] tracking-[-0.02em] text-transparent text-center whitespace-nowrap"
+            style={{ WebkitTextStroke: '2px rgba(20, 24, 18, 0.85)' }}
+          >
+            {lastName}
+          </motion.span>
+        </motion.div>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.1 }}
-            className="font-display font-medium text-[clamp(3.2rem,8vw,7.4rem)] leading-[0.94] tracking-[-0.02em] text-[#1A1816]"
-          >
-            {line1 && <span className="block">{line1}</span>}
-            {line2 && <span className="block italic text-[#1E3F2E]">{line2}</span>}
-            {line3 && <span className="block">{line3}</span>}
-          </motion.h1>
+        {/* Centered Real Portrait overlapping name */}
+        <motion.div
+          style={{ y: portraitY, scale: portraitScale }}
+          initial={{ opacity: 0, y: 28, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.85, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+          className="relative z-10 w-[250px] sm:w-[320px] md:w-[360px] lg:w-[400px] aspect-[4/5] rounded-[28px] sm:rounded-[34px] overflow-hidden shadow-[0_32px_80px_rgba(20,24,18,0.22)] border-[3px] border-[#F5F5F0] bg-[#141812] group"
+        >
+          <img
+            src="/darsh-portrait.png"
+            alt={siteName}
+            className="w-full h-full object-cover object-top scale-[1.06] group-hover:scale-[1.1] transition-transform duration-700"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#141812]/65 via-transparent to-transparent pointer-events-none" />
 
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.22 }}
-            className="mt-8 max-w-xl text-base sm:text-lg text-[#1A1816]/70 leading-relaxed"
-          >
-            {content.hero?.subtitle}
-          </motion.p>
+          {/* Subtle Neon Lime Signature Strip on Portrait Bottom */}
+          <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3">
+            <div>
+              <p className="font-signature text-2xl sm:text-3xl text-[#D2FF00] leading-none">
+                {siteName}
+              </p>
+              <p className="text-[10px] uppercase tracking-[0.18em] text-white/80 font-semibold mt-1">
+                {content.settings?.location || 'Surat, India'}
+              </p>
+            </div>
+            <span className="inline-flex w-9 h-9 rounded-lg bg-[#D2FF00] text-[#111112] items-center justify-center shrink-0">
+              <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
+            </span>
+          </div>
+        </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.34 }}
-            className="mt-10 flex flex-wrap items-center gap-4"
-          >
-            <Link
-              href="/projects"
-              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#1E3F2E] hover:bg-[#B84A2D] text-[#FAF8F4] text-sm font-medium transition-colors"
-            >
-              <span>View Selected Work</span>
-              <ArrowUpRight className="w-4 h-4" />
+        {/* Bottom-left Floating Status Badge (mirrors Lando's "NEXT RACE" card) */}
+        <motion.div
+          style={{ y: badgeY }}
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.7, delay: 0.35 }}
+          className="hidden md:flex flex-col gap-1 absolute left-6 lg:left-10 bottom-8 z-20 bg-[#F5F5F0]/92 backdrop-blur-md border border-[#111112]/15 rounded-xl px-4 py-3 shadow-[0_12px_30px_rgba(20,24,18,0.08)] max-w-[210px]"
+        >
+          <span className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#555550]">
+            <span className="w-2 h-2 rounded-full bg-[#D2FF00] border border-[#141812]" />
+            Latest Result
+          </span>
+          <span className="font-display font-extrabold text-xl uppercase leading-none text-[#141812] mt-0.5">
+            HOF • +450%
+          </span>
+          <span className="text-[11px] text-[#555550] leading-tight">
+            Monthly sales growth across 3 outlets
+          </span>
+        </motion.div>
+
+        {/* Bottom-right Compact Role + CTA */}
+        <motion.div
+          style={{ y: badgeY }}
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.7, delay: 0.38 }}
+          className="hidden md:flex flex-col items-end gap-3 absolute right-6 lg:right-10 bottom-8 z-20 max-w-[250px] text-right"
+        >
+          <h1 className="font-display font-extrabold text-lg uppercase leading-[1.05] tracking-[0.02em] text-[#141812]">
+            {roleText}
+          </h1>
+          <div className="flex items-center gap-2">
+            <Link href="/projects" className="lando-pill">
+              <span>View Work</span>
+              <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" />
             </Link>
             <button
               onClick={() => document.getElementById('socials')?.scrollIntoView({ behavior: 'smooth' })}
-              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full border border-[#1A1816]/25 hover:border-[#1A1816] text-[#1A1816] text-sm font-medium transition-colors"
+              aria-label="Scroll to socials"
+              className="w-10 h-10 rounded-lg border border-[#111112]/25 hover:bg-[#141812] hover:text-[#D2FF00] flex items-center justify-center"
             >
-              Watch Reels
+              <ArrowDownRight className="w-4 h-4" />
             </button>
-          </motion.div>
+          </div>
+        </motion.div>
+
+        {/* Mobile Role + CTA */}
+        <div className="flex md:hidden flex-col items-center text-center gap-3 mt-6 z-20">
+          <h1 className="font-display font-extrabold text-lg uppercase tracking-[0.04em] text-[#141812]">
+            {roleText}
+          </h1>
+          <div className="flex items-center gap-2.5">
+            <Link href="/projects" className="lando-pill">
+              <span>View Work</span>
+              <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" />
+            </Link>
+            <button
+              onClick={() => document.getElementById('socials')?.scrollIntoView({ behavior: 'smooth' })}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#111112]/30 px-4 py-3 text-xs font-bold uppercase tracking-[0.06em]"
+            >
+              <span>Reels</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Calm Hairline Figures Row at Bottom */}
-      <div className="max-w-[1440px] w-full mx-auto pt-8 border-t border-[#1A1816]/12 grid grid-cols-2 sm:grid-cols-4 gap-6 mt-12">
-        {(content.hero?.stats || []).slice(0, 4).map((stat: any, i: number) => (
-          <div key={i}>
-            <div className="font-display text-3xl sm:text-4xl font-semibold text-[#1A1816] leading-none">
-              {stat.value}
+      {/* Crisp Hairline KPI Bar */}
+      <div className="relative z-20 w-full border-t border-[#111112]/12 bg-[#F5F5F0]/80 backdrop-blur-sm">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14 py-5 grid grid-cols-2 sm:grid-cols-4 gap-5">
+          {(content.hero?.stats || []).slice(0, 4).map((stat: any, i: number) => (
+            <div key={i} className="flex items-baseline gap-3">
+              <span className="font-condensed text-3xl sm:text-4xl text-[#141812] leading-none tracking-tight">
+                {stat.value}
+              </span>
+              <span className="text-[11px] uppercase tracking-[0.12em] font-semibold text-[#555550] leading-tight">
+                {stat.label}
+              </span>
             </div>
-            <div className="text-xs text-[#1A1816]/60 mt-1.5">{stat.label}</div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </section>
   )
