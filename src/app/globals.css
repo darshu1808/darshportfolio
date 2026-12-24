@@ -7,120 +7,107 @@
     scroll-behavior: smooth;
     overflow-x: hidden;
     width: 100%;
+    background-color: #060709;
   }
 
   body {
-    background-color: #ECEAE4;
-    color: #111111;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #060709;
+    color: #F2F0EB;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     overflow-x: hidden;
     width: 100%;
   }
 
-  /* Custom Editorial Scrollbar */
   ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 6px;
+    height: 6px;
   }
 
   ::-webkit-scrollbar-track {
-    background: #ECEAE4;
+    background: #060709;
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #1D211B;
+    background: rgba(232, 228, 220, 0.25);
     border-radius: 999px;
-    border: 2px solid #ECEAE4;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #D2FF00;
+    background: #FF3B1F;
   }
 }
 
-/* Signature OFF+BRAND x Lando Norris Design System Utilities */
 @layer utilities {
-  /* Warm studio off-white background with delicate topographic lines */
-  .topo-light {
-    background-color: #ECEAE4;
-    background-image:
-      radial-gradient(ellipse at 18% 22%, rgba(17, 17, 17, 0.03) 0%, transparent 55%),
-      radial-gradient(ellipse at 82% 76%, rgba(17, 17, 17, 0.03) 0%, transparent 50%),
-      repeating-radial-gradient(circle at 22% 40%, transparent 0, transparent 42px, rgba(17, 17, 17, 0.032) 43px, transparent 44px);
+  /* Architectural glass surface over the live 3D Three.js canvas */
+  .ti-glass {
+    background: rgba(12, 14, 19, 0.56);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
   }
 
-  /* Dark olive-charcoal container with subtle topographic contours (Lando Footer) */
-  .topo-dark {
-    background-color: #181C15;
-    background-image:
-      repeating-radial-gradient(circle at 72% 35%, transparent 0, transparent 44px, rgba(210, 255, 0, 0.045) 45px, transparent 46px),
-      repeating-radial-gradient(circle at 18% 72%, transparent 0, transparent 58px, rgba(255, 255, 255, 0.035) 59px, transparent 60px);
+  .ti-glass-strong {
+    background: rgba(8, 9, 13, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
   }
 
-  /* Soft glowing iridescent sphere inspired by OFF+BRAND */
-  .ai-orb {
-    background: radial-gradient(
-      circle at 28% 26%,
-      #ff9ebd 0%,
-      #ffd18c 32%,
-      #fff07c 54%,
-      #9be8f2 78%,
-      #7cb7ff 100%
-    );
-    box-shadow:
-      0 25px 90px rgba(255, 158, 189, 0.35),
-      0 10px 60px rgba(123, 223, 242, 0.28),
-      inset 0 0 60px rgba(255, 255, 255, 0.45);
-  }
-
-  .ai-orb-mini {
-    background: radial-gradient(
-      circle at 28% 28%,
-      #ff9ebd 0%,
-      #ffd18c 38%,
-      #fff07c 60%,
-      #7bdff2 92%
-    );
-    box-shadow: 0 0 18px rgba(255, 158, 189, 0.45);
-  }
-
-  /* Subtle lime horizon glow for Socials section */
-  .lime-bottom-glow {
+  .signal-horizon-glow {
     background: radial-gradient(
       ellipse 70% 55% at 50% 100%,
-      rgba(210, 255, 0, 0.52) 0%,
-      rgba(210, 255, 0, 0.16) 45%,
-      transparent 75%
+      rgba(255, 59, 31, 0.34) 0%,
+      rgba(142, 164, 200, 0.1) 45%,
+      transparent 76%
     );
   }
 
-  /* Editorial serif italic contrast */
-  .font-editorial {
-    font-family: 'Instrument Serif', Georgia, serif;
-    font-style: italic;
+  .text-chrome {
+    background: linear-gradient(180deg, #FFFFFF 0%, #D9D4C9 52%, #7D8494 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
   }
 
-  /* Hairline cards */
-  .studio-card {
-    background: rgba(255, 255, 255, 0.58);
-    border: 1px solid rgba(17, 17, 17, 0.1);
-    backdrop-filter: blur(12px);
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.3s ease;
+  /* 3D Perspective helpers */
+  .scene-3d {
+    perspective: 1400px;
   }
 
-  .studio-card:hover {
-    transform: translateY(-4px);
-    border-color: rgba(17, 17, 17, 0.25);
-    box-shadow: 0 20px 45px rgba(17, 17, 17, 0.08);
+  .cube-3d {
+    transform-style: preserve-3d;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  /* Keep old helper classes valid for sub-pages like /projects */
+  .cube-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: visible;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    text-align: center;
+  }
+
+  .glare-overlay {
+    background: radial-gradient(
+      circle at var(--gx, 50%) var(--gy, 50%),
+      rgba(255, 255, 255, 0.22) 0%,
+      rgba(255, 59, 31, 0.1) 30%,
+      transparent 65%
+    );
+  }
+
+  /* Keep compatibility for sub-pages like /projects */
   .glass-card {
     @apply bg-white/[0.04] backdrop-blur-xl border border-white/[0.1] rounded-2xl;
   }
 
   .glass-panel {
-    @apply bg-black/40 backdrop-blur-2xl border border-white/[0.08] rounded-3xl;
+    @apply bg-black/45 backdrop-blur-2xl border border-white/[0.08] rounded-3xl;
   }
 
   .card-lift {
@@ -135,81 +122,36 @@
     background: transparent;
   }
 
-  /* Slow breathing orb motion */
-  .animate-orb-float {
-    animation: orbFloat 10s ease-in-out infinite;
-  }
-
   .animate-marquee-slow {
     display: flex;
     width: max-content;
-    animation: marqueeScroll 28s linear infinite;
+    animation: marqueeScroll 30s linear infinite;
   }
 
   .animate-marquee-slow:hover {
     animation-play-state: paused;
   }
-}
 
-@keyframes orbFloat {
-  0%, 100% {
-    transform: scale(1) rotate(0deg);
-  }
-  50% {
-    transform: scale(1.04) rotate(8deg);
+  /* Subtle film grain */
+  .grain-overlay {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
+    background-size: 24px 24px;
   }
 }
 
 @keyframes marqueeScroll {
-  0% {
-    transform: translateX(0%);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
 }
 
-/* Smooth focus & selection */
 ::selection {
-  background: #D2FF00;
-  color: #111111;
-}
-
-/* Executive Interactive 3D Utilities */
-.scene-3d {
-  perspective: 1400px;
-}
-
-.cube-3d {
-  transform-style: preserve-3d;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.cube-face {
-  position: absolute;
-  inset: 0;
-  backface-visibility: visible;
-  border: 1px solid rgba(210, 255, 0, 0.35);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 1.5rem;
-  text-align: center;
-}
-
-.glare-overlay {
-  background: radial-gradient(
-    circle at var(--gx, 50%) var(--gy, 50%),
-    rgba(255, 255, 255, 0.28) 0%,
-    rgba(210, 255, 0, 0.08) 30%,
-    transparent 65%
-  );
+  background: #FF3B1F;
+  color: #FFFFFF;
 }
 
 *:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px #D2FF00, 0 0 0 4px #141812;
+  box-shadow: 0 0 0 2px #FF3B1F, 0 0 0 4px #060709;
 }
 
 a, button {

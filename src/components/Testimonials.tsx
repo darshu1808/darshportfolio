@@ -16,13 +16,11 @@ export default function Testimonials() {
   const next = () => setIdx((i) => (i + 1) % testimonials.length)
 
   return (
-    <section className="relative w-full py-24 md:py-36 px-5 sm:px-8 lg:px-14 z-10 bg-[#F3F4F0] text-[#111111] border-t border-black/15">
+    <section className="relative w-full py-24 md:py-36 px-5 sm:px-8 lg:px-14 z-10 text-[#F2F0EB]">
       <div className="max-w-5xl mx-auto">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-5 mb-14 border-b border-black/15 text-[11px] font-mono uppercase tracking-[0.22em] text-[#111111]/60">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-5 mb-14 border-b border-white/12 text-[11px] font-mono uppercase tracking-[0.22em] text-[#E8E4DC]/50">
           <span>07 / Executive Endorsements</span>
-          <span>
-            {String(idx + 1).padStart(2, '0')} / {String(testimonials.length).padStart(2, '0')}
-          </span>
+          <span className="text-[#FF3B1F]">{String(idx + 1).padStart(2, '0')} / {String(testimonials.length).padStart(2, '0')}</span>
         </div>
 
         <AnimatePresence mode="wait">
@@ -34,12 +32,12 @@ export default function Testimonials() {
             transition={{ duration: 0.35 }}
             className="text-center space-y-10"
           >
-            <blockquote className="font-editorial text-3xl sm:text-5xl md:text-6xl leading-[1.1] text-[#111111] tracking-tight">
+            <blockquote className="font-display font-semibold text-2xl sm:text-4xl md:text-5xl leading-[1.16] tracking-[-0.02em] text-chrome">
               &ldquo;{current.text}&rdquo;
             </blockquote>
 
             <div className="flex flex-col items-center gap-3">
-              <div className="w-14 h-14 rounded-full bg-[#141812] text-[#D2FF00] overflow-hidden flex items-center justify-center font-display text-xl">
+              <div className="w-14 h-14 rounded-full bg-[#FF3B1F] text-white overflow-hidden flex items-center justify-center font-display font-bold text-xl border border-white/20">
                 {current.profileImage ? (
                   <img src={current.profileImage} alt={current.name} className="w-full h-full object-cover" />
                 ) : (
@@ -47,10 +45,10 @@ export default function Testimonials() {
                 )}
               </div>
               <div>
-                <p className="font-bold text-sm uppercase tracking-[0.16em] text-[#111111]">
+                <p className="font-display font-bold text-sm uppercase tracking-[0.16em] text-white">
                   {current.name}
                 </p>
-                <p className="text-xs font-mono text-[#111111]/55 mt-0.5">{current.role}</p>
+                <p className="text-xs font-mono text-white/50 mt-0.5">{current.role}</p>
               </div>
             </div>
           </motion.div>
@@ -58,18 +56,10 @@ export default function Testimonials() {
 
         {testimonials.length > 1 && (
           <div className="flex items-center justify-center gap-4 mt-12">
-            <button
-              onClick={prev}
-              aria-label="Previous endorsement"
-              className="w-12 h-12 rounded-full border border-black/20 hover:bg-[#141812] hover:text-[#D2FF00] hover:border-[#141812] flex items-center justify-center transition-colors"
-            >
+            <button onClick={prev} aria-label="Previous" className="w-12 h-12 rounded-full ti-glass hover:bg-[#FF3B1F] hover:border-[#FF3B1F] flex items-center justify-center transition-colors">
               <ChevronLeft className="w-5 h-5" />
             </button>
-            <button
-              onClick={next}
-              aria-label="Next endorsement"
-              className="w-12 h-12 rounded-full border border-black/20 hover:bg-[#141812] hover:text-[#D2FF00] hover:border-[#141812] flex items-center justify-center transition-colors"
-            >
+            <button onClick={next} aria-label="Next" className="w-12 h-12 rounded-full ti-glass hover:bg-[#FF3B1F] hover:border-[#FF3B1F] flex items-center justify-center transition-colors">
               <ChevronRight className="w-5 h-5" />
             </button>
           </div>

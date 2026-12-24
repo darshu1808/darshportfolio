@@ -11,7 +11,7 @@ export default function Brands() {
   const loop = [...brands, ...brands, ...brands, ...brands]
 
   return (
-    <section className="relative w-full py-12 md:py-16 z-10 overflow-hidden bg-[#D2FF00] text-[#111111] border-y border-black/10">
+    <section className="relative w-full py-7 md:py-9 z-10 overflow-hidden bg-[#FF3B1F] text-white border-y border-white/15">
       <div className="animate-marquee-slow items-center">
         {loop.map((brand: any, i: number) => (
           <a
@@ -19,19 +19,12 @@ export default function Brands() {
             href={brand.website || '#'}
             target={brand.website ? '_blank' : '_self'}
             rel={brand.website ? 'noopener noreferrer' : undefined}
-            className="flex items-center gap-4 px-8 sm:px-12 opacity-85 hover:opacity-100 transition-opacity whitespace-nowrap"
+            className="flex items-center gap-4 px-8 sm:px-12 opacity-90 hover:opacity-100 transition-opacity whitespace-nowrap"
           >
-            {brand.logo ? (
-              <img
-                src={brand.logo}
-                alt={brand.name}
-                className="h-8 sm:h-10 w-auto object-contain grayscale contrast-125"
-              />
-            ) : null}
-            <span className="font-display uppercase text-2xl sm:text-3xl md:text-4xl tracking-tight">
+            <span className="font-display font-bold uppercase text-xl sm:text-2xl md:text-3xl tracking-tight">
               {brand.name}
             </span>
-            <span className="text-xl opacity-45">✦</span>
+            <span className="font-mono text-xs opacity-60">/</span>
           </a>
         ))}
       </div>

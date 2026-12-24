@@ -10,31 +10,35 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        dark: "#141812",
-        "dark-alt": "#1D211B",
-        stone: {
-          canvas: "#ECEAE4",
-          light: "#F3F4F0",
-          border: "#D8D5CD",
+        dark: "#060709",
+        "dark-alt": "#0D0F14",
+        titanium: {
+          DEFAULT: "#E8E4DC",
+          dim: "#9A968E",
+          surface: "#101218",
+          line: "rgba(255,255,255,0.09)",
         },
-        limebrand: {
-          DEFAULT: "#D2FF00",
-          soft: "#E4FF5A",
-          dark: "#B4DC00",
+        signal: {
+          DEFAULT: "#FF3B1F",
+          dark: "#D62C13",
+          glow: "rgba(255,59,31,0.28)",
+        },
+        steel: {
+          DEFAULT: "#8EA4C8",
         },
         accent: {
-          blue: "#D2FF00",
-          purple: "#1D211B",
-          silver: "#111111",
-          lime: "#D2FF00",
-          ink: "#111111",
+          blue: "#FF3B1F",
+          purple: "#8EA4C8",
+          silver: "#E8E4DC",
+          lime: "#FF3B1F",
+          ink: "#060709",
         },
         obsidian: {
-          950: "#0D100C",
-          900: "#141812",
-          850: "#1A1E18",
-          800: "#242921",
-          700: "#373D33",
+          950: "#050608",
+          900: "#060709",
+          850: "#0D0F14",
+          800: "#14171F",
+          700: "#222631",
         },
         brand: {
           50: "#EEF2FC",
@@ -68,10 +72,10 @@ const config: Config = {
         }
       },
       fontFamily: {
-        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-        display: ['Anton', 'Impact', 'Arial Narrow', 'sans-serif'],
-        serif: ['Instrument Serif', 'Georgia', 'Times New Roman', 'serif'],
-        wide: ['Syncopate', 'Inter', 'sans-serif'],
+        sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+        display: ['Syne', '"Plus Jakarta Sans"', 'sans-serif'],
+        mono: ['"Space Mono"', 'monospace'],
+        serif: ['"Plus Jakarta Sans"', 'sans-serif'],
       },
       animation: {
         marquee: 'marquee 25s linear infinite',

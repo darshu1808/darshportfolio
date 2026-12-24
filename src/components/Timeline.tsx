@@ -9,31 +9,31 @@ export default function Timeline() {
   if (items.length === 0) return null
 
   return (
-    <section className="relative w-full py-24 md:py-32 px-5 sm:px-8 lg:px-14 z-10 text-[#111111] border-t border-black/15">
+    <section className="relative w-full py-24 md:py-32 px-5 sm:px-8 lg:px-14 z-10 text-[#F2F0EB]">
       <div className="max-w-[1440px] mx-auto">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-5 mb-12 border-b border-black/15 text-[11px] font-mono uppercase tracking-[0.22em] text-[#111111]/60">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-5 mb-12 border-b border-white/12 text-[11px] font-mono uppercase tracking-[0.22em] text-[#E8E4DC]/50">
           <span>06 / Track Record</span>
-          <span>Selected Experience &amp; Education</span>
+          <span>Experience &amp; Education</span>
         </div>
 
-        <div className="divide-y divide-black/15 border-b border-black/15">
+        <div className="divide-y divide-white/12 border-b border-white/12">
           {items.map((item: any, index: number) => (
             <div
               key={index}
-              className="group grid md:grid-cols-12 gap-4 py-8 px-2 sm:px-4 hover:bg-[#D2FF00] transition-colors duration-300"
+              className="group grid md:grid-cols-12 gap-4 py-8 px-2 sm:px-5 hover:bg-white/[0.04] transition-colors rounded-xl"
             >
-              <div className="md:col-span-2 font-mono text-sm font-bold text-[#111111]/70 group-hover:text-[#111111]">
+              <div className="md:col-span-2 font-mono text-sm font-bold text-[#FF3B1F]">
                 {item.year}
               </div>
               <div className="md:col-span-4">
-                <h3 className="font-display uppercase text-2xl sm:text-3xl tracking-tight leading-none text-[#111111]">
+                <h3 className="font-display font-bold uppercase text-xl sm:text-2xl tracking-tight text-white group-hover:text-[#FF3B1F] transition-colors">
                   {item.title}
                 </h3>
-                <p className="font-editorial text-xl text-[#111111]/70 mt-1">
+                <p className="font-mono text-xs uppercase tracking-wider text-white/50 mt-1">
                   {item.subtitle}
                 </p>
               </div>
-              <div className="md:col-span-6 text-sm sm:text-base text-[#111111]/72 group-hover:text-[#111111] leading-relaxed">
+              <div className="md:col-span-6 text-sm sm:text-base text-[#E8E4DC]/68 leading-relaxed">
                 {item.description}
               </div>
             </div>

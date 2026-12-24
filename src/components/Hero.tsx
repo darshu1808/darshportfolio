@@ -12,119 +12,112 @@ export default function Hero() {
   const [aiReply, setAiReply] = useState<string | null>(null)
 
   const hasTitle = Boolean(content.hero?.title?.line1 || content.hero?.title?.line2 || content.hero?.title?.line3)
-  const line1 = hasTitle ? (content.hero?.title?.line1 || '') : 'A DIFFERENT'
-  const line2 = hasTitle ? (content.hero?.title?.line2 || '') : 'CREATIVE'
-  const line3 = hasTitle ? (content.hero?.title?.line3 || '') : 'APPROACH'
+  const line1 = hasTitle ? (content.hero?.title?.line1 || '') : 'BRAND'
+  const line2 = hasTitle ? (content.hero?.title?.line2 || '') : 'ARCHITECT'
+  const line3 = hasTitle ? (content.hero?.title?.line3 || '') : ''
 
   const quickPrompts = [
-    { label: 'Best Campaign?', target: '/projects', reply: 'House of Falafel scaled 450% monthly sales (₹4L → ₹22L), ₹32L+ flagship month, and 12M+ reach across 3 outlets.' },
-    { label: 'Watch Reels', target: '#socials', reply: 'Jump down to the fanned reels deck to preview vertical campaigns & brand storytelling.' },
-    { label: 'Services', target: '#services', reply: 'Social media management, Meta ads, content strategy, creative direction & AI marketing automation.' },
-    { label: 'Book a Call', target: '#contact', reply: 'Scroll to the footer and tap "Business Enquiries ↗" to start your campaign.' },
+    { label: 'Flagship Case', target: '#work', reply: 'House of Falafel: ₹4L → ₹22L/mo (+450%), ₹32L+ launch month, 12M+ reach across 3 outlets.' },
+    { label: 'Watch Reels', target: '#socials', reply: 'Jumping to the fanned cinema reels deck below.' },
+    { label: '3D Strategy Core', target: '#os', reply: 'Drag the interactive 3D core cube to explore Brand, Growth, Reels & AI Ops.' },
+    { label: 'Enquire', target: '#contact', reply: 'Opening Business Enquiries in the footer.' },
   ]
 
   const handleAsk = (text: string) => {
     const q = text.trim().toLowerCase()
-    if (!q) {
-      setAiOpen(true)
-      return
-    }
     setAiOpen(true)
+    if (!q) return
     if (q.includes('reel') || q.includes('video') || q.includes('social')) {
-      setAiReply('Opening your Reels showcase — check out the fanned vertical deck below!')
-      setTimeout(() => document.getElementById('socials')?.scrollIntoView({ behavior: 'smooth' }), 450)
-    } else if (q.includes('project') || q.includes('work') || q.includes('case') || q.includes('falafel')) {
-      setAiReply('House of Falafel is our flagship case study: +450% sales growth & 12M+ reach. Click "View Projects" below.')
-    } else if (q.includes('contact') || q.includes('hire') || q.includes('book') || q.includes('call') || q.includes('price')) {
-      setAiReply('Ready to scale your brand? Jumping you straight to Business Enquiries!')
-      setTimeout(() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }), 450)
-    } else if (q.includes('service') || q.includes('ads') || q.includes('ai')) {
-      setAiReply('Darsh specializes in Meta Ads, Content Strategy, Creative Direction & AI-Powered Growth Workflows.')
-      setTimeout(() => document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' }), 450)
+      setAiReply('Jumping to your vertical cinema reels deck...')
+      setTimeout(() => document.getElementById('socials')?.scrollIntoView({ behavior: 'smooth' }), 350)
+    } else if (q.includes('work') || q.includes('case') || q.includes('falafel') || q.includes('project')) {
+      setAiReply('Opening the Flagship Case Dossier (House of Falafel — +450% revenue lift).')
+      setTimeout(() => document.getElementById('work')?.scrollIntoView({ behavior: 'smooth' }), 350)
+    } else if (q.includes('contact') || q.includes('hire') || q.includes('call') || q.includes('book')) {
+      setAiReply('Scrolling straight to Business Enquiries...')
+      setTimeout(() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }), 350)
     } else {
-      setAiReply(`Great question about "${text}"! Darsh blends brand strategy, high-retention reels, and AI automation to scale growth. Tap Contact below to discuss directly.`)
+      setAiReply(`On "${text}": Darsh pairs executive brand strategy, high-retention video ecosystems, and AI-native growth ops.`)
     }
     setPrompt('')
   }
 
   return (
-    <section className="relative w-full min-h-[100dvh] flex flex-col items-center justify-center px-5 sm:px-8 pt-24 pb-28 overflow-hidden">
-      {/* Centered OFF+BRAND Glowing Iridescent Orb */}
-      <div className="relative flex items-center justify-center w-full max-w-5xl my-auto">
-        <motion.div
-          initial={{ scale: 0.82, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 1.0, ease: [0.22, 1, 0.36, 1] }}
-          className="ai-orb animate-orb-float w-[300px] h-[300px] sm:w-[440px] sm:h-[440px] md:w-[540px] md:h-[540px] lg:w-[620px] lg:h-[620px] rounded-full shrink-0"
-          aria-hidden="true"
-        />
+    <section className="relative w-full min-h-[100dvh] flex flex-col justify-between px-5 sm:px-8 lg:px-14 pt-28 pb-24 sm:pb-24 overflow-hidden">
+      {/* Top micro HUD row */}
+      <div className="max-w-[1440px] w-full mx-auto flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono uppercase tracking-[0.22em] text-[#E8E4DC]/55">
+        <span className="inline-flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-[#FF3B1F] animate-pulse" />
+          <span>{content.hero?.tagline || 'Darsh Pandav'} • 3D Edition</span>
+        </span>
+        <span className="hidden sm:inline">Scroll to pilot the 3D scene</span>
+        <span>21.17° N / 72.83° E</span>
+      </div>
 
-        {/* Crisp Giant Uppercase Headline Layered Across the Orb */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
+      {/* Center Hero Title Directly Over Live Three.js Sculpture */}
+      <div className="max-w-[1440px] w-full mx-auto my-auto text-center relative z-10 py-10">
+        <motion.h1
+          initial={{ opacity: 0, y: 26 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.85, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-          className="absolute inset-0 flex flex-col items-center justify-center text-center z-10 px-2"
+          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+          className="font-display font-extrabold uppercase text-[clamp(2.6rem,8.4vw,8.2rem)] leading-[0.88] tracking-[-0.045em] text-chrome drop-shadow-[0_12px_45px_rgba(0,0,0,0.65)]"
         >
-          <span className="inline-flex items-center gap-2 mb-4 sm:mb-6 text-[11px] sm:text-xs font-mono uppercase tracking-[0.22em] text-[#111111]/75">
-            <span className="w-2 h-2 rounded-full bg-[#111111]" />
-            {content.hero?.tagline || 'AI-Powered Marketing Strategy'}
-          </span>
+          {line1 && <span className="block">{line1}</span>}
+          {line2 && <span className="block">{line2}</span>}
+          {line3 && <span className="block">{line3}</span>}
+        </motion.h1>
 
-          <h1 className="text-[2.75rem] sm:text-6xl md:text-7xl lg:text-[5.5rem] xl:text-[6.25rem] font-sans font-normal uppercase leading-[0.94] tracking-[-0.04em] text-[#111111] select-none">
-            {line1 && <span className="block">{line1}</span>}
-            {line2 && <span className="block">{line2}</span>}
-            {line3 && <span className="block">{line3}</span>}
-          </h1>
+        <motion.p
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.18 }}
+          className="mt-7 max-w-xl mx-auto text-sm sm:text-base md:text-lg text-[#E8E4DC]/75 font-light leading-relaxed"
+        >
+          {content.hero?.subtitle}
+        </motion.p>
 
-          <p className="mt-5 sm:mt-6 max-w-md sm:max-w-lg text-xs sm:text-sm md:text-base text-[#111111]/75 font-medium leading-relaxed">
-            {content.hero?.subtitle}
-          </p>
-
-          {/* Compact CTA row */}
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href="/projects"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#D2FF00] text-[#111111] text-xs font-bold uppercase tracking-[0.14em] hover:scale-105 shadow-md"
-            >
-              <span>{content.hero?.cta?.primary || 'View Projects'}</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </Link>
-            <button
-              onClick={() => document.getElementById('socials')?.scrollIntoView({ behavior: 'smooth' })}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#111111]/90 text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#111111] hover:scale-105"
-            >
-              <span>Watch Reels</span>
-            </button>
-          </div>
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.32 }}
+          className="mt-9 flex flex-wrap items-center justify-center gap-3.5"
+        >
+          <Link
+            href="/projects"
+            className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#FF3B1F] hover:bg-white text-white hover:text-[#060709] text-xs font-mono font-bold uppercase tracking-[0.16em] shadow-[0_12px_36px_rgba(255,59,31,0.38)]"
+          >
+            <span>{content.hero?.cta?.primary || 'View Dossiers'}</span>
+            <ArrowUpRight className="w-4 h-4" />
+          </Link>
+          <button
+            onClick={() => document.getElementById('socials')?.scrollIntoView({ behavior: 'smooth' })}
+            className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full ti-glass hover:border-white/40 text-[#F2F0EB] text-xs font-mono uppercase tracking-[0.16em]"
+          >
+            <span>Watch Reels</span>
+          </button>
         </motion.div>
       </div>
 
-      {/* Subtle Stats Strip Bottom-Left Desktop */}
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.2 }}
-        className="hidden xl:flex flex-col gap-2 absolute bottom-8 left-10 z-20"
-      >
-        <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-[#111111]/60">
-          <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
-          <span>Available for Brands • 2026</span>
-        </div>
-        <div className="flex items-center gap-5 pt-1">
-          {(content.hero?.stats || []).slice(0, 3).map((stat: any, i: number) => (
-            <div key={i}>
-              <div className="text-lg font-bold text-[#111111] leading-none">{stat.value}</div>
-              <div className="text-[10px] uppercase tracking-wider text-[#111111]/55 mt-0.5">{stat.label}</div>
+      {/* Bottom Executive Metrics Strip — lifted cleanly above fixed Ask Darsh OS dock */}
+      <div className="max-w-[1440px] w-full mx-auto hidden sm:flex items-end justify-between gap-6 pb-2 sm:pr-16">
+        <div className="flex flex-wrap items-center gap-6 md:gap-10">
+          {(content.hero?.stats || []).slice(0, 4).map((stat: any, i: number) => (
+            <div key={i} className="space-y-0.5">
+              <div className="font-display font-bold text-xl md:text-2xl text-[#F2F0EB] leading-none">
+                {stat.value}
+              </div>
+              <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#E8E4DC]/45">
+                {stat.label}
+              </div>
             </div>
           ))}
         </div>
-      </motion.div>
+        <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#FF3B1F] hidden lg:inline">
+          Available • 2026
+        </span>
+      </div>
 
-      {/* Bottom-Left Scroll Dot on Smaller Screens */}
-      <div className="absolute bottom-7 left-6 w-2.5 h-2.5 rounded-full bg-[#111111] xl:hidden" aria-hidden="true" />
-
-      {/* Floating Dark Frosted Glass "Ask Darsh AI" Command Bar (OFF+BRAND Signature) */}
+      {/* Floating Glass "Ask Darsh OS" Command Dock */}
       <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-6.5rem)] sm:w-auto max-w-md sm:min-w-[380px]">
         <AnimatePresence>
           {aiOpen && (
@@ -132,22 +125,22 @@ export default function Hero() {
               initial={{ opacity: 0, y: 12, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.96 }}
-              className="mb-3 p-4 rounded-2xl bg-[#181C15]/95 backdrop-blur-xl border border-white/15 text-white shadow-2xl space-y-3"
+              className="mb-3 p-4 rounded-2xl ti-glass-strong text-[#F2F0EB] shadow-2xl space-y-3"
             >
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-[#D2FF00]">
-                  <Sparkles className="w-3.5 h-3.5" /> Darsh Assistant
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.2em] text-[#FF3B1F]">
+                  <Sparkles className="w-3.5 h-3.5" /> Darsh OS Command
                 </span>
                 <button
                   onClick={() => { setAiOpen(false); setAiReply(null) }}
-                  className="text-white/50 hover:text-white"
-                  aria-label="Close assistant"
+                  className="text-white/45 hover:text-white"
+                  aria-label="Close"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
               {aiReply && (
-                <p className="text-xs text-white/85 leading-relaxed bg-white/5 border border-white/10 rounded-xl p-3">
+                <p className="text-xs text-[#E8E4DC]/85 leading-relaxed bg-white/[0.04] border border-white/10 rounded-xl p-3">
                   {aiReply}
                 </p>
               )}
@@ -158,20 +151,14 @@ export default function Hero() {
                     onClick={() => {
                       setAiReply(qp.reply)
                       if (qp.target.startsWith('#')) {
-                        setTimeout(() => document.getElementById(qp.target.slice(1))?.scrollIntoView({ behavior: 'smooth' }), 350)
+                        setTimeout(() => document.getElementById(qp.target.slice(1))?.scrollIntoView({ behavior: 'smooth' }), 300)
                       }
                     }}
-                    className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-[#D2FF00] hover:text-[#111111] text-[11px] font-medium transition-colors"
+                    className="px-2.5 py-1 rounded-full bg-white/[0.07] hover:bg-[#FF3B1F] text-[11px] font-mono transition-colors"
                   >
                     {qp.label}
                   </button>
                 ))}
-                <Link
-                  href="/projects"
-                  className="px-2.5 py-1 rounded-full bg-[#D2FF00] text-[#111111] text-[11px] font-bold"
-                >
-                  Open Projects ↗
-                </Link>
               </div>
             </motion.div>
           )}
@@ -179,13 +166,13 @@ export default function Hero() {
 
         <form
           onSubmit={(e) => { e.preventDefault(); handleAsk(prompt) }}
-          className="flex items-center gap-2.5 pl-2.5 pr-2 py-2 rounded-full bg-[#242622]/85 backdrop-blur-xl border border-white/15 shadow-[0_14px_40px_rgba(0,0,0,0.28)]"
+          className="flex items-center gap-2.5 pl-3 pr-2 py-2 rounded-full ti-glass-strong shadow-[0_18px_50px_rgba(0,0,0,0.55)]"
         >
           <button
             type="button"
             onClick={() => setAiOpen((v) => !v)}
-            aria-label="Toggle quick assistant"
-            className="w-8 h-8 rounded-full ai-orb-mini shrink-0 hover:scale-110 transition-transform"
+            aria-label="Toggle assistant"
+            className="w-7 h-7 rounded-full bg-[#FF3B1F] shrink-0 shadow-[0_0_16px_rgba(255,59,31,0.7)] hover:scale-110 transition-transform"
           />
           <input
             type="text"
@@ -193,12 +180,12 @@ export default function Hero() {
             onFocus={() => setAiOpen(true)}
             onChange={(e) => setPrompt(e.target.value)}
             placeholder="Ask Darsh OS"
-            className="flex-1 min-w-0 bg-transparent text-white placeholder:text-white/55 text-xs sm:text-sm focus:outline-none focus:ring-0"
+            className="flex-1 min-w-0 bg-transparent text-white placeholder:text-white/45 text-xs sm:text-sm font-mono focus:outline-none focus:ring-0"
           />
           <button
             type="submit"
             aria-label="Send"
-            className="w-8 h-8 rounded-full bg-white/15 hover:bg-[#D2FF00] text-white hover:text-[#111111] flex items-center justify-center shrink-0 transition-colors"
+            className="w-8 h-8 rounded-full bg-white/12 hover:bg-[#FF3B1F] text-white flex items-center justify-center shrink-0 transition-colors"
           >
             <ArrowUp className="w-4 h-4" />
           </button>

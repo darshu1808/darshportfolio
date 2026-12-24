@@ -3,8 +3,8 @@ import './globals.css'
 import { ContentProvider } from '@/context/ContentContext'
 
 export const metadata: Metadata = {
-  title: 'Darsh Pandav | Digital Marketer & AI Growth Strategist',
-  description: 'A different creative approach to brand building, viral content, paid growth & AI-powered marketing.',
+  title: 'Darsh Pandav | Brand Manager & AI Growth Strategist',
+  description: 'A cinematic 3D portfolio showcasing brand strategy, multi-outlet growth, short-form video ecosystems, and AI-native marketing.',
 }
 
 export default function RootLayout({
@@ -18,11 +18,11 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&family=Syne:wght@500;600;700;800&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body className="bg-stone-canvas text-[#111111] font-sans antialiased selection:bg-[#D2FF00] selection:text-[#111111]">
+      <body className="bg-[#060709] text-[#F2F0EB] font-sans antialiased selection:bg-[#FF3B1F] selection:text-white">
         <ContentProvider>
           {children}
         </ContentProvider>
