@@ -10,35 +10,35 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        dark: "#060709",
-        "dark-alt": "#0D0F14",
-        titanium: {
-          DEFAULT: "#E8E4DC",
-          dim: "#9A968E",
-          surface: "#101218",
-          line: "rgba(255,255,255,0.09)",
+        dark: "#1A1816",
+        "dark-alt": "#26231F",
+        paper: {
+          DEFAULT: "#FAF8F4",
+          sand: "#EFEBE3",
+          muted: "#E5DFD3",
         },
-        signal: {
-          DEFAULT: "#FF3B1F",
-          dark: "#D62C13",
-          glow: "rgba(255,59,31,0.28)",
+        forest: {
+          DEFAULT: "#1E3F2E",
+          light: "#2B5640",
+          soft: "#E7EFEA",
         },
-        steel: {
-          DEFAULT: "#8EA4C8",
+        terra: {
+          DEFAULT: "#B84A2D",
+          soft: "#F5E8E4",
         },
         accent: {
-          blue: "#FF3B1F",
-          purple: "#8EA4C8",
-          silver: "#E8E4DC",
-          lime: "#FF3B1F",
-          ink: "#060709",
+          blue: "#1E3F2E",
+          purple: "#B84A2D",
+          silver: "#1A1816",
+          lime: "#1E3F2E",
+          ink: "#FAF8F4",
         },
         obsidian: {
-          950: "#050608",
-          900: "#060709",
-          850: "#0D0F14",
-          800: "#14171F",
-          700: "#222631",
+          950: "#141210",
+          900: "#1A1816",
+          850: "#24211D",
+          800: "#2F2B26",
+          700: "#46413B",
         },
         brand: {
           50: "#EEF2FC",
@@ -72,10 +72,10 @@ const config: Config = {
         }
       },
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
-        display: ['Syne', '"Plus Jakarta Sans"', 'sans-serif'],
-        mono: ['"Space Mono"', 'monospace'],
-        serif: ['"Plus Jakarta Sans"', 'sans-serif'],
+        sans: ['"DM Sans"', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+        display: ['"Cormorant Garamond"', 'Georgia', 'Times New Roman', 'serif'],
+        serif: ['"Cormorant Garamond"', 'Georgia', 'Times New Roman', 'serif'],
+        mono: ['"DM Sans"', 'sans-serif'],
       },
       animation: {
         marquee: 'marquee 25s linear infinite',

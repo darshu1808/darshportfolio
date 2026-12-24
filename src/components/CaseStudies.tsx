@@ -12,7 +12,6 @@ export default function CaseStudies() {
   const projects = content.projects?.items || []
   const [selectedIdx, setSelectedIdx] = useState(0)
   const [activeTab, setActiveTab] = useState<TabKey>('impact')
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0 })
 
   if (projects.length === 0) return null
 
@@ -20,28 +19,20 @@ export default function CaseStudies() {
   const href = `/projects/${project.slug || project.id}`
   const cover = project.coverImage || project.image
 
-  const handleStageMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const r = e.currentTarget.getBoundingClientRect()
-    const px = (e.clientX - r.left) / r.width
-    const py = (e.clientY - r.top) / r.height
-    setTilt({ rx: (0.5 - py) * 8, ry: (px - 0.5) * 10 })
-  }
-
-  const tabs: Array<{ key: TabKey; code: string; label: string }> = [
-    { key: 'tension', code: '01', label: 'Tension' },
-    { key: 'strategy', code: '02', label: 'Objectives' },
-    { key: 'ecosystem', code: '03', label: 'Ecosystem' },
-    { key: 'impact', code: '04', label: 'Impact' },
+  const tabs: Array<{ key: TabKey; label: string }> = [
+    { key: 'tension', label: 'Challenge' },
+    { key: 'strategy', label: 'Goals' },
+    { key: 'ecosystem', label: 'Channels' },
+    { key: 'impact', label: 'Results' },
   ]
 
   return (
-    <section id="work" className="relative w-full py-24 md:py-36 px-5 sm:px-8 lg:px-14 z-10 text-[#F2F0EB]">
+    <section id="work" className="relative w-full py-24 md:py-36 px-5 sm:px-8 lg:px-14 z-10 bg-[#1A1816] text-[#FAF8F4]">
       <div className="max-w-[1440px] mx-auto">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-5 mb-12 border-b border-white/12 text-[11px] font-mono uppercase tracking-[0.22em] text-[#E8E4DC]/50">
-          <span>02 / Flagship Case Dossier</span>
-          <span className="text-[#FF3B1F]">Tension → Strategy → Impact</span>
-          <Link href="/projects" className="hover:text-[#FF3B1F]">
-            Full Archive ({projects.length}) ↗
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-5 mb-12 border-b border-white/15 text-xs text-[#FAF8F4]/55">
+          <span>Selected Case Study</span>
+          <Link href="/projects" className="hover:text-[#FAF8F4] transition-colors">
+            View All Projects ({projects.length}) ↗
           </Link>
         </div>
 
@@ -51,13 +42,13 @@ export default function CaseStudies() {
               <button
                 key={p.id || i}
                 onClick={() => { setSelectedIdx(i); setActiveTab('impact') }}
-                className={`px-4 py-2 rounded-full text-xs font-mono uppercase tracking-wider border transition-all ${
+                className={`px-4 py-2 rounded-full text-xs border transition-colors ${
                   i === selectedIdx
-                    ? 'bg-[#FF3B1F] text-white border-[#FF3B1F] font-bold'
-                    : 'bg-transparent text-white/60 border-white/15 hover:border-white/40'
+                    ? 'bg-[#FAF8F4] text-[#1A1816] border-[#FAF8F4] font-medium'
+                    : 'text-white/65 border-white/20 hover:border-white/50'
                 }`}
               >
-                0{i + 1} / {p.client || p.title}
+                {p.client || p.title}
               </button>
             ))}
           </div>
@@ -65,82 +56,61 @@ export default function CaseStudies() {
 
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.22em] text-[#FF3B1F] mb-2">
+            <p className="font-display italic text-2xl sm:text-3xl text-[#E39D86] mb-1">
               {project.client}
             </p>
-            <h2 className="font-display font-bold uppercase text-3xl sm:text-5xl xl:text-6xl leading-[0.95] tracking-[-0.03em] max-w-4xl text-chrome">
+            <h2 className="font-display font-medium text-4xl sm:text-5xl xl:text-6xl leading-[1.02] max-w-4xl">
               {project.title}
             </h2>
           </div>
-          <div className="flex flex-wrap gap-x-8 gap-y-2 text-[11px] font-mono uppercase tracking-widest text-white/50">
-            {project.industry && <div><span className="block text-white/30">Sector</span>{project.industry}</div>}
-            {project.timeline && <div><span className="block text-white/30">Window</span>{project.timeline}</div>}
+          <div className="flex flex-wrap gap-x-8 gap-y-2 text-xs text-[#FAF8F4]/60">
+            {project.industry && <div><span className="block text-[#FAF8F4]/35 mb-0.5">Industry</span>{project.industry}</div>}
+            {project.timeline && <div><span className="block text-[#FAF8F4]/35 mb-0.5">Timeline</span>{project.timeline}</div>}
           </div>
         </div>
 
-        <div className="scene-3d grid lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
-          <div
-            onMouseMove={handleStageMove}
-            onMouseLeave={() => setTilt({ rx: 0, ry: 0 })}
-            className="lg:col-span-7 relative"
-          >
-            <Link
-              href={href}
-              style={{ transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)` }}
-              className="cube-3d group block relative aspect-[16/10] w-full rounded-[24px] overflow-hidden border border-white/15 bg-black shadow-[0_35px_90px_rgba(0,0,0,0.75)]"
-            >
+        <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+          <div className="lg:col-span-7">
+            <Link href={href} className="group block relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-black">
               {cover ? (
                 <img
                   src={cover}
                   alt={project.title}
-                  className="w-full h-full object-cover grayscale-[40%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center bg-[#0D0F14]">
-                  <span className="font-display text-6xl text-white/20">CASE 0{selectedIdx + 1}</span>
+                <div className="w-full h-full flex items-center justify-center bg-[#26231F] font-display text-4xl text-white/30">
+                  {project.client}
                 </div>
               )}
-
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent" />
-
-              <div
-                style={{ transform: 'translateZ(30px)' }}
-                className="absolute bottom-6 left-6 right-6 flex flex-wrap items-end justify-between gap-4"
-              >
-                <div className="space-y-1">
-                  <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#FF3B1F]">
-                    Case Film &amp; Campaign Reels
-                  </span>
-                  <div className="text-sm sm:text-base font-medium text-white/90 max-w-md line-clamp-2">
-                    {project.description}
-                  </div>
-                </div>
-                <span className="w-12 h-12 rounded-full bg-[#FF3B1F] text-white flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+              <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
+              <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between gap-4">
+                <p className="text-sm text-[#FAF8F4]/90 max-w-md line-clamp-2">{project.description}</p>
+                <span className="w-11 h-11 rounded-full bg-[#FAF8F4] text-[#1A1816] flex items-center justify-center shrink-0 group-hover:bg-[#B84A2D] group-hover:text-white transition-colors">
                   <ArrowUpRight className="w-5 h-5" />
                 </span>
               </div>
             </Link>
           </div>
 
-          <div className="lg:col-span-5 ti-glass rounded-[24px] p-6 sm:p-8 flex flex-col justify-between">
+          <div className="lg:col-span-5 flex flex-col justify-between h-full">
             <div>
-              <div className="grid grid-cols-4 border-b border-white/12 mb-7">
+              <div className="flex items-center gap-6 border-b border-white/15 mb-7 overflow-x-auto">
                 {tabs.map((tab) => {
                   const active = activeTab === tab.key
                   return (
                     <button
                       key={tab.key}
                       onClick={() => setActiveTab(tab.key)}
-                      className={`relative pb-3 text-left transition-colors ${
-                        active ? 'text-[#FF3B1F]' : 'text-white/45 hover:text-white/80'
+                      className={`relative pb-3 text-sm whitespace-nowrap transition-colors ${
+                        active ? 'text-[#FAF8F4] font-medium' : 'text-[#FAF8F4]/45 hover:text-[#FAF8F4]/80'
                       }`}
                     >
-                      <span className="block font-mono text-[10px]">{tab.code}</span>
-                      <span className="text-[11px] font-bold uppercase tracking-wider">{tab.label}</span>
+                      {tab.label}
                       {active && (
                         <motion.span
-                          layoutId="dossierTabLine"
-                          className="absolute bottom-[-1px] left-0 right-0 h-[2px] bg-[#FF3B1F]"
+                          layoutId="caseTabUnderline"
+                          className="absolute bottom-[-1px] left-0 right-0 h-[2px] bg-[#E39D86]"
                         />
                       )}
                     </button>
@@ -151,54 +121,33 @@ export default function CaseStudies() {
               <div className="min-h-[210px]">
                 <AnimatePresence mode="wait">
                   {activeTab === 'tension' && (
-                    <motion.div key="tension" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-4">
-                      <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-white/40">The Business Tension</p>
-                      <p className="text-sm sm:text-base text-[#E8E4DC]/90 leading-relaxed font-light">
-                        {project.challenge || project.description}
-                      </p>
-                    </motion.div>
+                    <motion.p key="tension" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="text-base text-[#FAF8F4]/85 leading-relaxed">
+                      {project.challenge || project.description}
+                    </motion.p>
                   )}
-
                   {activeTab === 'strategy' && (
-                    <motion.div key="strategy" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-3">
-                      <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-white/40">Strategic Mandate</p>
-                      <ul className="divide-y divide-white/10">
-                        {(project.objectives || []).map((obj: string, idx: number) => (
-                          <li key={idx} className="py-2.5 flex items-start gap-3 text-sm text-[#E8E4DC]/85">
-                            <span className="font-mono text-[11px] text-[#FF3B1F] mt-0.5">0{idx + 1}</span>
-                            <span>{obj}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </motion.div>
+                    <motion.ul key="strategy" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="divide-y divide-white/10">
+                      {(project.objectives || []).map((obj: string, idx: number) => (
+                        <li key={idx} className="py-3 text-sm text-[#FAF8F4]/85">{obj}</li>
+                      ))}
+                    </motion.ul>
                   )}
-
                   {activeTab === 'ecosystem' && (
-                    <motion.div key="ecosystem" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-3">
-                      <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-white/40">Execution Channels</p>
-                      <div className="divide-y divide-white/10">
-                        {(project.services || []).map((svc: string, idx: number) => (
-                          <div key={idx} className="py-2.5 flex items-center justify-between text-sm text-[#E8E4DC]/85">
-                            <span>{svc}</span>
-                            <span className="text-[10px] font-mono text-[#FF3B1F] uppercase">Live</span>
-                          </div>
-                        ))}
-                      </div>
-                    </motion.div>
+                    <motion.ul key="ecosystem" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="divide-y divide-white/10">
+                      {(project.services || []).map((svc: string, idx: number) => (
+                        <li key={idx} className="py-3 text-sm text-[#FAF8F4]/85">{svc}</li>
+                      ))}
+                    </motion.ul>
                   )}
-
                   {activeTab === 'impact' && (
-                    <motion.div key="impact" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-3">
-                      <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-white/40">Verified Outcomes</p>
-                      <div className="divide-y divide-white/10">
-                        {(project.results || []).map((res: string, idx: number) => (
-                          <div key={idx} className="py-2.5 flex items-center justify-between gap-3">
-                            <span className="text-sm font-semibold text-white">{res}</span>
-                            <span className="w-2 h-2 rounded-full bg-[#FF3B1F] shrink-0" />
-                          </div>
-                        ))}
-                      </div>
-                    </motion.div>
+                    <motion.ul key="impact" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="divide-y divide-white/10">
+                      {(project.results || []).map((res: string, idx: number) => (
+                        <li key={idx} className="py-3 flex items-center justify-between gap-3">
+                          <span className="text-sm sm:text-base font-medium text-[#FAF8F4]">{res}</span>
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#E39D86] shrink-0" />
+                        </li>
+                      ))}
+                    </motion.ul>
                   )}
                 </AnimatePresence>
               </div>
@@ -206,7 +155,7 @@ export default function CaseStudies() {
 
             <Link
               href={href}
-              className="mt-7 w-full inline-flex items-center justify-between px-6 py-3.5 rounded-full bg-[#FF3B1F] hover:bg-white text-white hover:text-[#060709] text-xs font-mono font-bold uppercase tracking-[0.16em] transition-colors"
+              className="mt-8 w-full inline-flex items-center justify-between px-6 py-3.5 rounded-full bg-[#FAF8F4] hover:bg-[#B84A2D] text-[#1A1816] hover:text-white text-sm font-medium transition-colors"
             >
               <span>Open Full Case Study</span>
               <ArrowUpRight className="w-4 h-4" />

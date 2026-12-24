@@ -4,12 +4,12 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
 import { useContent } from '@/context/ContentContext'
 
-const executiveCapabilities = [
-  { code: '01', title: 'Brand Positioning', outcome: 'Category Differentiation', detail: 'Turning crowded offers into unmistakable brands — narrative systems, verbal identity, and launch playbooks.' },
-  { code: '02', title: 'Performance Media', outcome: 'Revenue & ROAS Scale', detail: 'Precision Meta Ads & hyper-local demand engines engineered around margin, CAC efficiency, and measurable revenue.' },
-  { code: '03', title: 'Short-Form Video', outcome: '12M+ Organic Reach', detail: 'High-retention Reels, brand commercials, and creator-led launch waves built for modern attention spans.' },
-  { code: '04', title: 'AI Creative Ops', outcome: '10× Production Speed', detail: 'Agentic workflows, rapid concept testing, and automated insight mining without sacrificing human taste.' },
-  { code: '05', title: 'Launch Ecosystems', outcome: '100+ Creators Activated', detail: 'Orchestrating retail expansions and product drops into city-wide cultural moments.' },
+const fallbackCapabilities = [
+  { code: '01', title: 'Brand Positioning', outcome: 'Category Clarity', detail: 'Turning crowded products into unmistakable brands through sharp positioning, narrative systems, and launch playbooks.' },
+  { code: '02', title: 'Performance Media', outcome: 'Revenue & ROAS', detail: 'Full-funnel Meta Ads and local demand campaigns focused on real sales, footfall, and measurable return.' },
+  { code: '03', title: 'Short-Form Video', outcome: '12M+ Organic Reach', detail: 'High-retention Reels, brand films, and creator storytelling crafted for modern consumer attention.' },
+  { code: '04', title: 'Creative Direction', outcome: 'Editorial Consistency', detail: 'Cohesive visual taste across campaigns, print, packaging, and digital touchpoints.' },
+  { code: '05', title: 'Launch Campaigns', outcome: '100+ Creators Activated', detail: 'Turning store openings and product launches into memorable city-wide cultural moments.' },
 ]
 
 export default function Services() {
@@ -20,23 +20,23 @@ export default function Services() {
     ? content.services.items.map((item: any, i: number) => ({
         code: `0${i + 1}`,
         title: item.title,
-        outcome: executiveCapabilities[i]?.outcome || 'Commercial Impact',
+        outcome: fallbackCapabilities[i]?.outcome || 'Measurable Growth',
         detail: item.desc,
       }))
-    : executiveCapabilities
+    : fallbackCapabilities
 
   const active = list[hoveredIdx] || list[0]
 
   return (
-    <section id="services" className="relative w-full py-24 md:py-36 px-5 sm:px-8 lg:px-14 z-10 text-[#F2F0EB]">
+    <section id="services" className="relative w-full py-24 md:py-36 px-5 sm:px-8 lg:px-14 z-10 text-[#1A1816] border-t border-[#1A1816]/12">
       <div className="max-w-[1440px] mx-auto">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-5 mb-12 border-b border-white/12 text-[11px] font-mono uppercase tracking-[0.22em] text-[#E8E4DC]/50">
-          <span>03 / Mandate &amp; Capabilities</span>
-          <span>Hover row to inspect impact</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-5 mb-12 border-b border-[#1A1816]/12 text-xs text-[#1A1816]/55">
+          <span>Capabilities</span>
+          <span>Areas of Focus</span>
         </div>
 
         <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-          <div className="lg:col-span-8 divide-y divide-white/12 border-b border-white/12">
+          <div className="lg:col-span-7 divide-y divide-[#1A1816]/12 border-b border-[#1A1816]/12">
             {list.map((item: any, i: number) => {
               const isActive = i === hoveredIdx
               return (
@@ -45,50 +45,43 @@ export default function Services() {
                   onMouseEnter={() => setHoveredIdx(i)}
                   onFocus={() => setHoveredIdx(i)}
                   onClick={() => setHoveredIdx(i)}
-                  className={`w-full text-left py-6 sm:py-8 px-2 sm:px-5 flex items-center justify-between gap-4 transition-all duration-300 ${
-                    isActive ? 'ti-glass rounded-2xl border-[#FF3B1F]/50 pl-6' : 'hover:pl-5'
+                  className={`w-full text-left py-6 px-3 sm:px-5 flex items-center justify-between gap-4 transition-all duration-300 ${
+                    isActive ? 'bg-[#1E3F2E] text-[#FAF8F4] rounded-xl' : 'hover:bg-[#EFEBE3]/70'
                   }`}
                 >
-                  <div className="flex items-baseline gap-4 sm:gap-7">
-                    <span className={`font-mono text-xs ${isActive ? 'text-[#FF3B1F]' : 'text-white/35'}`}>
+                  <div className="flex items-baseline gap-5">
+                    <span className={`text-xs ${isActive ? 'text-[#E39D86]' : 'text-[#1A1816]/40'}`}>
                       {item.code}
                     </span>
-                    <span className={`font-display font-bold uppercase text-2xl sm:text-4xl xl:text-[2.85rem] tracking-tight leading-none ${isActive ? 'text-white' : 'text-[#E8E4DC]/70'}`}>
+                    <span className="font-display font-medium text-2xl sm:text-3xl xl:text-4xl leading-none">
                       {item.title}
                     </span>
                   </div>
-                  <ArrowUpRight className={`w-5 h-5 shrink-0 transition-transform ${isActive ? 'text-[#FF3B1F] translate-x-1 -translate-y-1' : 'text-white/25'}`} />
+                  <ArrowUpRight className={`w-5 h-5 shrink-0 ${isActive ? 'text-[#FAF8F4]' : 'text-[#1A1816]/30'}`} />
                 </button>
               )
             })}
           </div>
 
-          <div className="lg:col-span-4 lg:sticky lg:top-28 scene-3d">
+          <div className="lg:col-span-5 lg:sticky lg:top-28">
             <AnimatePresence mode="wait">
               <motion.div
                 key={hoveredIdx}
-                initial={{ opacity: 0, rotateY: -10, y: 12 }}
-                animate={{ opacity: 1, rotateY: 0, y: 0 }}
-                exit={{ opacity: 0, rotateY: 10, y: -12 }}
-                transition={{ duration: 0.35 }}
-                className="ti-glass-strong rounded-[26px] p-8 min-h-[290px] flex flex-col justify-between border-white/15"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.3 }}
+                className="bg-[#EFEBE3] rounded-2xl p-8 sm:p-10 min-h-[270px] flex flex-col justify-between"
               >
-                <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em]">
-                  <span className="text-[#FF3B1F]">Mandate {active.code}</span>
-                  <span className="text-white/40">Focus</span>
-                </div>
-
+                <p className="text-xs text-[#B84A2D] font-medium">Focus — {active.code}</p>
                 <div className="my-8 space-y-3">
-                  <div className="font-display font-bold text-3xl sm:text-4xl text-chrome leading-tight">
+                  <div className="font-display italic text-4xl sm:text-5xl text-[#1E3F2E] leading-tight">
                     {active.outcome}
                   </div>
-                  <p className="text-sm text-[#E8E4DC]/70 leading-relaxed">
-                    {active.detail}
-                  </p>
+                  <p className="text-sm sm:text-base text-[#1A1816]/75 leading-relaxed">{active.detail}</p>
                 </div>
-
-                <a href="#contact" className="inline-flex items-center justify-between px-5 py-3 rounded-full bg-white/[0.08] hover:bg-[#FF3B1F] text-white text-xs font-mono uppercase tracking-widest transition-colors">
-                  <span>Discuss Mandate</span>
+                <a href="#contact" className="inline-flex items-center gap-2 text-sm font-medium text-[#1A1816] hover:text-[#B84A2D] transition-colors">
+                  <span>Discuss a Project</span>
                   <ArrowUpRight className="w-4 h-4" />
                 </a>
               </motion.div>

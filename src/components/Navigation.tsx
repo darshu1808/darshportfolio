@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowRight, X, Menu } from 'lucide-react'
+import { Menu, X } from 'lucide-react'
 import { useContent } from '@/context/ContentContext'
 
 export default function Navigation() {
@@ -11,53 +11,59 @@ export default function Navigation() {
   const [menuOpen, setMenuOpen] = useState(false)
   const pathname = usePathname()
   const { content } = useContent()
+  const isLightPage = pathname === '/'
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 40)
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
+    const onScroll = () => setScrolled(window.scrollY > 40)
+    window.addEventListener('scroll', onScroll)
+    return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
   const navItems = [
-    { href: '/', label: 'Home', num: '01' },
-    { href: '/projects', label: 'Dossiers', num: '02' },
-    { href: '/#socials', label: 'Reels', num: '03' },
-    { href: '/#services', label: 'Capabilities', num: '04' },
-    { href: '/#contact', label: 'Enquiries', num: '05' },
+    { href: '/#about', label: 'Profile' },
+    { href: '/#work', label: 'Case Studies' },
+    { href: '/#socials', label: 'Reels' },
+    { href: '/#services', label: 'Capabilities' },
+    { href: '/projects', label: 'Archive' },
   ]
 
-  const siteName = content.settings?.siteName || 'DARSH PANDAV'
-
-  const handleAnchor = (href: string) => {
-    setMenuOpen(false)
-    if (href.startsWith('/#') && pathname === '/') {
-      document.getElementById(href.replace('/#', ''))?.scrollIntoView({ behavior: 'smooth' })
-    }
-  }
+  const siteName = content.settings?.siteName || 'Darsh Pandav'
 
   return (
     <>
-      <motion.header
-        initial={{ y: -24, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.5 }}
+      <header
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          scrolled ? 'bg-[#060709]/80 backdrop-blur-xl border-b border-white/10' : 'bg-transparent'
+          scrolled
+            ? isLightPage
+              ? 'bg-[#FAF8F4]/90 backdrop-blur-md border-b border-black/10'
+              : 'bg-[#1A1816]/90 backdrop-blur-md border-b border-white/10'
+            : 'bg-transparent'
         }`}
       >
-        <div className="w-full px-5 sm:px-8 lg:px-12 py-4 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <span className="w-2 h-2 rounded-full bg-[#FF3B1F] group-hover:scale-125 transition-transform" />
-            <span className="font-display font-bold text-base sm:text-lg tracking-[-0.02em] uppercase text-[#F2F0EB]">
-              {siteName}
-            </span>
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14 py-4 sm:py-5 flex items-center justify-between">
+          <Link
+            href="/"
+            className={`font-display text-2xl sm:text-[1.7rem] font-semibold tracking-tight ${
+              isLightPage ? 'text-[#1A1816]' : 'text-[#FAF8F4]'
+            }`}
+          >
+            {siteName}
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-8 text-[11px] font-mono uppercase tracking-[0.2em] text-[#E8E4DC]/65">
-            <Link href="/#about" className="hover:text-white">Profile</Link>
-            <Link href="/#work" className="hover:text-white">Dossier</Link>
-            <Link href="/#socials" className="hover:text-white">Reels</Link>
-            <Link href="/#services" className="hover:text-white">Mandate</Link>
+          <nav
+            className={`hidden md:flex items-center gap-8 text-sm ${
+              isLightPage ? 'text-[#1A1816]/70' : 'text-[#FAF8F4]/75'
+            }`}
+          >
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="hover:text-[#1E3F2E] transition-colors"
+              >
+                {item.label}
+              </Link>
+            ))}
           </nav>
 
           <div className="flex items-center gap-3">
@@ -69,25 +75,28 @@ export default function Navigation() {
                   document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
                 }
               }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[11px] font-mono font-bold uppercase tracking-[0.16em] bg-[#F2F0EB] text-[#060709] hover:bg-[#FF3B1F] hover:text-white transition-all"
+              className={`inline-flex items-center px-5 py-2.5 rounded-full text-xs font-medium tracking-wide transition-all ${
+                isLightPage
+                  ? 'bg-[#1E3F2E] text-[#FAF8F4] hover:bg-[#B84A2D]'
+                  : 'bg-[#FAF8F4] text-[#1A1816] hover:bg-[#B84A2D] hover:text-white'
+              }`}
             >
-              <span>Contact</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              Get in Touch
             </Link>
+
+            <button
+              onClick={() => setMenuOpen(true)}
+              aria-label="Open menu"
+              className={`md:hidden p-2 rounded-full border ${
+                isLightPage ? 'border-black/15 text-[#1A1816]' : 'border-white/20 text-white'
+              }`}
+            >
+              <Menu className="w-5 h-5" />
+            </button>
           </div>
         </div>
-      </motion.header>
+      </header>
 
-      {/* Bottom-Right Floating Glass Menu Toggle */}
-      <button
-        onClick={() => setMenuOpen(true)}
-        aria-label="Open menu"
-        className="fixed bottom-5 right-5 sm:bottom-7 sm:right-7 z-50 w-12 h-12 rounded-full ti-glass-strong shadow-2xl hover:bg-[#FF3B1F] hover:border-[#FF3B1F] flex items-center justify-center text-white transition-all hover:scale-105 active:scale-95"
-      >
-        <Menu className="w-5 h-5" />
-      </button>
-
-      {/* Fullscreen Editorial Menu Drawer */}
       <AnimatePresence>
         {menuOpen && (
           <>
@@ -96,50 +105,48 @@ export default function Navigation() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setMenuOpen(false)}
-              className="fixed inset-0 bg-black/75 backdrop-blur-md z-[60]"
+              className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[60]"
             />
             <motion.aside
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
-              transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-              className="fixed right-0 top-0 bottom-0 w-full max-w-md z-[70] bg-[#0B0D12] text-[#F2F0EB] p-8 sm:p-12 flex flex-col justify-between border-l border-white/10"
+              transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+              className="fixed right-0 top-0 bottom-0 w-full max-w-sm z-[70] bg-[#FAF8F4] text-[#1A1816] p-8 flex flex-col justify-between"
             >
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-mono uppercase tracking-[0.25em] text-[#FF3B1F]">
-                  Index / 2026
-                </span>
+                <span className="font-display text-2xl font-semibold">{siteName}</span>
                 <button
                   onClick={() => setMenuOpen(false)}
                   aria-label="Close menu"
-                  className="w-10 h-10 rounded-full border border-white/20 hover:bg-[#FF3B1F] hover:border-[#FF3B1F] flex items-center justify-center transition-colors"
+                  className="p-2 rounded-full border border-black/15"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
-
-              <nav className="flex flex-col gap-2 my-auto">
+              <nav className="flex flex-col gap-5 my-auto">
                 {navItems.map((item) => (
                   <Link
                     key={item.href}
                     href={item.href}
-                    onClick={() => handleAnchor(item.href)}
-                    className="group flex items-baseline gap-5 py-3.5 border-b border-white/10 hover:border-[#FF3B1F] transition-colors"
+                    onClick={() => setMenuOpen(false)}
+                    className="font-display text-4xl hover:text-[#B84A2D] border-b border-black/10 pb-3 transition-colors"
                   >
-                    <span className="text-xs font-mono text-white/35 group-hover:text-[#FF3B1F]">
-                      {item.num}
-                    </span>
-                    <span className="font-display font-bold uppercase text-3xl sm:text-4xl tracking-tight group-hover:text-[#FF3B1F] transition-colors">
-                      {item.label}
-                    </span>
+                    {item.label}
                   </Link>
                 ))}
+                <Link
+                  href="/#contact"
+                  onClick={() => setMenuOpen(false)}
+                  className="font-display text-4xl hover:text-[#B84A2D] pb-3 transition-colors"
+                >
+                  Contact
+                </Link>
               </nav>
-
-              <div className="flex items-center justify-between text-[11px] font-mono text-white/45">
+              <div className="flex items-center justify-between text-xs text-[#1A1816]/55">
                 <span>{content.settings?.location || 'Surat, India'}</span>
-                <Link href="/admin" onClick={() => setMenuOpen(false)} className="hover:text-[#FF3B1F]">
-                  Admin ↗
+                <Link href="/admin" onClick={() => setMenuOpen(false)} className="hover:text-[#1E3F2E]">
+                  Admin
                 </Link>
               </div>
             </motion.aside>

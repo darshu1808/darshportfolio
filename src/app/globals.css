@@ -7,107 +7,75 @@
     scroll-behavior: smooth;
     overflow-x: hidden;
     width: 100%;
-    background-color: #060709;
+    background-color: #FAF8F4;
   }
 
   body {
-    background-color: #060709;
-    color: #F2F0EB;
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #FAF8F4;
+    color: #1A1816;
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     overflow-x: hidden;
     width: 100%;
   }
 
   ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
   }
 
   ::-webkit-scrollbar-track {
-    background: #060709;
+    background: #FAF8F4;
   }
 
   ::-webkit-scrollbar-thumb {
-    background: rgba(232, 228, 220, 0.25);
+    background: rgba(26, 24, 22, 0.25);
     border-radius: 999px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #FF3B1F;
+    background: #1E3F2E;
   }
 }
 
 @layer utilities {
-  /* Architectural glass surface over the live 3D Three.js canvas */
-  .ti-glass {
-    background: rgba(12, 14, 19, 0.56);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+  .font-editorial {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
   }
 
-  .ti-glass-strong {
-    background: rgba(8, 9, 13, 0.78);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-  }
-
-  .signal-horizon-glow {
-    background: radial-gradient(
-      ellipse 70% 55% at 50% 100%,
-      rgba(255, 59, 31, 0.34) 0%,
-      rgba(142, 164, 200, 0.1) 45%,
-      transparent 76%
-    );
-  }
-
-  .text-chrome {
-    background: linear-gradient(180deg, #FFFFFF 0%, #D9D4C9 52%, #7D8494 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  /* 3D Perspective helpers */
   .scene-3d {
     perspective: 1400px;
   }
 
-  .cube-3d {
+  .tilt-card {
     transform-style: preserve-3d;
-    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .cube-face {
-    position: absolute;
-    inset: 0;
-    backface-visibility: visible;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 1.5rem;
-    text-align: center;
-  }
-
-  .glare-overlay {
+  .glare-warm {
     background: radial-gradient(
       circle at var(--gx, 50%) var(--gy, 50%),
-      rgba(255, 255, 255, 0.22) 0%,
-      rgba(255, 59, 31, 0.1) 30%,
-      transparent 65%
+      rgba(255, 250, 240, 0.32) 0%,
+      rgba(184, 74, 45, 0.08) 32%,
+      transparent 66%
     );
   }
 
-  /* Keep compatibility for sub-pages like /projects */
+  .warm-horizon {
+    background: radial-gradient(
+      ellipse 70% 50% at 50% 100%,
+      rgba(184, 74, 45, 0.16) 0%,
+      rgba(30, 63, 46, 0.08) 45%,
+      transparent 78%
+    );
+  }
+
   .glass-card {
     @apply bg-white/[0.04] backdrop-blur-xl border border-white/[0.1] rounded-2xl;
   }
 
   .glass-panel {
-    @apply bg-black/45 backdrop-blur-2xl border border-white/[0.08] rounded-3xl;
+    @apply bg-black/40 backdrop-blur-2xl border border-white/[0.08] rounded-3xl;
   }
 
   .card-lift {
@@ -125,17 +93,11 @@
   .animate-marquee-slow {
     display: flex;
     width: max-content;
-    animation: marqueeScroll 30s linear infinite;
+    animation: marqueeScroll 32s linear infinite;
   }
 
   .animate-marquee-slow:hover {
     animation-play-state: paused;
-  }
-
-  /* Subtle film grain */
-  .grain-overlay {
-    background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
-    background-size: 24px 24px;
   }
 }
 
@@ -145,13 +107,13 @@
 }
 
 ::selection {
-  background: #FF3B1F;
-  color: #FFFFFF;
+  background: #1E3F2E;
+  color: #FAF8F4;
 }
 
 *:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px #FF3B1F, 0 0 0 4px #060709;
+  box-shadow: 0 0 0 2px #1E3F2E, 0 0 0 4px #FAF8F4;
 }
 
 a, button {
