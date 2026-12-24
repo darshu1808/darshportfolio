@@ -13,6 +13,14 @@ interface MediaCard {
   projectSlug?: string
 }
 
+// Automatically generate instant crisp poster frame for Cloudinary video URLs (offset 1.5s avoids black fade-in frames)
+function getCloudinaryPoster(url: string): string | undefined {
+  if (!url || !url.includes('res.cloudinary.com') || !url.includes('/video/upload/')) return undefined
+  return url
+    .replace('/video/upload/', '/video/upload/so_1.5,f_jpg,q_auto/')
+    .replace(/\.(mp4|mov|webm)(\?.*)?$/i, '.jpg')
+}
+
 export default function ContentShowcase() {
   const { content } = useContent()
   const [activeOffset, setActiveOffset] = useState(0)
@@ -171,10 +179,11 @@ export default function ContentShowcase() {
                     {card.type === 'video' ? (
                       <video
                         src={card.url}
+                        poster={getCloudinaryPoster(card.url)}
                         muted
                         loop
                         playsInline
-                        preload="metadata"
+                        preload={isCenter ? 'metadata' : 'none'}
                         onMouseEnter={(e) => e.currentTarget.play().catch(() => {})}
                         onMouseLeave={(e) => e.currentTarget.pause()}
                         className="w-full h-full object-cover"

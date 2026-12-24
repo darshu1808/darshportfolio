@@ -116,24 +116,24 @@ export default function Contact({ id }: ContactProps) {
         {/* Brand Partner Logo Strip inside Dark Container */}
         {brands.length > 0 && (
           <div className="mt-10 pt-8 border-t border-white/10">
-            <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
+            <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
               {brands.map((brand: any, i: number) => (
                 <a
                   key={brand.id || i}
                   href={brand.website || '#'}
                   target={brand.website ? '_blank' : '_self'}
                   rel={brand.website ? 'noopener noreferrer' : undefined}
-                  className="flex items-center gap-2.5 opacity-65 hover:opacity-100 transition-opacity"
+                  className="group flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-white/95 hover:bg-[#D2FF00] transition-all hover:-translate-y-0.5 shadow-sm"
                   title={brand.name}
                 >
                   {brand.logo ? (
                     <img
                       src={brand.logo}
                       alt={brand.name}
-                      className="h-6 sm:h-7 w-auto object-contain brightness-0 invert"
+                      className="h-6 w-6 sm:h-7 sm:w-7 rounded-md object-contain"
                     />
                   ) : (
-                    <span className="font-display uppercase text-lg sm:text-xl tracking-wide text-white">
+                    <span className="font-display uppercase text-sm tracking-wide text-[#111111] px-1">
                       {brand.name}
                     </span>
                   )}
@@ -158,13 +158,13 @@ export default function Contact({ id }: ContactProps) {
         </div>
       </div>
 
-      {/* Bottom Lime Copyright Strip */}
-      <div className="max-w-[1440px] mx-auto pt-4 px-2 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#111111]/80">
+      {/* Bottom Lime Copyright Strip — extra right padding clears floating menu button */}
+      <div className="max-w-[1440px] mx-auto pt-4 pl-2 pr-16 sm:pr-20 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#111111]/80">
         <div className="flex items-center gap-5">
           <Link href="/projects" className="hover:underline">Work</Link>
           <Link href="/admin" className="hover:underline">Admin</Link>
         </div>
-        <span>© {new Date().getFullYear()} {siteName}. All rights reserved.</span>
+        <span className="text-center sm:text-right">© {new Date().getFullYear()} {siteName}. All rights reserved.</span>
       </div>
 
       {/* Interactive Business Enquiry Modal */}

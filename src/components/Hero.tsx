@@ -11,9 +11,10 @@ export default function Hero() {
   const [aiOpen, setAiOpen] = useState(false)
   const [aiReply, setAiReply] = useState<string | null>(null)
 
-  const line1 = content.hero?.title?.line1 || 'A DIFFERENT'
-  const line2 = content.hero?.title?.line2 || 'CREATIVE'
-  const line3 = content.hero?.title?.line3 || 'APPROACH'
+  const hasTitle = Boolean(content.hero?.title?.line1 || content.hero?.title?.line2 || content.hero?.title?.line3)
+  const line1 = hasTitle ? (content.hero?.title?.line1 || '') : 'A DIFFERENT'
+  const line2 = hasTitle ? (content.hero?.title?.line2 || '') : 'CREATIVE'
+  const line3 = hasTitle ? (content.hero?.title?.line3 || '') : 'APPROACH'
 
   const quickPrompts = [
     { label: 'Best Campaign?', target: '/projects', reply: 'House of Falafel scaled 450% monthly sales (₹4L → ₹22L), ₹32L+ flagship month, and 12M+ reach across 3 outlets.' },
@@ -71,9 +72,9 @@ export default function Hero() {
           </span>
 
           <h1 className="text-[2.75rem] sm:text-6xl md:text-7xl lg:text-[5.5rem] xl:text-[6.25rem] font-sans font-normal uppercase leading-[0.94] tracking-[-0.04em] text-[#111111] select-none">
-            <span className="block">{line1}</span>
-            <span className="block">{line2}</span>
-            <span className="block">{line3}</span>
+            {line1 && <span className="block">{line1}</span>}
+            {line2 && <span className="block">{line2}</span>}
+            {line3 && <span className="block">{line3}</span>}
           </h1>
 
           <p className="mt-5 sm:mt-6 max-w-md sm:max-w-lg text-xs sm:text-sm md:text-base text-[#111111]/75 font-medium leading-relaxed">
@@ -101,9 +102,9 @@ export default function Hero() {
 
       {/* Subtle Stats Strip Bottom-Left Desktop */}
       <motion.div
-        initial={{ opacity: 0, y: 16 }}
+        initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.7 }}
+        transition={{ duration: 0.5, delay: 0.2 }}
         className="hidden xl:flex flex-col gap-2 absolute bottom-8 left-10 z-20"
       >
         <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-[#111111]/60">
