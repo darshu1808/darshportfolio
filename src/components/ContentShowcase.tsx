@@ -1,6 +1,6 @@
 'use client'
-import React, { useMemo, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import React, { useMemo, useRef, useState } from 'react'
+import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion'
 import { ChevronLeft, ChevronRight, Play, X, ArrowUpRight } from 'lucide-react'
 import Link from 'next/link'
 import { useContent } from '@/context/ContentContext'
@@ -20,11 +20,20 @@ function getCloudinaryPoster(url: string): string | undefined {
     .replace(/\.(mp4|mov|webm)(\?.*)?$/i, '.jpg')
 }
 
-// Exact Lando Norris "WHAT'S UP ON SOCIALS" fanned deck with rising #D2FF00 glow
+// Next-gen "WHAT'S UP on socials" deck with scroll-linked fan-spread choreography
 export default function ContentShowcase() {
   const { content } = useContent()
   const [activeOffset, setActiveOffset] = useState(0)
   const [lightboxItem, setLightboxItem] = useState<MediaCard | null>(null)
+  const sectionRef = useRef<HTMLElement>(null)
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'center center'],
+  })
+
+  // Spread factor: cards smoothly fan open from tight stack as user scrolls in
+  const fanSpread = useTransform(scrollYProgress, [0, 0.85], [0.22, 1])
 
   const cards = useMemo<MediaCard[]>(() => {
     const collected: MediaCard[] = []
@@ -90,7 +99,6 @@ export default function ContentShowcase() {
 
   const socials = content.contact?.socials || []
 
-  // Exact fan geometry matching Lando Norris screenshot 3
   const getFanStyle = (slot: number) => {
     const map: Record<number, { x: string; y: number; rotate: number; scale: number; z: number }> = {
       [-2]: { x: '-162%', y: 58, rotate: -15, scale: 0.78, z: 10 },
@@ -107,13 +115,12 @@ export default function ContentShowcase() {
   return (
     <section
       id="socials"
+      ref={sectionRef}
       className="relative w-full pt-24 pb-20 md:pt-32 md:pb-24 px-5 sm:px-8 overflow-hidden z-10 bg-[#F5F5F0] text-[#111112]"
     >
-      {/* Signature rising soft neon lime horizon glow */}
       <div className="lime-bottom-glow absolute inset-x-0 bottom-0 h-[58%] pointer-events-none" />
 
       <div className="max-w-6xl mx-auto relative z-10">
-        {/* Centered Headline matching "WHAT'S UP / ON SOCIALS" */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -130,9 +137,11 @@ export default function ContentShowcase() {
           </h2>
         </motion.div>
 
-        {/* Fanned 5-Card 9:16 Deck */}
         {total > 0 && (
-          <div className="relative h-[360px] sm:h-[430px] md:h-[500px] flex items-center justify-center my-4 sm:my-6">
+          <motion.div
+            style={{ scaleX: fanSpread }}
+            className="relative h-[360px] sm:h-[430px] md:h-[500px] flex items-center justify-center my-4 sm:my-6 origin-center"
+          >
             {total > 1 && (
               <>
                 <button
@@ -203,8 +212,6 @@ export default function ContentShowcase() {
                       />
                     )}
 
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none" />
-
                     {card.type === 'video' && isCenter && (
                       <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                         <div className="w-14 h-14 rounded-full bg-[#D2FF00] text-[#111112] flex items-center justify-center shadow-xl">
@@ -212,20 +219,13 @@ export default function ContentShowcase() {
                         </div>
                       </div>
                     )}
-
-                    <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-2">
-                      <span className="text-white text-xs font-semibold line-clamp-1">
-                        {card.caption || 'Campaign Reel'}
-                      </span>
-                    </div>
                   </motion.div>
                 )
               })}
             </div>
-          </div>
+          </motion.div>
         )}
 
-        {/* Mobile Controls */}
         {total > 1 && (
           <div className="flex sm:hidden items-center justify-center gap-4 mt-6 mb-4">
             <button
@@ -235,9 +235,6 @@ export default function ContentShowcase() {
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
-            <span className="text-xs font-bold tracking-[0.1em] text-[#141812]">
-              {(activeOffset % total) + 1} / {total}
-            </span>
             <button
               onClick={() => setActiveOffset((p) => (p + 1) % total)}
               className="w-10 h-10 rounded-lg bg-[#F5F5F0] border border-[#111112]/20 flex items-center justify-center"
@@ -248,7 +245,6 @@ export default function ContentShowcase() {
           </div>
         )}
 
-        {/* Serif tagline + Minimal uppercase horizontal links (exact Lando footer lead-in) */}
         <div className="text-center mt-10 md:mt-14 space-y-4">
           <p className="font-editorial text-2xl sm:text-3xl md:text-[2.1rem] text-[#141812]">
             Follow {firstName} on social media
@@ -269,7 +265,6 @@ export default function ContentShowcase() {
         </div>
       </div>
 
-      {/* Lightbox Modal */}
       <AnimatePresence>
         {lightboxItem && (
           <motion.div
@@ -306,10 +301,7 @@ export default function ContentShowcase() {
                 />
               )}
               {lightboxItem.projectSlug && (
-                <Link
-                  href={`/projects/${lightboxItem.projectSlug}`}
-                  className="lando-pill"
-                >
+                <Link href={`/projects/${lightboxItem.projectSlug}`} className="lando-pill">
                   <span>Open Case Study</span>
                   <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
                 </Link>

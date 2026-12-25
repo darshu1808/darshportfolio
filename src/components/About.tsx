@@ -4,8 +4,9 @@ import { motion, useScroll, useTransform } from 'framer-motion'
 import { ArrowUpRight, Check, Copy } from 'lucide-react'
 import Link from 'next/link'
 import { useContent } from '@/context/ContentContext'
+import { AnimatedCounter, MagneticWrap, MaskedLine } from './MotionPrimitives'
 
-// Exact Lando Norris editorial split layout ("WORLD DRIVERS' CHAMPION" screenshot)
+// Executive Brand Manager Manifesto + Before/After Revenue Proof + Unobstructed Parallax Collage
 export default function About() {
   const { content } = useContent()
   const [copied, setCopied] = useState(false)
@@ -35,11 +36,29 @@ export default function About() {
     setTimeout(() => setCopied(false), 1800)
   }
 
+  const thesisPoints = [
+    {
+      num: '01',
+      title: 'Positioning Before Spend',
+      text: 'Clarify what makes the brand unmistakable before putting a rupee behind paid ads.',
+    },
+    {
+      num: '02',
+      title: 'Culture-First Storytelling',
+      text: 'Local-insight reels and 100+ creator launches built to earn attention organically.',
+    },
+    {
+      num: '03',
+      title: 'Revenue-Accountable Growth',
+      text: 'Every campaign ties back to real store revenue, seat capacity, and repeat demand.',
+    },
+  ]
+
   const impact = [
-    { value: '450%', label: 'Monthly Sales Growth', note: 'House of Falafel' },
-    { value: '₹32L+', label: 'Flagship Launch Month', note: 'Multi-Outlet Scale' },
-    { value: '12M+', label: 'Campaign Reach', note: 'Organic & Paid' },
-    { value: '100+', label: 'Creators Activated', note: 'Launch Events' },
+    { value: '450%', label: 'Monthly Sales Growth', note: 'House of Falafel (₹4L → ₹22L)' },
+    { value: '₹32L+', label: 'Flagship Launch Month', note: '40 → 150 Seat Expansion' },
+    { value: '12M+', label: 'Campaign Reach', note: 'Organic Reels & Paid Meta' },
+    { value: '100+', label: 'Creators Activated', note: 'City-Wide Launch Events' },
   ]
 
   return (
@@ -50,44 +69,55 @@ export default function About() {
     >
       <div className="max-w-[1440px] mx-auto">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-5 mb-14 border-b border-[#111112]/12 text-[11px] font-bold uppercase tracking-[0.18em] text-[#555550]">
-          <span>01 — Profile &amp; Impact</span>
-          <span>Brand Strategy &amp; Growth</span>
+          <span>01 — Brand Manager Manifesto</span>
+          <span>Strategy • Content • Revenue</span>
         </div>
 
-        {/* Asymmetric Editorial Split matching screenshot 2 */}
         <div className="grid lg:grid-cols-12 gap-14 lg:gap-10 items-center">
-          <div className="lg:col-span-6 space-y-7 relative z-20">
-            <motion.h2
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-              className="font-display font-bold uppercase text-[clamp(2.4rem,5.2vw,4.4rem)] leading-[0.96] tracking-[-0.035em] text-[#141812]"
-            >
-              BUILDING
-              <br />
-              BRANDS THAT
-              <br />
-              <span className="inline-block bg-[#D2FF00] px-2.5 -mx-1 leading-[1.02] rounded-md">
-                DOMINATE
-              </span>
-            </motion.h2>
+          <div className="lg:col-span-6 space-y-8 relative z-20">
+            <h2 className="font-display font-bold uppercase text-[clamp(2.4rem,5.2vw,4.4rem)] leading-[0.96] tracking-[-0.035em] text-[#141812]">
+              <MaskedLine delay={0}>BUILDING</MaskedLine>
+              <MaskedLine delay={0.08}>BRANDS THAT</MaskedLine>
+              <MaskedLine delay={0.16}>
+                <span className="inline-block bg-[#D2FF00] px-2.5 -mx-1 leading-[1.02] rounded-md">
+                  DOMINATE
+                </span>
+              </MaskedLine>
+            </h2>
 
-            <motion.p
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              className="max-w-lg text-sm sm:text-base text-[#555550] leading-relaxed whitespace-pre-line"
-            >
-              {content.about?.description}
-            </motion.p>
+            {/* Scannable Executive Thesis (replaces dense text block) */}
+            <div className="space-y-4 max-w-lg">
+              {thesisPoints.map((pt, i) => (
+                <motion.div
+                  key={pt.num}
+                  initial={{ opacity: 0, x: -16 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, amount: 0.3 }}
+                  transition={{ duration: 0.45, delay: i * 0.08 }}
+                  className="flex items-start gap-4 pb-4 border-b border-[#111112]/10 last:border-b-0 last:pb-0"
+                >
+                  <span className="font-display font-bold text-xs text-[#141812] bg-[#D2FF00] px-2 py-0.5 rounded mt-0.5 shrink-0">
+                    {pt.num}
+                  </span>
+                  <div>
+                    <p className="font-display font-bold uppercase text-sm tracking-[-0.01em] text-[#141812]">
+                      {pt.title}
+                    </p>
+                    <p className="text-xs sm:text-sm text-[#555550] leading-relaxed mt-0.5">
+                      {pt.text}
+                    </p>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <Link href="/projects" className="lando-pill">
-                <span>Read Case Study</span>
-                <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
-              </Link>
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <MagneticWrap>
+                <Link href="/projects" className="lando-pill shadow-md">
+                  <span>Read Case Study</span>
+                  <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
+                </Link>
+              </MagneticWrap>
               <button
                 onClick={copyEmail}
                 className="inline-flex items-center gap-2 rounded-lg border border-[#111112]/25 hover:border-[#141812] hover:bg-[#141812] hover:text-[#D2FF00] px-5 py-3 text-xs font-bold uppercase tracking-[0.06em]"
@@ -98,9 +128,8 @@ export default function About() {
             </div>
           </div>
 
-          {/* Right: Overlapping Staggered Campaign Photos with Scroll Parallax */}
+          {/* Right: Unobstructed Parallax Collage (Caption moved to TOP-LEFT so nothing covers it!) */}
           <div className="lg:col-span-6 relative min-h-[420px] sm:min-h-[520px] lg:min-h-[560px] flex items-center justify-center">
-            {/* Background Main Tall Photo */}
             <motion.div
               style={{ y: mainPhotoY }}
               className="relative w-[78%] sm:w-[70%] aspect-[4/5] rounded-2xl overflow-hidden shadow-[0_30px_70px_rgba(20,24,18,0.18)] bg-[#141812] ml-auto mr-4 sm:mr-10"
@@ -110,27 +139,32 @@ export default function About() {
                 alt={flagship?.title || siteName}
                 className="w-full h-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#141812]/60 via-transparent to-transparent" />
-              <div className="absolute bottom-5 left-5 right-5 text-white">
+              <div className="absolute inset-0 bg-gradient-to-b from-[#141812]/72 via-transparent to-[#141812]/25" />
+              <div className="absolute top-5 left-5 right-5 text-white">
                 <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#D2FF00]">
                   Featured Campaign
                 </p>
-                <p className="font-display font-semibold uppercase text-xl leading-tight tracking-[-0.02em] mt-0.5">
+                <p className="font-display font-bold uppercase text-lg sm:text-xl leading-tight tracking-[-0.02em] mt-0.5">
                   {flagship?.client || 'House of Falafel'}
                 </p>
               </div>
             </motion.div>
 
-            {/* Right Peeking Neon Lime / Accent Square Card */}
+            {/* Right Peeking Neon Lime Before → After Revenue Card */}
             <motion.div
               style={{ y: accentCardY }}
-              className="hidden sm:flex flex-col justify-between absolute right-0 bottom-12 w-36 h-36 rounded-2xl bg-[#D2FF00] text-[#111112] p-4 shadow-[0_20px_50px_rgba(20,24,18,0.16)] border border-[#141812]/10"
+              className="hidden sm:flex flex-col justify-between absolute right-0 bottom-12 w-40 h-40 rounded-2xl bg-[#D2FF00] text-[#111112] p-4 shadow-[0_22px_50px_rgba(20,24,18,0.18)] border border-[#141812]/10"
             >
-              <span className="text-[10px] font-bold uppercase tracking-[0.16em]">Peak ROI</span>
+              <span className="text-[10px] font-bold uppercase tracking-[0.16em]">
+                ₹4L → ₹22L
+              </span>
               <div>
-                <p className="font-display font-bold text-4xl leading-none tracking-[-0.03em]">450%</p>
+                <AnimatedCounter
+                  value="450%"
+                  className="font-display font-bold text-4xl leading-none tracking-[-0.03em] block"
+                />
                 <p className="text-[10px] font-bold uppercase tracking-[0.12em] mt-1">
-                  Sales Jump
+                  Monthly Growth
                 </p>
               </div>
             </motion.div>
@@ -149,13 +183,14 @@ export default function About() {
           </div>
         </div>
 
-        {/* Clean High-Contrast Figures Row */}
+        {/* Animated KPI Bar */}
         <div className="mt-20 pt-10 border-t border-[#111112]/12 grid grid-cols-2 lg:grid-cols-4 gap-8">
           {impact.map((kpi, i) => (
             <div key={i} className="space-y-1">
-              <div className="font-display font-bold text-4xl sm:text-5xl text-[#141812] leading-none tracking-[-0.035em]">
-                {kpi.value}
-              </div>
+              <AnimatedCounter
+                value={kpi.value}
+                className="font-display font-bold text-4xl sm:text-5xl text-[#141812] leading-none tracking-[-0.035em] block"
+              />
               <div className="text-xs font-bold uppercase tracking-[0.1em] text-[#141812] pt-1">
                 {kpi.label}
               </div>

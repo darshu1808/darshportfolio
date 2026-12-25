@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowUpRight, Send, X } from 'lucide-react'
 import { useContent } from '@/context/ContentContext'
+import { MagneticWrap } from './MotionPrimitives'
 
 interface ContactProps {
   id?: string
@@ -167,13 +168,15 @@ export default function Contact({ id }: ContactProps) {
           {/* Bottom-Center BUSINESS ENQUIRIES Cutout Notch */}
           <div className="relative flex justify-center pt-2">
             <div className="relative bg-[#D2FF00] px-7 sm:px-10 pt-4 pb-3 rounded-t-3xl flex flex-col items-center">
-              <button
-                onClick={() => setModalOpen(true)}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#141812] hover:bg-black text-[#D2FF00] px-6 py-3 text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.1em] shadow-md hover:-translate-y-0.5"
-              >
-                <span>Business Enquiries</span>
-                <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
-              </button>
+              <MagneticWrap>
+                <button
+                  onClick={() => setModalOpen(true)}
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#141812] hover:bg-black text-[#D2FF00] px-6 py-3 text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.1em] shadow-md"
+                >
+                  <span>Business Enquiries</span>
+                  <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
+                </button>
+              </MagneticWrap>
             </div>
           </div>
         </div>

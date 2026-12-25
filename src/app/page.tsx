@@ -14,10 +14,12 @@ import Testimonials from '../components/Testimonials'
 import Skills from '../components/Skills'
 import Contact from '../components/Contact'
 import CustomCursor from '../components/CustomCursor'
+import { ScrollProgressRail } from '../components/MotionPrimitives'
 
 export default function Home() {
   return (
     <>
+      <ScrollProgressRail />
       <CustomCursor />
       <GlobalCanvas />
       <Navigation />
