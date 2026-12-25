@@ -54,16 +54,22 @@ export default function Services() {
   const { content } = useContent()
   const [hoveredIdx, setHoveredIdx] = useState<number>(0)
 
+  const sectionLabel = content.services?.sectionLabel || '03 — Campaign Playbook'
+  const sectionRight = content.services?.sectionRight || 'Deliverables & KPIs'
+
   const list =
-    content.services?.items?.length >= 4
+    content.services?.items?.length > 0
       ? content.services.items.map((item: any, i: number) => {
           const meta = servicePlaybooks[item.title] || fallbackCapabilities[i % fallbackCapabilities.length]
           return {
-            code: `0${i + 1}`,
+            code: String(i + 1).padStart(2, '0'),
             title: item.title,
-            outcome: meta.outcome,
-            stage: meta.stage,
-            deliverables: meta.deliverables,
+            outcome: item.outcome || meta.outcome,
+            stage: item.stage || meta.stage,
+            deliverables:
+              Array.isArray(item.deliverables) && item.deliverables.length > 0
+                ? item.deliverables
+                : meta.deliverables,
             detail: item.desc,
           }
         })
@@ -78,8 +84,8 @@ export default function Services() {
     >
       <div className="max-w-[1440px] mx-auto">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-5 mb-12 border-b border-[#111112]/12 text-[11px] font-bold uppercase tracking-[0.18em] text-[#555550]">
-          <span>03 — Campaign Playbook</span>
-          <span>Deliverables &amp; KPIs</span>
+          <span>{sectionLabel}</span>
+          <span>{sectionRight}</span>
         </div>
 
         <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">

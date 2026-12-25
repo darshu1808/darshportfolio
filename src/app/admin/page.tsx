@@ -1,268 +1,127 @@
 'use client'
-// Admin Panel - Content Management System
-import React, { useState, useEffect, useRef } from 'react'
-import { Save, Eye, Plus, Trash2, Upload, X, Image, Video, Film, Settings, Briefcase, Building, Layers, Palette, FileText, Link, Copy, RefreshCw, Loader2, Volume2, VolumeX, FolderOpen, Lock, Loader, Calendar } from 'lucide-react'
+import React, { useState, useEffect } from 'react'
+import {
+  Save,
+  Eye,
+  Plus,
+  Trash2,
+  Lock,
+  LogOut,
+  Download,
+  Upload,
+  RefreshCw,
+  Sparkles,
+  Building2,
+  User,
+  Briefcase,
+  Film,
+  Layers,
+  Grid2x2,
+  Workflow as WorkflowIcon,
+  Calendar,
+  MessageSquareQuote,
+  Mail,
+  Database,
+  Loader2,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  EyeOff,
+  ArrowUpRight,
+} from 'lucide-react'
+import defaultRaw from '@/data/content.json'
+import { mergeWithDefaults } from '@/lib/cmsDefaults'
+import {
+  AdminCard,
+  Field,
+  MediaUrlUpload,
+  TagListEditor,
+  uploadToCloudinary,
+  readFileAsDataUrl,
+} from '@/components/admin/AdminPrimitives'
 
-const CLOUDINARY_CLOUD_NAME = 'dgkyqmres'
+type SectionId =
+  | 'hero'
+  | 'brands'
+  | 'about'
+  | 'projects'
+  | 'socials'
+  | 'services'
+  | 'pillars'
+  | 'workflow'
+  | 'timeline'
+  | 'testimonials'
+  | 'contact'
+  | 'backup'
 
-// Cloudinary upload function
-async function uploadToCloudinary(file: File, resourceType: 'video' | 'image'): Promise<string> {
-  const formData = new FormData()
-  formData.append('file', file)
-  formData.append('upload_preset', 'portfolio_unsigned')
-  formData.append('cloud_name', CLOUDINARY_CLOUD_NAME)
+const NAV_ITEMS: Array<{ id: SectionId; label: string; icon: any }> = [
+  { id: 'hero', label: 'Hero', icon: Sparkles },
+  { id: 'brands', label: 'Brands & Ticker', icon: Building2 },
+  { id: 'about', label: 'Manifesto', icon: User },
+  { id: 'projects', label: 'Projects', icon: Briefcase },
+  { id: 'socials', label: 'Socials Deck', icon: Film },
+  { id: 'services', label: 'Playbook', icon: Layers },
+  { id: 'pillars', label: 'Disciplines', icon: Grid2x2 },
+  { id: 'workflow', label: 'Growth OS', icon: WorkflowIcon },
+  { id: 'timeline', label: 'Track Record', icon: Calendar },
+  { id: 'testimonials', label: 'Client Notes', icon: MessageSquareQuote },
+  { id: 'contact', label: 'Footer & Contact', icon: Mail },
+  { id: 'backup', label: 'Backup / Sync', icon: Database },
+]
 
-  const url = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${resourceType}/upload`
-
-  const response = await fetch(url, {
-    method: 'POST',
-    body: formData
-  })
-
-  if (!response.ok) {
-    throw new Error('Upload failed')
-  }
-
-  const data = await response.json()
-  return data.secure_url
-}
-
-const defaultContent = {
-  hero: {
-    tagline: "AI-Powered Marketing Strategy",
-    title: { line1: "Creative", line2: "Growth", line3: "Strategist" },
-    subtitle: "Transforming brands through data-driven strategies, AI-powered marketing, and creative storytelling that scales.",
-    cta: { primary: "View Projects", secondary: "Let's Talk" },
-    stats: [
-      { value: "2+", label: "Years Experience" },
-      { value: "50+", label: "Campaigns" },
-      { value: "10M+", label: "Reach" },
-      { value: "200%", label: "Avg Growth" }
-    ]
-  },
-  about: {
-    tagline: "About Me",
-    title: "Building Brands with Intelligence & Creativity",
-    description: "I'm a digital marketer and creative growth strategist who combines data-driven insights with bold creative vision.",
-    profileImage: "",
-    stats: [
-      { value: "2+", label: "Years" },
-      { value: "50+", label: "Campaigns" },
-      { value: "10M+", label: "Reach" }
-    ],
-    skills: ["Meta Ads", "Content Strategy", "AI Automation", "Creative Direction", "Data Analytics"]
-  },
-  services: {
-    tagline: "Services",
-    title: "What I Do",
-    description: "Comprehensive digital solutions designed to elevate your brand and drive measurable growth.",
-    items: [
-      { icon: "Share2", title: "Social Media Management", desc: "End-to-end community building.", color: "#00C2FF" },
-      { icon: "PenTool", title: "Content Strategy", desc: "Data-driven content pillars.", color: "#6D5EF3" },
-      { icon: "Target", title: "Meta Ads", desc: "Precision-targeted campaigns.", color: "#00C2FF" },
-      { icon: "Wand2", title: "Creative Direction", desc: "Visual storytelling.", color: "#6D5EF3" },
-      { icon: "Bot", title: "AI Automation", desc: "Cutting-edge AI workflows.", color: "#00C2FF" },
-      { icon: "TrendingUp", title: "Growth Strategy", desc: "Comprehensive roadmaps.", color: "#6D5EF3" }
-    ]
-  },
-  skills: {
-    tagline: "Expertise",
-    title: "Skills & Capabilities",
-    description: "A curated set of skills designed to deliver exceptional results.",
-    items: [
-      { name: "Meta Ads", value: 95, color: "#00C2FF" },
-      { name: "Content Strategy", value: 90, color: "#6D5EF3" },
-      { name: "Creative Direction", value: 85, color: "#00C2FF" },
-      { name: "AI Automation", value: 92, color: "#6D5EF3" },
-      { name: "Data Analytics", value: 88, color: "#00C2FF" },
-      { name: "Copywriting", value: 85, color: "#6D5EF3" }
-    ]
-  },
-  testimonials: {
-    tagline: "Testimonials",
-    title: "Client Success",
-    items: [
-      { name: "Sarah J.", role: "Founder, Aura", text: "Darsh completely transformed our social presence.", gradient: "from-[#00C2FF] to-[#6D5EF3]", profileImage: "" },
-      { name: "Michael T.", role: "CMO, Nexus", text: "The AI workflow integration saved our team 20 hours a week.", gradient: "from-[#6D5EF3] to-[#00C2FF]", profileImage: "" },
-      { name: "Elena R.", role: "Director, TechNova", text: "Our launch reached over a million people organically.", gradient: "from-[#00C2FF] to-[#6D5EF3]", profileImage: "" }
-    ]
-  },
-  workflow: {
-    tagline: "Process",
-    title: "How I Work",
-    description: "A streamlined AI-powered workflow designed to deliver results efficiently.",
-    steps: [
-      { icon: "Lightbulb", label: "Discovery", desc: "Understanding your brand" },
-      { icon: "FileText", label: "Strategy", desc: "Creating the roadmap" },
-      { icon: "Palette", label: "Creative", desc: "Designing assets" },
-      { icon: "Video", label: "Production", desc: "Content creation" },
-      { icon: "Rocket", label: "Launch", desc: "Going live" },
-      { icon: "BarChart3", label: "Optimize", desc: "Scaling results" }
-    ]
-  },
-  timeline: {
-    tagline: "Journey",
-    title: "My Timeline",
-    description: "A chronological journey through my education and professional experience.",
-    items: [
-      { year: "2024", type: "job", title: "Digital Marketing Lead", subtitle: "TechNova Inc.", description: "Leading digital marketing strategies for tech startups." },
-      { year: "2022", type: "job", title: "Social Media Manager", subtitle: "Aura Lifestyle", description: "Managed social media presence for fashion brand." },
-      { year: "2020", type: "education", title: "Digital Marketing Certification", subtitle: "Google & Meta", description: "Certified in Google Ads and Meta Marketing." }
-    ]
-  },
-  contact: {
-    tagline: "Contact",
-    title: "Let's build something extraordinary",
-    description: "Have a project in mind? Let's discuss how we can take your brand to the next level.",
-    socials: [
-      { icon: "Instagram", label: "Instagram", url: "https://instagram.com/" },
-      { icon: "Linkedin", label: "LinkedIn", url: "https://linkedin.com/in/" },
-      { icon: "Mail", label: "Email", url: "mailto:darsh@example.com" },
-      { icon: "MessageCircle", label: "WhatsApp", url: "https://wa.me/" }
-    ]
-  },
-  projects: {
-    tagline: "Portfolio",
-    title: "Featured Work",
-    description: "A collection of projects showcasing my expertise in digital marketing and creative strategy.",
-    items: [
-      { id: "1", slug: "brand-campaign", title: "Brand Campaign", client: "Tech Startup", category: "Social Media", description: "Complete social media overhaul resulting in 300% growth.", fullDescription: "", challenge: "", objectives: [], services: [], industry: "Technology", timeline: "3 months", tools: [], image: "", coverImage: "", video: "", verticalReels: [], horizontalReels: [], gallery: [], results: ["300% Growth", "1M+ Reach"], featured: true }
-    ]
-  },
-  brands: {
-    tagline: "Brands",
-    title: "I've Worked With",
-    description: "Trusted by leading brands across industries.",
-    items: [
-      { id: "1", name: "Brand Name", logo: "", website: "" }
-    ]
-  },
-  media: {
-    gallery: []
-  },
-  contentShowcase: {
-    labels: {
-      verticalReels: "Vertical Videos",
-      horizontalReels: "Horizontal Videos",
-      verticalPosts: "Vertical Posts",
-      horizontalPosts: "Horizontal Posts"
-    },
-    verticalReels: [],
-    horizontalReels: [],
-    verticalPosts: [],
-    horizontalPosts: []
-  },
-  reels: {
-    tagline: "Reels",
-    title: "Watch My Work",
-    description: "Latest Instagram Reels showcasing creative content and campaigns.",
-    items: [
-      { id: "1", url: "", caption: "", views: "" }
-    ]
-  },
-  settings: {
-    siteName: "Darsh Pandav",
-    siteTitle: "Digital Marketer & Growth Strategist",
-    email: "darsh@example.com",
-    phone: "+91 1234567890",
-    location: "Mumbai, India",
-    primaryColor: "#00C2FF",
-    secondaryColor: "#6D5EF3"
-  }
-}
+const ADMIN_PASSWORD = 'Darsh@1808'
 
 export default function AdminPanel() {
-  const [content, setContent] = useState(defaultContent)
-  const [activeSection, setActiveSection] = useState('hero')
-  const [saved, setSaved] = useState(false)
-  const [isSaving, setIsSaving] = useState(false)
-  const [isPushing, setIsPushing] = useState(false)
-  const [saveMessage, setSaveMessage] = useState('')
-  const [activeTab, setActiveTab] = useState('content')
-  const [imagePreview, setImagePreview] = useState<string | null>(null)
-  const [uploading, setUploading] = useState(false)
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [content, setContent] = useState<any>(() => mergeWithDefaults(defaultRaw))
+  const [activeSection, setActiveSection] = useState<SectionId>('hero')
+  const [expandedProject, setExpandedProject] = useState<number>(0)
   const [isLoaded, setIsLoaded] = useState(false)
+  const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [password, setPassword] = useState('')
   const [authError, setAuthError] = useState('')
+  const [isSaving, setIsSaving] = useState(false)
+  const [saveToast, setSaveToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(null)
+  const [bulkUploading, setBulkUploading] = useState<string | null>(null)
 
-  // Password protection - change this to your desired password
-  const ADMIN_PASSWORD = 'Darsh@1808'
-
-  // Check for existing session AND automatically load latest published content from server
   useEffect(() => {
     if (typeof window === 'undefined') return
-
-    // Check auth session
-    const adminSession = localStorage.getItem('adminSession')
-    if (adminSession === 'authenticated') {
+    if (localStorage.getItem('adminSession') === 'authenticated') {
       setIsAuthenticated(true)
     }
 
-    // Automatically load the latest content from published content.json
-    const loadLatestContent = async () => {
+    const load = async () => {
       try {
-        const response = await fetch(`/data/content.json?t=${Date.now()}`)
-        if (response.ok) {
-          const fileContent = await response.json()
-          const complete = {
-            ...defaultContent,
-            ...fileContent,
-            hero: { ...defaultContent.hero, ...(fileContent.hero || {}), stats: fileContent.hero?.stats || defaultContent.hero.stats || [] },
-            about: { ...defaultContent.about, ...(fileContent.about || {}), skills: fileContent.about?.skills || defaultContent.about.skills || [] },
-            services: { ...defaultContent.services, ...(fileContent.services || {}), items: fileContent.services?.items || defaultContent.services.items || [] },
-            skills: { ...defaultContent.skills, ...(fileContent.skills || {}), items: fileContent.skills?.items || defaultContent.skills.items || [] },
-            testimonials: { ...defaultContent.testimonials, ...(fileContent.testimonials || {}), items: fileContent.testimonials?.items || defaultContent.testimonials.items || [] },
-            workflow: { ...defaultContent.workflow, ...(fileContent.workflow || {}), steps: fileContent.workflow?.steps || defaultContent.workflow.steps || [] },
-            timeline: { ...defaultContent.timeline, ...(fileContent.timeline || {}), items: fileContent.timeline?.items || defaultContent.timeline.items || [] },
-            contact: { ...defaultContent.contact, ...(fileContent.contact || {}), socials: fileContent.contact?.socials || defaultContent.contact.socials || [] },
-            settings: { ...defaultContent.settings, ...(fileContent.settings || {}) },
-            brands: fileContent.brands || defaultContent.brands,
-            media: fileContent.media || defaultContent.media,
-            projects: fileContent.projects || defaultContent.projects,
-            contentShowcase: fileContent.contentShowcase || defaultContent.contentShowcase
+        const res = await fetch(`/data/content.json?t=${Date.now()}`)
+        if (res.ok) {
+          const data = await res.json()
+          const merged = mergeWithDefaults(data)
+          setContent(merged)
+          try {
+            localStorage.setItem('portfolioContent', JSON.stringify(data))
+          } catch {
+            // ignore quota
           }
-          setContent(complete)
-          localStorage.setItem('portfolioContent', JSON.stringify(complete))
           setIsLoaded(true)
           return
         }
-      } catch (e) {
-        console.warn('Could not auto-fetch /data/content.json, using local backup:', e)
+      } catch {
+        // fallback below
       }
-
-      // Fallback to localStorage if offline
-      const savedContent = localStorage.getItem('portfolioContent')
-      if (savedContent) {
-        try {
-          const parsed = JSON.parse(savedContent)
-          const complete = {
-            ...defaultContent,
-            ...parsed,
-            hero: { ...defaultContent.hero, ...(parsed.hero || {}), stats: parsed.hero?.stats || defaultContent.hero.stats || [] },
-            about: { ...defaultContent.about, ...(parsed.about || {}), skills: parsed.about?.skills || defaultContent.about.skills || [] },
-            services: { ...defaultContent.services, ...(parsed.services || {}), items: parsed.services?.items || defaultContent.services.items || [] },
-            skills: { ...defaultContent.skills, ...(parsed.skills || {}), items: parsed.skills?.items || defaultContent.skills.items || [] },
-            testimonials: { ...defaultContent.testimonials, ...(parsed.testimonials || {}), items: parsed.testimonials?.items || defaultContent.testimonials.items || [] },
-            workflow: { ...defaultContent.workflow, ...(parsed.workflow || {}), steps: parsed.workflow?.steps || defaultContent.workflow.steps || [] },
-            timeline: { ...defaultContent.timeline, ...(parsed.timeline || {}), items: parsed.timeline?.items || defaultContent.timeline.items || [] },
-            contact: { ...defaultContent.contact, ...(parsed.contact || {}), socials: parsed.contact?.socials || defaultContent.contact.socials || [] },
-            settings: { ...defaultContent.settings, ...(parsed.settings || {}) },
-            brands: parsed.brands || defaultContent.brands,
-            media: parsed.media || defaultContent.media,
-            projects: parsed.projects || defaultContent.projects,
-            contentShowcase: parsed.contentShowcase || defaultContent.contentShowcase
-          }
-          setContent(complete)
-        } catch (e) {
-          console.error('Error loading fallback content:', e)
-        }
+      try {
+        const cached = localStorage.getItem('portfolioContent')
+        if (cached) setContent(mergeWithDefaults(JSON.parse(cached)))
+      } catch {
+        // keep default
       }
       setIsLoaded(true)
     }
-
-    loadLatestContent()
+    load()
   }, [])
+
+  const notify = (type: 'ok' | 'err', text: string) => {
+    setSaveToast({ type, text })
+    setTimeout(() => setSaveToast(null), 4000)
+  }
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault()
@@ -281,1729 +140,1694 @@ export default function AdminPanel() {
     setPassword('')
   }
 
-  // Show loading while checking session
-  if (!isLoaded) {
-    return (
-      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-500"></div>
-      </div>
-    )
-  }
-
-  // Show login screen if not authenticated
-  if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen bg-gray-900 flex items-center justify-center p-4">
-        <div className="w-full max-w-md">
-          <div className="bg-gray-800 rounded-2xl p-8 border border-gray-700">
-            <div className="text-center mb-8">
-              <div className="w-16 h-16 bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                <Lock className="w-8 h-8 text-white" />
-              </div>
-              <h1 className="text-2xl font-bold text-white">Portfolio Admin</h1>
-              <p className="text-gray-400 text-sm mt-2">Enter your password to continue</p>
-            </div>
-            <form onSubmit={handleLogin} className="space-y-4">
-              <div>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter password"
-                  className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder:text-gray-400 focus:outline-none focus:border-purple-500"
-                />
-              </div>
-              {authError && (
-                <p className="text-red-400 text-sm text-center">{authError}</p>
-              )}
-              <button
-                type="submit"
-                className="w-full py-3 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 rounded-lg text-white font-semibold transition-all"
-              >
-                Login
-              </button>
-            </form>
-            <div className="mt-6 text-center">
-              <a href="/" className="text-gray-400 text-sm hover:text-white">← Back to Site</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  const handleSave = async (pushToGit: boolean = true) => {
+  // Local-first safe save (pushToGit defaults to false so it never accidentally touches live main!)
+  const handleSave = async (pushToGit = false) => {
+    setIsSaving(true)
     try {
-      setIsPushing(true)
-
-      // 1. Save to localStorage as browser cache
-      localStorage.setItem('portfolioContent', JSON.stringify(content))
-
-      // 2. Write directly to content.json files on disk or GitHub via API
+      try {
+        localStorage.setItem('portfolioContent', JSON.stringify(content))
+      } catch {
+        // ignore quota errors when base64 assets are large
+      }
       const res = await fetch('/api/save-content', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content, pushToGit })
+        body: JSON.stringify({ content, pushToGit }),
       })
-
       const data = await res.json()
-
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to save')
-      }
-
-      setSaved(true)
-      setSaveMessage('Published Live!')
-      setTimeout(() => {
-        setSaved(false)
-        setSaveMessage('')
-      }, 3500)
-
-      if (data.gitWarning) {
-        alert(data.message)
-      }
-    } catch (e: any) {
-      console.error('Save error:', e)
-      alert('Error saving: ' + (e?.message || 'Check connection'))
+      if (!res.ok) throw new Error(data.error || 'Failed to save')
+      notify('ok', pushToGit ? 'Saved & pushed to GitHub!' : 'Saved locally to content.json!')
+    } catch (err: any) {
+      notify('err', err?.message || 'Save failed')
     } finally {
       setIsSaving(false)
-      setIsPushing(false)
+    }
+  }
+
+  const setPath = (section: string, key: string, value: any) => {
+    setContent((prev: any) => ({
+      ...prev,
+      [section]: {
+        ...(prev[section] || {}),
+        [key]: value,
+      },
+    }))
+  }
+
+  const setNested = (section: string, group: string, key: string, value: any) => {
+    setContent((prev: any) => ({
+      ...prev,
+      [section]: {
+        ...(prev[section] || {}),
+        [group]: {
+          ...((prev[section] || {})[group] || {}),
+          [key]: value,
+        },
+      },
+    }))
+  }
+
+  const updateProject = (idx: number, patch: Record<string, any>) => {
+    setContent((prev: any) => {
+      const items = [...(prev.projects?.items || [])]
+      items[idx] = { ...items[idx], ...patch }
+      return { ...prev, projects: { ...prev.projects, items } }
+    })
+  }
+
+  const handleMultiVideoUpload = async (
+    key: string,
+    files: FileList | null,
+    onAdd: (urls: string[]) => void
+  ) => {
+    if (!files || files.length === 0) return
+    setBulkUploading(key)
+    try {
+      const urls: string[] = []
+      for (const file of Array.from(files)) {
+        const url = await uploadToCloudinary(file, 'video')
+        urls.push(url)
+      }
+      onAdd(urls)
+      notify('ok', `Uploaded ${urls.length} video${urls.length > 1 ? 's' : ''}!`)
+    } catch (err: any) {
+      notify('err', err?.message || 'Video upload failed')
+    } finally {
+      setBulkUploading(null)
+    }
+  }
+
+  const handleMultiImageUpload = async (
+    key: string,
+    files: FileList | null,
+    onAdd: (urls: string[]) => void
+  ) => {
+    if (!files || files.length === 0) return
+    setBulkUploading(key)
+    try {
+      const urls: string[] = []
+      for (const file of Array.from(files)) {
+        try {
+          urls.push(await uploadToCloudinary(file, 'image'))
+        } catch {
+          urls.push(await readFileAsDataUrl(file))
+        }
+      }
+      onAdd(urls)
+      notify('ok', `Uploaded ${urls.length} image${urls.length > 1 ? 's' : ''}!`)
+    } catch (err: any) {
+      notify('err', err?.message || 'Image upload failed')
+    } finally {
+      setBulkUploading(null)
     }
   }
 
   const handleExport = () => {
-    const dataStr = JSON.stringify(content, null, 2)
-    const blob = new Blob([dataStr], { type: 'application/json' })
+    const blob = new Blob([JSON.stringify(content, null, 2)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = 'portfolio-content.json'
-    link.click()
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `darsh-portfolio-backup-${new Date().toISOString().slice(0, 10)}.json`
+    a.click()
+    URL.revokeObjectURL(url)
   }
 
-  const handleImport = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    if (file) {
-      const reader = new FileReader()
-      reader.onload = (e) => {
-        try {
-          const imported = JSON.parse(e.target?.result as string)
-          setContent(imported)
-          localStorage.setItem('portfolioContent', JSON.stringify(imported))
-          alert('Content imported successfully!')
-        } catch (err) {
-          alert('Invalid JSON file')
-        }
-      }
-      reader.readAsText(file)
-    }
-  }
-
-  const handleReset = () => {
-    if (confirm('Reset to default content? All changes will be lost.')) {
-      setContent(defaultContent)
-      localStorage.setItem('portfolioContent', JSON.stringify(defaultContent))
-    }
-  }
-
-  // Load content from content.json file
-  const handleLoadFromFile = async () => {
-    if (!confirm('Load content from content.json file? This will load all your existing site content into the admin panel. Your local changes will be overwritten!')) {
-      return
-    }
-
-    try {
-      const response = await fetch('/data/content.json')
-      if (!response.ok) {
-        throw new Error('Failed to load content.json')
-      }
-      const fileContent = await response.json()
-
-      // Merge with default content structure to ensure all fields exist
-      const mergedContent = {
-        ...defaultContent,
-        ...fileContent,
-        brands: fileContent.brands || defaultContent.brands,
-        media: fileContent.media || defaultContent.media,
-        projects: fileContent.projects || defaultContent.projects,
-        settings: fileContent.settings || defaultContent.settings,
-        contentShowcase: fileContent.contentShowcase || defaultContent.contentShowcase
-      }
-
-      setContent(mergedContent)
-      localStorage.setItem('portfolioContent', JSON.stringify(mergedContent))
-      alert('Content loaded from file successfully!')
-    } catch (error) {
-      console.error('Error loading content:', error)
-      alert('Failed to load content.json. Make sure the file exists in public/data/ folder.')
-    }
-  }
-
-  const handleSyncFromFile = () => {
-    if (confirm('Sync from content.json? This will reload all content from the file (GitHub version). Save your current work first by clicking Export!')) {
-      localStorage.removeItem('portfolioContent')
-      alert('Local storage cleared! Please refresh the page to load content from content.json')
-    }
-  }
-
-  const updateField = (section: string, field: string, value: any) => {
-    setContent((prev: any) => ({
-      ...prev,
-      [section]: { ...prev[section], [field]: value }
-    }))
-  }
-
-  const addItem = (section: string, item: any) => {
-    setContent((prev: any) => ({
-      ...prev,
-      [section]: {
-        ...prev[section],
-        items: [...(prev[section].items || []), { ...item, id: Date.now().toString() }]
-      }
-    }))
-  }
-
-  const removeItem = (section: string, index: number) => {
-    setContent((prev: any) => ({
-      ...prev,
-      [section]: {
-        ...prev[section],
-        items: prev[section].items.filter((_: any, i: number) => i !== index)
-      }
-    }))
-  }
-
-  const handleImageUpload = async (section: string, index: number, field: string, event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    if (file) {
+  const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = (ev) => {
       try {
-        setUploading(true)
-        const resourceType = file.type.startsWith('video') ? 'video' : 'image'
-        const url = await uploadToCloudinary(file, resourceType)
-        const newItems = [...(content as any)[section].items]
-        newItems[index] = { ...newItems[index], [field]: url }
-        updateField(section, 'items', newItems)
-      } catch (error) {
-        alert('Upload failed. Please try again.')
-        console.error(error)
-      } finally {
-        setUploading(false)
+        const parsed = JSON.parse(String(ev.target?.result || ''))
+        setContent(mergeWithDefaults(parsed))
+        notify('ok', 'Backup imported! Click Save Locally to write to disk.')
+      } catch {
+        notify('err', 'Invalid JSON file')
       }
     }
+    reader.readAsText(file)
+    e.target.value = ''
   }
 
-  const addToGallery = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    if (file) {
-      try {
-        setUploading(true)
-        const resourceType = file.type.startsWith('video') ? 'video' : 'image'
-        const url = await uploadToCloudinary(file, resourceType)
-        const newGallery = [...(content.media?.gallery || []), {
-          id: Date.now().toString(),
-          url: url,
-          type: file.type.startsWith('video') ? 'video' : 'image',
-          name: file.name,
-          addedAt: new Date().toISOString()
-        }]
-        setContent((prev: any) => ({ ...prev, media: { gallery: newGallery } }))
-      } catch (error) {
-        alert('Upload failed. Please try again.')
-        console.error(error)
-      } finally {
-        setUploading(false)
-      }
-    }
-  }
-
-  const removeFromGallery = (id: string) => {
-    const newGallery = (content.media?.gallery || []).filter((item: any) => item.id !== id)
-    setContent((prev: any) => ({ ...prev, media: { gallery: newGallery } }))
-  }
-
-  // Project Reels handlers
-  const handleProjectReelUpload = async (
-    projectIndex: number,
-    field: 'verticalReels' | 'horizontalReels',
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const files = event.target.files
-    if (!files || files.length === 0) return
-    setUploading(true)
+  const handleReloadFromFile = async () => {
+    if (!confirm('Reload latest saved data from content.json? Unsaved edits will be replaced.')) return
     try {
-      const newItems = [...(content as any).projects.items]
-      const currentReels = [...(newItems[projectIndex][field] || [])]
-      for (let f = 0; f < files.length; f++) {
-        const file = files[f]
-        const url = await uploadToCloudinary(file, 'video')
-        currentReels.push({
-          id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
-          url,
-          caption: '',
-          type: 'video'
-        })
-      }
-      newItems[projectIndex] = {
-        ...newItems[projectIndex],
-        [field]: currentReels
-      }
-      updateField('projects', 'items', newItems)
-    } catch (error) {
-      alert('Video upload failed. Please try again.')
-      console.error(error)
-    } finally {
-      setUploading(false)
-      event.target.value = ''
+      const res = await fetch(`/data/content.json?t=${Date.now()}`)
+      if (!res.ok) throw new Error('Could not load content.json')
+      const data = await res.json()
+      setContent(mergeWithDefaults(data))
+      notify('ok', 'Reloaded latest saved data!')
+    } catch (err: any) {
+      notify('err', err?.message || 'Reload failed')
     }
   }
 
-  const addProjectReelByUrl = (
-    projectIndex: number,
-    field: 'verticalReels' | 'horizontalReels',
-    url: string
-  ) => {
-    if (!url || !url.trim()) return
-    const newItems = [...(content as any).projects.items]
-    const currentReels = [...(newItems[projectIndex][field] || [])]
-    currentReels.push({
-      id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
-      url: url.trim(),
-      caption: '',
-      type: 'video'
-    })
-    newItems[projectIndex] = {
-      ...newItems[projectIndex],
-      [field]: currentReels
-    }
-    updateField('projects', 'items', newItems)
-  }
-
-  const removeProjectReel = (
-    projectIndex: number,
-    field: 'verticalReels' | 'horizontalReels',
-    reelIndex: number
-  ) => {
-    const newItems = [...(content as any).projects.items]
-    const currentReels = [...(newItems[projectIndex][field] || [])].filter((_, idx) => idx !== reelIndex)
-    newItems[projectIndex] = {
-      ...newItems[projectIndex],
-      [field]: currentReels
-    }
-    updateField('projects', 'items', newItems)
-  }
-
-  const updateProjectReelCaption = (
-    projectIndex: number,
-    field: 'verticalReels' | 'horizontalReels',
-    reelIndex: number,
-    caption: string
-  ) => {
-    const newItems = [...(content as any).projects.items]
-    const currentReels = [...(newItems[projectIndex][field] || [])]
-    if (currentReels[reelIndex]) {
-      currentReels[reelIndex] = typeof currentReels[reelIndex] === 'string'
-        ? { id: Date.now().toString(), url: currentReels[reelIndex], caption, type: 'video' }
-        : { ...currentReels[reelIndex], caption }
-      newItems[projectIndex] = {
-        ...newItems[projectIndex],
-        [field]: currentReels
-      }
-      updateField('projects', 'items', newItems)
-    }
-  }
-
-  // Content Showcase handlers
-
-  const handleContentUpload = async (event: React.ChangeEvent<HTMLInputElement>, field: string) => {
-    const file = event.target.files?.[0]
-    if (file) {
-      setUploading(true)
-      try {
-        const resourceType = file.type.startsWith('video') ? 'video' : 'image'
-        const url = await uploadToCloudinary(file, resourceType)
-
-        const newItems = [...((content.contentShowcase as any)?.[field] || []), {
-          id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
-          url: url,
-          type: file.type.startsWith('video') ? 'video' : 'image',
-          caption: '',
-          muted: true
-        }]
-        setContent((prev: any) => ({ ...prev, contentShowcase: { ...prev.contentShowcase, [field]: newItems } }))
-      } catch (error) {
-        alert('Upload failed. Please try again.')
-        console.error(error)
-      } finally {
-        setUploading(false)
-        event.target.value = ''
-      }
-    }
-  }
-
-  const removeContentItem = (field: string, index: number) => {
-    try {
-      const currentItems = content.contentShowcase?.[field as keyof typeof content.contentShowcase]
-      if (!currentItems || !Array.isArray(currentItems)) return
-      const newItems = currentItems.filter((_: any, i: number) => i !== index)
-      setContent((prev: any) => ({ ...prev, contentShowcase: { ...prev.contentShowcase, [field]: newItems } }))
-    } catch (e) {
-      console.error('Error removing item:', e)
-    }
-  }
-
-  const toggleMute = (field: string, index: number) => {
-    try {
-      const currentItems = (content.contentShowcase as any)?.[field]
-      if (!currentItems || !Array.isArray(currentItems)) return
-      const newItems = [...currentItems] as any[]
-      if (newItems[index]) {
-        newItems[index] = { ...newItems[index], muted: !newItems[index].muted }
-        setContent((prev: any) => ({ ...prev, contentShowcase: { ...prev.contentShowcase, [field]: newItems } }))
-      }
-    } catch (e) {
-      console.error('Error toggling mute:', e)
-    }
-  }
-
-  // Content Showcase Item Component
-  const ContentShowcaseItem = ({ index, item, field, isImage }: { index: number, item: any, field: string, isImage?: boolean }) => {
-    if (!item) return null
+  if (!isLoaded) {
     return (
-    <div className="flex items-center gap-4 p-3 bg-gray-700 rounded-lg">
-      {item.type === 'video' ? (
-        <video src={item.url} className="w-20 h-20 object-cover rounded" />
-      ) : (
-        <img src={item.url} alt="content" className="w-20 h-20 object-cover rounded" />
-      )}
-      <div className="flex-1">
-        <span className="text-sm text-gray-300">Item {index + 1}</span>
+      <div className="min-h-screen bg-[#F5F5F0] topo-light flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-[#141812]" />
       </div>
-      {!isImage && item.type === 'video' && (
-        <button type="button" onClick={() => toggleMute(field, index)} className={`p-2 rounded-lg flex items-center gap-1 text-xs ${item.muted === false ? 'bg-green-600' : 'bg-red-600'}`}>
-          {item.muted === false ? <><Volume2 className="w-3 h-3" /> On</> : <><VolumeX className="w-3 h-3" /> Off</>}
-        </button>
-      )}
-      <button type="button" onClick={() => removeContentItem(field, index)} className="p-2 text-red-400 hover:text-red-300">
-        <Trash2 className="w-4 h-4" />
-      </button>
-    </div>
-  )}
+    )
+  }
 
-  const sections = [
-    { id: 'hero', label: 'Hero', icon: Layers },
-    { id: 'about', label: 'About', icon: FileText },
-    { id: 'services', label: 'Services', icon: Briefcase },
-    { id: 'skills', label: 'Skills', icon: Palette },
-    { id: 'testimonials', label: 'Testimonials', icon: Copy },
-    { id: 'workflow', label: 'Workflow', icon: RefreshCw },
-    { id: 'timeline', label: 'Timeline', icon: Calendar },
-    { id: 'contact', label: 'Contact', icon: Link },
-    { id: 'projects', label: 'Projects', icon: Image },
-    { id: 'brands', label: 'Brands', icon: Building },
-    { id: 'contentShowcase', label: 'Content', icon: Video },
-    { id: 'reels', label: 'Reels (Old)', icon: Video },
-    { id: 'media', label: 'Media Gallery', icon: Video },
-    { id: 'settings', label: 'Settings', icon: Settings }
-  ]
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-[#F5F5F0] topo-light flex items-center justify-center p-4">
+        <div className="w-full max-w-md bg-[#141812] topo-dark rounded-[28px] p-8 sm:p-10 shadow-[0_30px_70px_rgba(20,24,18,0.28)] border-2 border-[#D2FF00]">
+          <div className="text-center mb-8">
+            <div className="w-14 h-14 rounded-2xl bg-[#D2FF00] text-[#141812] flex items-center justify-center mx-auto mb-5">
+              <Lock className="w-6 h-6 stroke-[2.5]" />
+            </div>
+            <p className="font-signature text-3xl text-[#D2FF00] leading-none mb-1">
+              {content.settings?.siteName || 'Darsh Pandav'}
+            </p>
+            <h1 className="font-display font-bold uppercase text-3xl tracking-[-0.03em] text-white">
+              Admin Studio
+            </h1>
+            <p className="text-xs text-white/55 mt-2">Enter password to manage all portfolio content</p>
+          </div>
+          <form onSubmit={handleLogin} className="space-y-4">
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Password"
+              className="w-full px-4 py-3.5 rounded-xl bg-white/10 border border-white/15 text-white placeholder:text-white/40 text-sm focus:border-[#D2FF00] focus:outline-none"
+            />
+            {authError && <p className="text-xs text-red-400 text-center font-semibold">{authError}</p>}
+            <button
+              type="submit"
+              className="w-full py-3.5 rounded-xl bg-[#D2FF00] hover:bg-[#C4EE00] text-[#141812] font-extrabold uppercase tracking-[0.08em] text-xs"
+            >
+              Unlock Admin Panel
+            </button>
+          </form>
+          <div className="mt-6 text-center">
+            <a href="/" className="text-xs font-bold uppercase tracking-[0.12em] text-white/55 hover:text-[#D2FF00]">
+              ← Back to Site
+            </a>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white flex flex-col">
-      {/* Header */}
-      <header className="bg-gray-800 border-b border-gray-700 px-6 py-4 flex items-center justify-between sticky top-0 z-50">
-        <div className="flex items-center gap-4">
-          <h1 className="text-xl font-bold">Portfolio Admin</h1>
-          <span className="text-xs bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 px-3 py-1 rounded-full font-semibold">CMS v2.2 (Multi-Reels)</span>
-        </div>
+    <div className="min-h-screen bg-[#F5F5F0] text-[#111112] flex flex-col">
+      {/* Top Studio Header */}
+      <header className="sticky top-0 z-40 bg-[#141812] text-[#F5F5F0] border-b border-white/10 px-4 sm:px-7 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
+          <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#D2FF00] text-[#141812] text-[10px] font-extrabold uppercase tracking-[0.14em]">
+            CMS
+          </span>
+          <div>
+            <p className="font-display font-bold uppercase text-base sm:text-lg leading-none tracking-[-0.02em]">
+              {content.settings?.siteName || 'Darsh Pandav'}
+            </p>
+            <p className="text-[10px] text-white/50 uppercase tracking-[0.14em]">
+              Local-First Admin • Zero Data Loss
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-white/20 hover:border-[#D2FF00] text-white hover:text-[#D2FF00] text-xs font-bold uppercase tracking-[0.06em]"
+          >
+            <Eye className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Preview</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </a>
+
           <button
             type="button"
-            disabled={isPushing}
-            onClick={() => handleSave(true)}
-            className={`px-5 py-2.5 rounded-xl font-medium flex items-center gap-2.5 shadow-lg transition-all ${
-              saved
-                ? 'bg-green-600 text-white shadow-green-500/20'
-                : 'bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 hover:from-blue-500 hover:via-purple-500 hover:to-pink-500 text-white shadow-purple-500/25 hover:scale-[1.02] active:scale-[0.98]'
-            }`}
-            title="Save changes and publish live to your website"
+            disabled={isSaving}
+            onClick={() => handleSave(false)}
+            className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-xl bg-[#D2FF00] hover:bg-[#C4EE00] text-[#141812] text-xs font-extrabold uppercase tracking-[0.08em] disabled:opacity-60"
           >
-            {isPushing ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <Upload className="w-4 h-4" />
-            )}
-            <span>
-              {isPushing
-                ? 'Publishing Live...'
-                : saved
-                ? (saveMessage || 'Published Live!')
-                : 'Save & Publish Live'}
-            </span>
+            {isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+            <span>{isSaving ? 'Saving...' : 'Save Locally'}</span>
           </button>
-          <a href="/" target="_blank" className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg flex items-center gap-2 transition-colors">
-            <Eye className="w-4 h-4" />
-            View Site
-          </a>
-          <button onClick={handleLogout} className="px-4 py-2 bg-red-600/80 hover:bg-red-600 rounded-lg flex items-center gap-2 transition-colors" title="Logout">
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-            </svg>
-            Logout
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            title="Logout"
+            className="p-2.5 rounded-xl border border-white/15 text-white/60 hover:text-red-400 hover:border-red-400/50"
+          >
+            <LogOut className="w-4 h-4" />
           </button>
         </div>
       </header>
 
-      <div className="flex flex-1">
-        {/* Sidebar */}
-        <nav className="w-64 bg-gray-800 border-r border-gray-700 py-4 overflow-y-auto">
-          <div className="px-4 mb-4">
-            <button
-              onClick={() => setActiveTab('content')}
-              className={`w-full px-4 py-3 rounded-lg flex items-center gap-3 transition-colors ${
-                activeTab === 'content' ? 'bg-blue-600 text-white' : 'text-gray-400 hover:text-white hover:bg-gray-700'
-              }`}
-            >
-              <Layers className="w-5 h-5" />
-              Content
-            </button>
-            <button
-              onClick={() => setActiveTab('media')}
-              className={`w-full px-4 py-3 rounded-lg flex items-center gap-3 mt-2 transition-colors ${
-                activeTab === 'media' ? 'bg-blue-600 text-white' : 'text-gray-400 hover:text-white hover:bg-gray-700'
-              }`}
-            >
-              <Video className="w-5 h-5" />
-              Media
-            </button>
-          </div>
+      {/* Toast Notification */}
+      {saveToast && (
+        <div
+          className={`fixed bottom-5 right-5 z-50 px-5 py-3.5 rounded-xl shadow-2xl border flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.08em] ${
+            saveToast.type === 'ok'
+              ? 'bg-[#141812] text-[#D2FF00] border-[#D2FF00]'
+              : 'bg-red-600 text-white border-red-400'
+          }`}
+        >
+          <Check className="w-4 h-4" />
+          <span>{saveToast.text}</span>
+        </div>
+      )}
 
-          <div className="border-t border-gray-700 pt-4 mt-4">
-            <p className="px-4 text-xs text-gray-500 uppercase tracking-wider mb-2">
-              {activeTab === 'content' ? 'Sections' : 'Library'}
-            </p>
-            {activeTab === 'content' && sections.map((section) => (
-              <button
-                key={section.id}
-                onClick={() => setActiveSection(section.id)}
-                className={`w-full px-4 py-2.5 text-left text-sm flex items-center gap-3 transition-colors ${
-                  activeSection === section.id
-                    ? 'bg-blue-600/20 text-blue-400 border-r-2 border-blue-500'
-                    : 'text-gray-400 hover:text-white hover:bg-gray-700/50'
-                }`}
-              >
-                <section.icon className="w-4 h-4" />
-                {section.label}
-              </button>
-            ))}
-          </div>
-        </nav>
-
-        {/* Content Editor */}
-        <main className="flex-1 p-8 overflow-y-auto">
-          {/* Hero Section */}
-          {activeTab === 'content' && activeSection === 'hero' && (
-            <div className="space-y-6">
-              <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
-                <Layers className="w-6 h-6" />
-                Hero Section
-              </h2>
-              <div className="grid gap-4">
-                <label className="block">
-                  <span className="text-sm text-gray-400">Tagline</span>
-                  <input type="text" value={content.hero.tagline} onChange={(e) => updateField('hero', 'tagline', e.target.value)} className="w-full mt-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:border-blue-500 focus:outline-none" />
-                </label>
-                <div className="grid grid-cols-3 gap-4">
-                  <label className="block">
-                    <span className="text-sm text-gray-400">Title Line 1</span>
-                    <input type="text" value={content.hero.title.line1} onChange={(e) => updateField('hero', 'title', { ...content.hero.title, line1: e.target.value })} className="w-full mt-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:border-blue-500 focus:outline-none" />
-                  </label>
-                  <label className="block">
-                    <span className="text-sm text-gray-400">Title Line 2</span>
-                    <input type="text" value={content.hero.title.line2} onChange={(e) => updateField('hero', 'title', { ...content.hero.title, line2: e.target.value })} className="w-full mt-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:border-blue-500 focus:outline-none" />
-                  </label>
-                  <label className="block">
-                    <span className="text-sm text-gray-400">Title Line 3</span>
-                    <input type="text" value={content.hero.title.line3} onChange={(e) => updateField('hero', 'title', { ...content.hero.title, line3: e.target.value })} className="w-full mt-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:border-blue-500 focus:outline-none" />
-                  </label>
-                </div>
-                <label className="block">
-                  <span className="text-sm text-gray-400">Subtitle</span>
-                  <textarea value={content.hero.subtitle} onChange={(e) => updateField('hero', 'subtitle', e.target.value)} rows={3} className="w-full mt-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:border-blue-500 focus:outline-none" />
-                </label>
-                <div className="grid grid-cols-2 gap-4">
-                  <label className="block">
-                    <span className="text-sm text-gray-400">Primary Button</span>
-                    <input type="text" value={content.hero.cta.primary} onChange={(e) => updateField('hero', 'cta', { ...content.hero.cta, primary: e.target.value })} className="w-full mt-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:border-blue-500 focus:outline-none" />
-                  </label>
-                  <label className="block">
-                    <span className="text-sm text-gray-400">Secondary Button</span>
-                    <input type="text" value={content.hero.cta.secondary} onChange={(e) => updateField('hero', 'cta', { ...content.hero.cta, secondary: e.target.value })} className="w-full mt-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:border-blue-500 focus:outline-none" />
-                  </label>
-                </div>
-                <div className="bg-gray-800 p-4 rounded-lg">
-                  <h3 className="font-semibold mb-4">Stats</h3>
-                  {(content.hero?.stats || []).map((stat: any, i: number) => (
-                    <div key={i} className="flex gap-4 mb-2">
-                      <input type="text" value={stat.value} onChange={(e) => { const newStats = [...(content.hero?.stats || [])]; newStats[i].value = e.target.value; updateField('hero', 'stats', newStats) }} className="flex-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg" placeholder="Value" />
-                      <input type="text" value={stat.label} onChange={(e) => { const newStats = [...(content.hero?.stats || [])]; newStats[i].label = e.target.value; updateField('hero', 'stats', newStats) }} className="flex-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg" placeholder="Label" />
-                      <button onClick={() => { const newStats = (content.hero?.stats || []).filter((_: any, idx: number) => idx !== i); updateField('hero', 'stats', newStats) }} className="p-2 text-red-400 hover:text-red-300"><Trash2 className="w-4 h-4" /></button>
-                    </div>
-                  ))}
-                  <button onClick={() => updateField('hero', 'stats', [...(content.hero?.stats || []), { value: "0", label: "New Stat" }])} className="mt-2 px-3 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-sm flex items-center gap-2"><Plus className="w-4 h-4" /> Add Stat</button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* About Section */}
-          {activeTab === 'content' && activeSection === 'about' && (
-            <div className="space-y-6">
-              <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
-                <FileText className="w-6 h-6" />
-                About Section
-              </h2>
-              <div className="grid gap-4">
-                {/* Profile Image */}
-                <div className="bg-gray-800 p-4 rounded-lg">
-                  <h3 className="font-semibold mb-4 flex items-center gap-2">
-                    <Image className="w-4 h-4" />
-                    Profile Image
-                  </h3>
-                  {content.about?.profileImage ? (
-                    <div className="relative inline-block">
-                      <img src={content.about.profileImage} alt="Profile" className="w-32 h-32 object-cover rounded-full border-2 border-purple-500" />
-                      <button onClick={() => updateField('about', 'profileImage', '')} className="absolute -top-2 -right-2 p-2 bg-red-600 rounded-full hover:bg-red-500">
-                        <X className="w-4 h-4" />
-                      </button>
-                    </div>
-                  ) : (
-                    <label className="w-full h-32 border-2 border-dashed border-gray-600 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-blue-500 transition-colors">
-                      <Image className="w-8 h-8 text-gray-500 mb-2" />
-                      <span className="text-sm text-gray-500">Click to upload profile image</span>
-                      <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
-                        const file = e.target.files?.[0]
-                        if (file) {
-                          try {
-                            setUploading(true)
-                            const url = await uploadToCloudinary(file, 'image')
-                            updateField('about', 'profileImage', url)
-                          } catch (error) {
-                            alert('Upload failed. Please try again.')
-                          } finally {
-                            setUploading(false)
-                          }
-                        }
-                      }} />
-                    </label>
-                  )}
-                </div>
-                <label className="block">
-                  <span className="text-sm text-gray-400">Tagline</span>
-                  <input type="text" value={content.about?.tagline || ''} onChange={(e) => updateField('about', 'tagline', e.target.value)} className="w-full mt-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:border-blue-500 focus:outline-none" />
-                </label>
-                <label className="block">
-                  <span className="text-sm text-gray-400">Title</span>
-                  <input type="text" value={content.about?.title || ''} onChange={(e) => updateField('about', 'title', e.target.value)} className="w-full mt-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:border-blue-500 focus:outline-none" />
-                </label>
-                <label className="block">
-                  <span className="text-sm text-gray-400">Description</span>
-                  <textarea value={content.about?.description || ''} onChange={(e) => updateField('about', 'description', e.target.value)} rows={4} className="w-full mt-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:border-blue-500 focus:outline-none" />
-                </label>
-                <div className="bg-gray-800 p-4 rounded-lg">
-                  <h3 className="font-semibold mb-4">Skills</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {(content.about?.skills || []).map((skill: string, i: number) => (
-                      <span key={i} className="px-3 py-1 bg-gray-700 rounded-full flex items-center gap-2">
-                        {skill}
-                        <button onClick={() => { const newSkills = (content.about?.skills || []).filter((_: any, idx: number) => idx !== i); updateField('about', 'skills', newSkills) }}><X className="w-3 h-3" /></button>
-                      </span>
-                    ))}
-                  </div>
-                  <input type="text" placeholder="Add new skill and press Enter" className="w-full mt-3 px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:border-blue-500 focus:outline-none" onKeyDown={(e) => { if (e.key === 'Enter' && e.currentTarget.value.trim()) { updateField('about', 'skills', [...(content.about?.skills || []), e.currentTarget.value.trim()]); e.currentTarget.value = '' } }} />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Services Section */}
-          {activeTab === 'content' && activeSection === 'services' && (
-            <div className="space-y-6">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold flex items-center gap-2">
-                  <Briefcase className="w-6 h-6" />
-                  Services Section
-                </h2>
-                <button onClick={() => addItem('services', { icon: "Star", title: "New Service", desc: "Service description", color: "#00C2FF" })} className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg flex items-center gap-2">
-                  <Plus className="w-4 h-4" /> Add Service
+      <div className="flex-1 flex flex-col lg:flex-row max-w-[1600px] w-full mx-auto">
+        {/* Sidebar Navigation */}
+        <aside className="lg:w-64 shrink-0 border-b lg:border-b-0 lg:border-r border-[#141812]/12 bg-[#EFEFE9]/70 p-3 sm:p-4 overflow-x-auto lg:overflow-x-visible">
+          <nav className="flex lg:flex-col gap-1.5 min-w-max lg:min-w-0">
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon
+              const active = activeSection === item.id
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveSection(item.id)}
+                  className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-[0.08em] transition-all text-left whitespace-nowrap ${
+                    active
+                      ? 'bg-[#141812] text-[#D2FF00] shadow-md'
+                      : 'text-[#555550] hover:bg-white hover:text-[#141812]'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <span>{item.label}</span>
                 </button>
-              </div>
-              <div className="grid gap-4">
-                <label className="block">
-                  <span className="text-sm text-gray-400">Tagline</span>
-                  <input type="text" value={content.services.tagline} onChange={(e) => updateField('services', 'tagline', e.target.value)} className="w-full mt-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:border-blue-500 focus:outline-none" />
-                </label>
-                <label className="block">
-                  <span className="text-sm text-gray-400">Title</span>
-                  <input type="text" value={content.services.title} onChange={(e) => updateField('services', 'title', e.target.value)} className="w-full mt-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:border-blue-500 focus:outline-none" />
-                </label>
-                <label className="block">
-                  <span className="text-sm text-gray-400">Description</span>
-                  <textarea value={content.services.description} onChange={(e) => updateField('services', 'description', e.target.value)} rows={2} className="w-full mt-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:border-blue-500 focus:outline-none" />
-                </label>
-                <div className="grid gap-4 mt-6">
-                  {(content.services?.items || []).map((service: any, i: number) => (
-                    <div key={i} className="bg-gray-800 p-4 rounded-lg">
-                      <div className="flex items-center justify-between mb-3">
-                        <span className="font-semibold">Service {i + 1}</span>
-                        <div className="flex items-center gap-2">
-                          <input type="color" value={service.color} onChange={(e) => { const newItems = [...(content.services?.items || [])]; newItems[i].color = e.target.value; updateField('services', 'items', newItems) }} className="w-8 h-8 bg-gray-700 border border-gray-600 rounded-lg cursor-pointer" />
-                          <button onClick={() => removeItem('services', i)} className="text-red-400 hover:text-red-300"><Trash2 className="w-4 h-4" /></button>
-                        </div>
-                      </div>
-                      <div className="grid grid-cols-2 gap-3">
-                        <input type="text" value={service.title} onChange={(e) => { const newItems = [...(content.services?.items || [])]; newItems[i].title = e.target.value; updateField('services', 'items', newItems) }} className="px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg" placeholder="Title" />
-                        <input type="text" value={service.desc} onChange={(e) => { const newItems = [...(content.services?.items || [])]; newItems[i].desc = e.target.value; updateField('services', 'items', newItems) }} className="px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg" placeholder="Description" />
-                      </div>
-                    </div>
-                  ))}
+              )
+            })}
+          </nav>
+        </aside>
+
+        {/* Main Editor Workspace */}
+        <main className="flex-1 p-5 sm:p-8 lg:p-10 space-y-6 max-w-5xl">
+          {/* 1. HERO */}
+          {activeSection === 'hero' && (
+            <>
+              <AdminCard title="Hero Typography & Role" subtitle="Displayed behind your portrait and in the bottom-right corner">
+                <div className="grid sm:grid-cols-3 gap-4">
+                  <Field label="Role Line 1" value={content.hero.title?.line1} onChange={(v) => setNested('hero', 'title', 'line1', v)} />
+                  <Field label="Role Line 2" value={content.hero.title?.line2} onChange={(v) => setNested('hero', 'title', 'line2', v)} />
+                  <Field label="Role Line 3 (optional)" value={content.hero.title?.line3} onChange={(v) => setNested('hero', 'title', 'line3', v)} />
                 </div>
-              </div>
-            </div>
-          )}
+                <Field label="Positioning Copy (Bottom Right)" value={content.hero.positioning} onChange={(v) => setPath('hero', 'positioning', v)} multiline rows={2} />
+                <Field label="Rotating Stamp Seal Text" value={content.hero.stampText} onChange={(v) => setPath('hero', 'stampText', v)} />
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <Field label="Primary CTA Text" value={content.hero.cta?.primary} onChange={(v) => setNested('hero', 'cta', 'primary', v)} />
+                  <Field label="Secondary CTA Text (Mobile)" value={content.hero.cta?.secondary} onChange={(v) => setNested('hero', 'cta', 'secondary', v)} />
+                </div>
+              </AdminCard>
 
-          {/* Skills Section */}
-          {activeTab === 'content' && activeSection === 'skills' && (
-            <div className="space-y-6">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold flex items-center gap-2">
-                  <Palette className="w-6 h-6" />
-                  Skills Section
-                </h2>
-                <button onClick={() => addItem('skills', { name: "New Skill", value: 50, color: "#00C2FF" })} className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg flex items-center gap-2">
-                  <Plus className="w-4 h-4" /> Add Skill
-                </button>
-              </div>
-              <div className="grid gap-4">
-                {(content.skills?.items || []).map((skill: any, i: number) => (
-                  <div key={i} className="bg-gray-800 p-4 rounded-lg flex items-center gap-4">
-                    <input type="text" value={skill.name} onChange={(e) => { const newItems = [...(content.skills?.items || [])]; newItems[i].name = e.target.value; updateField('skills', 'items', newItems) }} className="flex-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg" />
-                    <input type="number" value={skill.value} onChange={(e) => { const newItems = [...(content.skills?.items || [])]; newItems[i].value = parseInt(e.target.value); updateField('skills', 'items', newItems) }} className="w-20 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg" />
-                    <input type="color" value={skill.color} onChange={(e) => { const newItems = [...(content.skills?.items || [])]; newItems[i].color = e.target.value; updateField('skills', 'items', newItems) }} className="w-12 h-10 bg-gray-700 border border-gray-600 rounded-lg cursor-pointer" />
-                    <button onClick={() => removeItem('skills', i)} className="text-red-400 hover:text-red-300"><Trash2 className="w-4 h-4" /></button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+              <AdminCard title="Flagship Result Badge (Bottom Left)" subtitle="Floating card beside your portrait — editable for any project">
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <Field label="Badge Label" value={content.hero.badge?.label} onChange={(v) => setNested('hero', 'badge', 'label', v)} />
+                  <Field label="Main Metric" value={content.hero.badge?.metric} onChange={(v) => setNested('hero', 'badge', 'metric', v)} />
+                </div>
+                <Field label="Short Description" value={content.hero.badge?.note} onChange={(v) => setNested('hero', 'badge', 'note', v)} />
+              </AdminCard>
 
-          {/* Testimonials Section */}
-          {activeTab === 'content' && activeSection === 'testimonials' && (
-            <div className="space-y-6">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold flex items-center gap-2">
-                  <Copy className="w-6 h-6" />
-                  Testimonials Section
-                </h2>
-                <button onClick={() => addItem('testimonials', { name: "New Client", role: "Role", text: "Testimonial text", gradient: "from-[#00C2FF] to-[#6D5EF3]", profileImage: "" })} className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg flex items-center gap-2">
-                  <Plus className="w-4 h-4" /> Add Testimonial
-                </button>
-              </div>
-              <div className="grid gap-4">
-                {(content.testimonials?.items || []).map((testimonial: any, i: number) => (
-                  <div key={i} className="bg-gray-800 p-4 rounded-lg">
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="font-semibold">Testimonial {i + 1}</span>
-                      <button onClick={() => removeItem('testimonials', i)} className="text-red-400 hover:text-red-300"><Trash2 className="w-4 h-4" /></button>
-                    </div>
-                    <div className="grid gap-3">
-                      {/* Profile Image Upload */}
-                      <div className="flex items-center gap-4 mb-3">
-                        {testimonial.profileImage ? (
-                          <div className="relative">
-                            <img src={testimonial.profileImage} alt="Client" className="w-16 h-16 rounded-full object-cover border-2 border-purple-500" />
-                            <button onClick={() => { const newItems = [...(content.testimonials?.items || [])]; newItems[i].profileImage = ''; updateField('testimonials', 'items', newItems) }} className="absolute -top-2 -right-2 p-1 bg-red-600 rounded-full">
-                              <X className="w-3 h-3" />
-                            </button>
-                          </div>
-                        ) : (
-                          <label className="w-16 h-16 rounded-full border-2 border-dashed border-gray-600 flex items-center justify-center cursor-pointer hover:border-blue-500 transition-colors">
-                            <Image className="w-6 h-6 text-gray-500" />
-                            <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
-                              const file = e.target.files?.[0]
-                              if (file) {
-                                try {
-                                  setUploading(true)
-                                  const url = await uploadToCloudinary(file, 'image')
-                                  const newItems = [...(content.testimonials?.items || [])]
-                                  newItems[i].profileImage = url
-                                  updateField('testimonials', 'items', newItems)
-                                } catch (error) {
-                                  alert('Upload failed. Please try again.')
-                                } finally {
-                                  setUploading(false)
-                                }
-                              }
-                            }} />
-                          </label>
-                        )}
-                        <span className="text-sm text-gray-400">Client Photo</span>
-                      </div>
-                      <div className="flex gap-3">
-                        <input type="text" value={testimonial.name} onChange={(e) => { const newItems = [...(content.testimonials?.items || [])]; newItems[i].name = e.target.value; updateField('testimonials', 'items', newItems) }} className="flex-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg" placeholder="Name" />
-                        <input type="text" value={testimonial.role} onChange={(e) => { const newItems = [...(content.testimonials?.items || [])]; newItems[i].role = e.target.value; updateField('testimonials', 'items', newItems) }} className="flex-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg" placeholder="Role" />
-                      </div>
-                      <textarea value={testimonial.text} onChange={(e) => { const newItems = [...(content.testimonials?.items || [])]; newItems[i].text = e.target.value; updateField('testimonials', 'items', newItems) }} rows={3} className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg" placeholder="Testimonial text" />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Workflow Section */}
-          {activeTab === 'content' && activeSection === 'workflow' && (
-            <div className="space-y-6">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold flex items-center gap-2">
-                  <RefreshCw className="w-6 h-6" />
-                  Workflow Section
-                </h2>
-                <button onClick={() => addItem('workflow', { icon: "Star", label: "New Step", desc: "Step description" })} className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg flex items-center gap-2">
-                  <Plus className="w-4 h-4" /> Add Step
-                </button>
-              </div>
-              <div className="grid gap-4">
-                {(content.workflow?.steps || []).map((step: any, i: number) => (
-                  <div key={i} className="bg-gray-800 p-4 rounded-lg flex items-center gap-4">
-                    <span className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-sm font-bold">{i + 1}</span>
-                    <input type="text" value={step.label} onChange={(e) => { const newSteps = [...(content.workflow?.steps || [])]; newSteps[i].label = e.target.value; updateField('workflow', 'steps', newSteps) }} className="flex-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg" placeholder="Label" />
-                    <input type="text" value={step.desc} onChange={(e) => { const newSteps = [...(content.workflow?.steps || [])]; newSteps[i].desc = e.target.value; updateField('workflow', 'steps', newSteps) }} className="flex-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg" placeholder="Description" />
-                    <button onClick={() => removeItem('workflow', i)} className="text-red-400 hover:text-red-300"><Trash2 className="w-4 h-4" /></button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Timeline Section */}
-          {activeTab === 'content' && activeSection === 'timeline' && (
-            <div className="space-y-6">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold flex items-center gap-2">
-                  <Calendar className="w-6 h-6" />
-                  Timeline Section
-                </h2>
-                <button onClick={() => addItem('timeline', { year: "2024", type: "job", title: "New Position", subtitle: "Company Name", description: "Description of your role" })} className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg flex items-center gap-2">
-                  <Plus className="w-4 h-4" /> Add Timeline Item
-                </button>
-              </div>
-
-              {/* Header Fields */}
-              <div className="grid gap-4">
-                <label className="block">
-                  <span className="text-sm text-gray-400">Tagline</span>
-                  <input type="text" value={content.timeline?.tagline || ''} onChange={(e) => updateField('timeline', 'tagline', e.target.value)} className="w-full mt-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:border-blue-500 focus:outline-none" />
-                </label>
-                <label className="block">
-                  <span className="text-sm text-gray-400">Title</span>
-                  <input type="text" value={content.timeline?.title || ''} onChange={(e) => updateField('timeline', 'title', e.target.value)} className="w-full mt-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:border-blue-500 focus:outline-none" />
-                </label>
-                <label className="block">
-                  <span className="text-sm text-gray-400">Description</span>
-                  <textarea value={content.timeline?.description || ''} onChange={(e) => updateField('timeline', 'description', e.target.value)} rows={2} className="w-full mt-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:border-blue-500 focus:outline-none" />
-                </label>
-              </div>
-
-              {/* Timeline Items */}
-              <div className="grid gap-4">
-                {(content.timeline?.items || []).map((item: any, i: number) => (
-                  <div key={i} className="bg-gray-800 p-6 rounded-lg">
-                    <div className="flex items-center justify-between mb-4">
-                      <span className="font-semibold">Timeline Item {i + 1}</span>
-                      <div className="flex items-center gap-3">
-                        <select
-                          value={item.type}
-                          onChange={(e) => { const newItems = [...(content.timeline?.items || [])]; newItems[i].type = e.target.value; updateField('timeline', 'items', newItems) }}
-                          className="px-3 py-1 bg-gray-700 border border-gray-600 rounded-lg text-sm"
-                        >
-                          <option value="job">Job</option>
-                          <option value="education">Education</option>
-                        </select>
-                        <button onClick={() => removeItem('timeline', i)} className="text-red-400 hover:text-red-300"><Trash2 className="w-4 h-4" /></button>
-                      </div>
-                    </div>
-                    <div className="grid gap-3">
-                      <div className="flex gap-3">
-                        <input type="text" value={item.year} onChange={(e) => { const newItems = [...(content.timeline?.items || [])]; newItems[i].year = e.target.value; updateField('timeline', 'items', newItems) }} className="w-24 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg" placeholder="Year" />
-                        <input type="text" value={item.title} onChange={(e) => { const newItems = [...(content.timeline?.items || [])]; newItems[i].title = e.target.value; updateField('timeline', 'items', newItems) }} className="flex-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg" placeholder="Title" />
-                      </div>
-                      <input type="text" value={item.subtitle} onChange={(e) => { const newItems = [...(content.timeline?.items || [])]; newItems[i].subtitle = e.target.value; updateField('timeline', 'items', newItems) }} className="px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg" placeholder="Subtitle (Company/School)" />
-                      <textarea value={item.description} onChange={(e) => { const newItems = [...(content.timeline?.items || [])]; newItems[i].description = e.target.value; updateField('timeline', 'items', newItems) }} rows={2} className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg" placeholder="Description" />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Contact Section */}
-          {activeTab === 'content' && activeSection === 'contact' && (
-            <div className="space-y-6">
-              <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
-                <Link className="w-6 h-6" />
-                Contact Section
-              </h2>
-              <div className="grid gap-4">
-                <label className="block">
-                  <span className="text-sm text-gray-400">Tagline</span>
-                  <input type="text" value={content.contact.tagline} onChange={(e) => updateField('contact', 'tagline', e.target.value)} className="w-full mt-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:border-blue-500 focus:outline-none" />
-                </label>
-                <label className="block">
-                  <span className="text-sm text-gray-400">Title</span>
-                  <input type="text" value={content.contact.title} onChange={(e) => updateField('contact', 'title', e.target.value)} className="w-full mt-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:border-blue-500 focus:outline-none" />
-                </label>
-                <label className="block">
-                  <span className="text-sm text-gray-400">Description</span>
-                  <textarea value={content.contact.description} onChange={(e) => updateField('contact', 'description', e.target.value)} rows={3} className="w-full mt-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:border-blue-500 focus:outline-none" />
-                </label>
-              </div>
-
-              {/* Social Links */}
-              <div className="bg-gray-800 p-4 rounded-lg mt-6">
-                <h3 className="font-semibold mb-4">Social Links</h3>
-                <div className="grid gap-4">
-                  {(content.contact?.socials || []).map((social: any, i: number) => (
-                    <div key={i} className="flex items-center gap-3">
-                      <span className="w-24 text-sm text-gray-400">{social.label}</span>
-                      <input
-                        type="text"
-                        value={social.url}
-                        onChange={(e) => {
-                          const newSocials = [...content.contact.socials]
-                          newSocials[i] = { ...newSocials[i], url: e.target.value }
-                          updateField('contact', 'socials', newSocials)
+              <AdminCard title="Hero KPI Bar (4 Stats)" subtitle="Animated count-up metrics pinned along the hero bottom edge">
+                <div className="grid sm:grid-cols-2 gap-4">
+                  {(content.hero.stats || []).map((st: any, i: number) => (
+                    <div key={i} className="grid grid-cols-3 gap-2 p-3 rounded-xl bg-[#F5F5F0] border border-[#141812]/10">
+                      <Field
+                        label="Value"
+                        value={st.value}
+                        onChange={(v) => {
+                          const next = [...content.hero.stats]
+                          next[i] = { ...next[i], value: v }
+                          setPath('hero', 'stats', next)
                         }}
-                        className="flex-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-sm"
-                        placeholder={social.label === 'Email' ? 'mailto:email@example.com' : 'https://...'}
+                      />
+                      <div className="col-span-2">
+                        <Field
+                          label="Label"
+                          value={st.label}
+                          onChange={(v) => {
+                            const next = [...content.hero.stats]
+                            next[i] = { ...next[i], label: v }
+                            setPath('hero', 'stats', next)
+                          }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </AdminCard>
+            </>
+          )}
+
+          {/* 2. BRANDS & TICKER */}
+          {activeSection === 'brands' && (
+            <>
+              <AdminCard title="Reverse Dark Disciplines Ticker" subtitle="Skills scrolling continuously underneath the lime brand bar">
+                <TagListEditor
+                  label="Ticker Keywords"
+                  items={content.brands?.disciplines || []}
+                  onChange={(next) => setPath('brands', 'disciplines', next)}
+                  placeholder="e.g. PERFORMANCE MARKETING"
+                />
+              </AdminCard>
+
+              <AdminCard
+                title={`Partner Brands (${content.brands?.items?.length || 0})`}
+                subtitle="Shown in the neon lime marquee and crisp white footer chips"
+                action={
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPath('brands', 'items', [
+                        ...(content.brands?.items || []),
+                        { id: String(Date.now()), name: 'New Brand', logo: '', website: '' },
+                      ])
+                    }
+                    className="lando-pill"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Add Brand
+                  </button>
+                }
+              >
+                <div className="grid sm:grid-cols-2 gap-4">
+                  {(content.brands?.items || []).map((brand: any, i: number) => (
+                    <div key={brand.id || i} className="p-4 rounded-xl bg-[#F5F5F0] border border-[#141812]/10 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#555550]">
+                          Brand {i + 1}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPath(
+                              'brands',
+                              'items',
+                              content.brands.items.filter((_: any, idx: number) => idx !== i)
+                            )
+                          }
+                          className="text-red-500 hover:text-red-700"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                      <Field
+                        label="Name"
+                        value={brand.name}
+                        onChange={(v) => {
+                          const next = [...content.brands.items]
+                          next[i] = { ...next[i], name: v }
+                          setPath('brands', 'items', next)
+                        }}
+                      />
+                      <Field
+                        label="Website URL (optional)"
+                        value={brand.website}
+                        onChange={(v) => {
+                          const next = [...content.brands.items]
+                          next[i] = { ...next[i], website: v }
+                          setPath('brands', 'items', next)
+                        }}
+                      />
+                      <MediaUrlUpload
+                        label="Logo"
+                        value={brand.logo}
+                        previewClass="h-16"
+                        onChange={(v) => {
+                          const next = [...content.brands.items]
+                          next[i] = { ...next[i], logo: v }
+                          setPath('brands', 'items', next)
+                        }}
                       />
                     </div>
                   ))}
                 </div>
-              </div>
-            </div>
+              </AdminCard>
+            </>
           )}
 
-          {/* Projects Section - WITH IMAGES & VIDEOS */}
-          {activeTab === 'content' && activeSection === 'projects' && (
-            <div className="space-y-6">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold flex items-center gap-2">
-                  <Image className="w-6 h-6" />
-                  Projects / Portfolio
-                </h2>
-                <button onClick={() => addItem('projects', { id: Date.now().toString(), slug: "", title: "New Project", client: "Client Name", category: "Category", description: "Project description", fullDescription: "", challenge: "", objectives: [], services: [], industry: "", timeline: "", tools: [], image: "", coverImage: "", video: "", verticalReels: [], horizontalReels: [], gallery: [], results: [], featured: true })} className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg flex items-center gap-2">
-                  <Plus className="w-4 h-4" /> Add Project
-                </button>
-              </div>
-              <div className="grid gap-4">
-                {(content as any).projects.items.map((project: any, i: number) => (
-                  <div key={i} className="bg-gray-800 p-6 rounded-lg">
-                    <div className="flex items-center justify-between mb-4">
-                      <span className="font-semibold text-lg">Project {i + 1}</span>
-                      <div className="flex items-center gap-3">
-                        <label className="flex items-center gap-2 cursor-pointer">
-                          <input type="checkbox" checked={project.featured} onChange={(e) => { const newItems = [...(content as any).projects.items]; newItems[i].featured = e.target.checked; updateField('projects', 'items', newItems) }} className="w-4 h-4" />
-                          <span className="text-sm text-gray-400">Featured</span>
-                        </label>
-                        <button onClick={() => removeItem('projects', i)} className="text-red-400 hover:text-red-300"><Trash2 className="w-4 h-4" /></button>
-                      </div>
-                    </div>
-                    <div className="grid gap-4">
-                      {/* Basic Info - Row 1 */}
-                      <div className="grid grid-cols-2 gap-4">
-                        <input type="text" value={project.title} onChange={(e) => { const newItems = [...(content as any).projects.items]; newItems[i].title = e.target.value; updateField('projects', 'items', newItems) }} className="px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg" placeholder="Project Title" />
-                        <input type="text" value={project.client} onChange={(e) => { const newItems = [...(content as any).projects.items]; newItems[i].client = e.target.value; updateField('projects', 'items', newItems) }} className="px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg" placeholder="Client Name" />
-                      </div>
-
-                      {/* SEO Slug & Category - Row 2 */}
-                      <div className="grid grid-cols-2 gap-4">
-                        <input type="text" value={project.slug || ''} onChange={(e) => { const newItems = [...(content as any).projects.items]; newItems[i].slug = e.target.value; updateField('projects', 'items', newItems) }} className="px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg" placeholder="SEO Slug (e.g., brand-campaign)" />
-                        <input type="text" value={project.category} onChange={(e) => { const newItems = [...(content as any).projects.items]; newItems[i].category = e.target.value; updateField('projects', 'items', newItems) }} className="px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg" placeholder="Category (e.g., Social Media, Ad Campaign)" />
-                      </div>
-
-                      {/* Short Description */}
-                      <textarea value={project.description} onChange={(e) => { const newItems = [...(content as any).projects.items]; newItems[i].description = e.target.value; updateField('projects', 'items', newItems) }} rows={2} className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg" placeholder="Short Description (for project cards)" />
-
-                      {/* Cover Image */}
-                      <div className="bg-gray-700/50 p-4 rounded-lg">
-                        <h4 className="text-sm font-semibold mb-3 flex items-center gap-2"><Image className="w-4 h-4" /> Cover Image (for details page)</h4>
-                        {project.coverImage ? (
-                          <div className="relative">
-                            <img src={project.coverImage} alt="Cover" className="w-full h-48 object-cover rounded-lg" />
-                            <button onClick={() => { const newItems = [...(content as any).projects.items]; newItems[i].coverImage = ''; updateField('projects', 'items', newItems) }} className="absolute top-2 right-2 p-2 bg-red-600 rounded-lg"><X className="w-4 h-4" /></button>
-                          </div>
-                        ) : (
-                          <label className="w-full h-32 border-2 border-dashed border-gray-600 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-blue-500 transition-colors">
-                            <Image className="w-8 h-8 text-gray-500 mb-2" />
-                            <span className="text-sm text-gray-500">Click to upload cover image</span>
-                            <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload('projects', i, 'coverImage', e)} />
-                          </label>
-                        )}
-                      </div>
-
-                      {/* PROJECT DETAILS SECTION */}
-                      <div className="border-t border-gray-700 pt-4 mt-4">
-                        <h4 className="text-lg font-semibold text-purple-400 mb-4">Project Details (Optional)</h4>
-
-                        {/* Full Description */}
-                        <div className="mb-4">
-                          <label className="text-sm text-gray-400 block mb-2">Full Project Description</label>
-                          <textarea value={project.fullDescription || ''} onChange={(e) => { const newItems = [...(content as any).projects.items]; newItems[i].fullDescription = e.target.value; updateField('projects', 'items', newItems) }} rows={4} className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg" placeholder="Full description for project details page" />
-                        </div>
-
-                        {/* Business Challenge */}
-                        <div className="mb-4">
-                          <label className="text-sm text-gray-400 block mb-2">Business Challenge</label>
-                          <textarea value={project.challenge || ''} onChange={(e) => { const newItems = [...(content as any).projects.items]; newItems[i].challenge = e.target.value; updateField('projects', 'items', newItems) }} rows={3} className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg" placeholder="What business challenge did this project address?" />
-                        </div>
-
-                        {/* Industry & Timeline - Row 1 */}
-                        <div className="grid grid-cols-2 gap-4 mb-4">
-                          <div>
-                            <label className="text-sm text-gray-400 block mb-2">Industry</label>
-                            <input type="text" value={project.industry || ''} onChange={(e) => { const newItems = [...(content as any).projects.items]; newItems[i].industry = e.target.value; updateField('projects', 'items', newItems) }} className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg" placeholder="e.g., Technology, Fashion" />
-                          </div>
-                          <div>
-                            <label className="text-sm text-gray-400 block mb-2">Timeline</label>
-                            <input type="text" value={project.timeline || ''} onChange={(e) => { const newItems = [...(content as any).projects.items]; newItems[i].timeline = e.target.value; updateField('projects', 'items', newItems) }} className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg" placeholder="e.g., 3 months" />
-                          </div>
-                        </div>
-
-                        {/* Services Provided */}
-                        <div className="bg-gray-700/50 p-4 rounded-lg mb-4">
-                          <h5 className="text-sm font-semibold mb-3">Services Provided</h5>
-                          <div className="flex flex-wrap gap-2">
-                            {(project.services || []).map((service: string, si: number) => (
-                              <span key={si} className="px-3 py-1 bg-purple-600/20 text-purple-400 rounded-full flex items-center gap-2">
-                                {service}
-                                <button onClick={() => { const newItems = [...(content as any).projects.items]; newItems[i].services = newItems[i].services.filter((_: any, s: number) => s !== si); updateField('projects', 'items', newItems) }}><X className="w-3 h-3" /></button>
-                              </span>
-                            ))}
-                          </div>
-                          <input type="text" placeholder="Add service and press Enter" className="w-full mt-3 px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:border-purple-500 focus:outline-none" onKeyDown={(e) => { if (e.key === 'Enter' && e.currentTarget.value) { const newItems = [...(content as any).projects.items]; newItems[i].services = [...(newItems[i].services || []), e.currentTarget.value]; updateField('projects', 'items', newItems); e.currentTarget.value = '' } }} />
-                        </div>
-
-                        {/* Objectives */}
-                        <div className="bg-gray-700/50 p-4 rounded-lg mb-4">
-                          <h5 className="text-sm font-semibold mb-3">Goals & Objectives</h5>
-                          <div className="flex flex-wrap gap-2">
-                            {(project.objectives || []).map((obj: string, oi: number) => (
-                              <span key={oi} className="px-3 py-1 bg-blue-600/20 text-blue-400 rounded-full flex items-center gap-2">
-                                {obj}
-                                <button onClick={() => { const newItems = [...(content as any).projects.items]; newItems[i].objectives = newItems[i].objectives.filter((_: any, o: number) => o !== oi); updateField('projects', 'items', newItems) }}><X className="w-3 h-3" /></button>
-                              </span>
-                            ))}
-                          </div>
-                          <input type="text" placeholder="Add objective and press Enter" className="w-full mt-3 px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:border-blue-500 focus:outline-none" onKeyDown={(e) => { if (e.key === 'Enter' && e.currentTarget.value) { const newItems = [...(content as any).projects.items]; newItems[i].objectives = [...(newItems[i].objectives || []), e.currentTarget.value]; updateField('projects', 'items', newItems); e.currentTarget.value = '' } }} />
-                        </div>
-
-                        {/* Tools Used */}
-                        <div className="bg-gray-700/50 p-4 rounded-lg mb-4">
-                          <h5 className="text-sm font-semibold mb-3">Tools Used</h5>
-                          <div className="flex flex-wrap gap-2">
-                            {(project.tools || []).map((tool: string, ti: number) => (
-                              <span key={ti} className="px-3 py-1 bg-green-600/20 text-green-400 rounded-full flex items-center gap-2">
-                                {tool}
-                                <button onClick={() => { const newItems = [...(content as any).projects.items]; newItems[i].tools = newItems[i].tools.filter((_: any, t: number) => t !== ti); updateField('projects', 'items', newItems) }}><X className="w-3 h-3" /></button>
-                              </span>
-                            ))}
-                          </div>
-                          <input type="text" placeholder="Add tool and press Enter" className="w-full mt-3 px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:border-green-500 focus:outline-none" onKeyDown={(e) => { if (e.key === 'Enter' && e.currentTarget.value) { const newItems = [...(content as any).projects.items]; newItems[i].tools = [...(newItems[i].tools || []), e.currentTarget.value]; updateField('projects', 'items', newItems); e.currentTarget.value = '' } }} />
-                        </div>
-
-                        {/* Project Gallery */}
-                        <div className="bg-gray-700/50 p-4 rounded-lg">
-                          <h5 className="text-sm font-semibold mb-3">Project Gallery (Multiple Images)</h5>
-                          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
-                            {(project.gallery || []).map((img: string, gi: number) => (
-                              <div key={gi} className="relative">
-                                <img src={img} alt={`Gallery ${gi + 1}`} className="w-full h-24 object-cover rounded-lg" />
-                                <button onClick={() => { const newItems = [...(content as any).projects.items]; newItems[i].gallery = newItems[i].gallery.filter((_: any, g: number) => g !== gi); updateField('projects', 'items', newItems) }} className="absolute top-1 right-1 p-1 bg-red-600 rounded-full">
-                                  <X className="w-3 h-3" />
-                                </button>
-                              </div>
-                            ))}
-                          </div>
-                          <label className="w-full h-20 border-2 border-dashed border-gray-600 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-purple-500 transition-colors">
-                            <Image className="w-6 h-6 text-gray-500 mb-1" />
-                            <span className="text-xs text-gray-500">Click to add gallery images</span>
-                            <input type="file" accept="image/*" multiple className="hidden" onChange={async (e) => {
-                              const files = e.target.files
-                              if (files) {
-                                try {
-                                  setUploading(true)
-                                  for (const file of Array.from(files)) {
-                                    const url = await uploadToCloudinary(file, 'image')
-                                    const newItems = [...(content as any).projects.items]
-                                    newItems[i].gallery = [...(newItems[i].gallery || []), url]
-                                    updateField('projects', 'items', newItems)
-                                  }
-                                } catch (error) {
-                                  alert('Some uploads failed. Please try again.')
-                                } finally {
-                                  setUploading(false)
-                                }
-                              }
-                            }} />
-                          </label>
-                        </div>
-                      </div>
-
-                      {/* Existing IMAGE UPLOAD (for backward compatibility) */}
-                      <div className="bg-gray-700/50 p-4 rounded-lg">
-                        <h4 className="text-sm font-semibold mb-3 flex items-center gap-2"><Image className="w-4 h-4" /> Project Image (Card Preview)</h4>
-                        {project.image ? (
-                          <div className="relative">
-                            <img src={project.image} alt="Project" className="w-full h-48 object-cover rounded-lg" />
-                            <button onClick={() => { const newItems = [...(content as any).projects.items]; newItems[i].image = ''; updateField('projects', 'items', newItems) }} className="absolute top-2 right-2 p-2 bg-red-600 rounded-lg"><X className="w-4 h-4" /></button>
-                          </div>
-                        ) : (
-                          <label className="w-full h-32 border-2 border-dashed border-gray-600 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-blue-500 transition-colors">
-                            <Image className="w-8 h-8 text-gray-500 mb-2" />
-                            <span className="text-sm text-gray-500">Click to upload image</span>
-                            <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload('projects', i, 'image', e)} />
-                          </label>
-                        )}
-                      </div>
-
-                      {/* PROJECT REELS & VIDEOS SECTION */}
-                      <div className="bg-gray-700/40 p-5 rounded-xl border border-gray-600/50 space-y-5">
-                        <div>
-                          <h4 className="text-base font-semibold text-purple-300 flex items-center gap-2">
-                            <Film className="w-5 h-5 text-purple-400" /> Project Reels & Videos Showcase
-                          </h4>
-                          <p className="text-xs text-gray-400 mt-1">
-                            Add multiple vertical reels (at least 3–4 reels recommended) and optional horizontal videos. These will be displayed on the project page just like the main reel showcase!
-                          </p>
-                        </div>
-
-                        {/* 1. Vertical Reels (9:16) */}
-                        <div className="bg-gray-800/90 p-4 rounded-lg border border-purple-500/30">
-                          <div className="flex items-center justify-between mb-3">
-                            <span className="text-sm font-semibold text-purple-300 flex items-center gap-2">
-                              <Film className="w-4 h-4 text-purple-400" /> Vertical Reels (9:16) — Recommended 3 to 4 Reels
-                            </span>
-                            <span className="text-xs bg-purple-500/20 text-purple-300 px-2.5 py-0.5 rounded-full font-medium">
-                              {(project.verticalReels || []).length} uploaded
-                            </span>
-                          </div>
-
-                          {/* List of Vertical Reels */}
-                          {(project.verticalReels || []).length > 0 && (
-                            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 mb-3">
-                              {(project.verticalReels || []).map((reel: any, rIdx: number) => {
-                                const reelUrl = typeof reel === 'string' ? reel : reel.url
-                                const reelCaption = typeof reel === 'string' ? '' : reel.caption
-                                return (
-                                  <div key={rIdx} className="relative bg-gray-900 rounded-lg p-2 border border-gray-700 flex flex-col gap-2">
-                                    <div className="relative aspect-[9/16] w-full rounded overflow-hidden bg-black">
-                                      <video src={reelUrl} className="w-full h-full object-cover" controls preload="metadata" />
-                                      <button
-                                        type="button"
-                                        onClick={() => removeProjectReel(i, 'verticalReels', rIdx)}
-                                        className="absolute top-1 right-1 p-1 bg-red-600 hover:bg-red-700 text-white rounded-md z-10 transition-colors"
-                                        title="Delete Reel"
-                                      >
-                                        <Trash2 className="w-3.5 h-3.5" />
-                                      </button>
-                                    </div>
-                                    <input
-                                      type="text"
-                                      placeholder="Caption (optional)"
-                                      value={reelCaption || ''}
-                                      onChange={(e) => updateProjectReelCaption(i, 'verticalReels', rIdx, e.target.value)}
-                                      className="w-full px-2 py-1 text-xs bg-gray-800 border border-gray-700 rounded text-gray-200 focus:border-purple-500 focus:outline-none"
-                                    />
-                                  </div>
-                                )
-                              })}
-                            </div>
-                          )}
-
-                          {/* Upload or Add URL for Vertical Reels */}
-                          <div className="flex flex-col sm:flex-row gap-2">
-                            <label className={`flex-1 p-3 border-2 border-dashed border-purple-500/50 hover:border-purple-400 rounded-lg flex items-center justify-center gap-2 cursor-pointer transition-colors ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
-                              {uploading ? (
-                                <>
-                                  <Loader2 className="w-4 h-4 text-purple-400 animate-spin" />
-                                  <span className="text-xs text-purple-300">Uploading Reel...</span>
-                                </>
-                              ) : (
-                                <>
-                                  <Plus className="w-4 h-4 text-purple-400" />
-                                  <span className="text-xs text-purple-300 font-medium">Click to Upload Vertical Reel(s)</span>
-                                </>
-                              )}
-                              <input
-                                type="file"
-                                accept="video/*"
-                                multiple
-                                className="hidden"
-                                onChange={(e) => handleProjectReelUpload(i, 'verticalReels', e)}
-                                disabled={uploading}
-                              />
-                            </label>
-                            <div className="flex gap-1 sm:w-1/2">
-                              <input
-                                type="text"
-                                id={`vert-url-input-${i}`}
-                                placeholder="Or paste video URL..."
-                                className="flex-1 px-3 py-1.5 text-xs bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:border-purple-500 focus:outline-none"
-                                onKeyDown={(e) => {
-                                  if (e.key === 'Enter') {
-                                    addProjectReelByUrl(i, 'verticalReels', e.currentTarget.value)
-                                    e.currentTarget.value = ''
-                                  }
-                                }}
-                              />
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  const input = document.getElementById(`vert-url-input-${i}`) as HTMLInputElement
-                                  if (input && input.value) {
-                                    addProjectReelByUrl(i, 'verticalReels', input.value)
-                                    input.value = ''
-                                  }
-                                }}
-                                className="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white text-xs rounded-lg font-medium transition-colors"
-                              >
-                                Add URL
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* 2. Horizontal Videos (16:9 - Optional) */}
-                        <div className="bg-gray-800/90 p-4 rounded-lg border border-blue-500/30">
-                          <div className="flex items-center justify-between mb-3">
-                            <span className="text-sm font-semibold text-blue-300 flex items-center gap-2">
-                              <Video className="w-4 h-4 text-blue-400" /> Horizontal Videos (16:9) — Optional (1 to 2+ Videos)
-                            </span>
-                            <span className="text-xs bg-blue-500/20 text-blue-300 px-2.5 py-0.5 rounded-full font-medium">
-                              {(project.horizontalReels || []).length} uploaded
-                            </span>
-                          </div>
-
-                          {/* List of Horizontal Videos */}
-                          {(project.horizontalReels || []).length > 0 && (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 mb-3">
-                              {(project.horizontalReels || []).map((reel: any, rIdx: number) => {
-                                const reelUrl = typeof reel === 'string' ? reel : reel.url
-                                const reelCaption = typeof reel === 'string' ? '' : reel.caption
-                                return (
-                                  <div key={rIdx} className="relative bg-gray-900 rounded-lg p-2 border border-gray-700 flex flex-col gap-2">
-                                    <div className="relative aspect-video w-full rounded overflow-hidden bg-black">
-                                      <video src={reelUrl} className="w-full h-full object-cover" controls preload="metadata" />
-                                      <button
-                                        type="button"
-                                        onClick={() => removeProjectReel(i, 'horizontalReels', rIdx)}
-                                        className="absolute top-1 right-1 p-1 bg-red-600 hover:bg-red-700 text-white rounded-md z-10 transition-colors"
-                                        title="Delete Video"
-                                      >
-                                        <Trash2 className="w-3.5 h-3.5" />
-                                      </button>
-                                    </div>
-                                    <input
-                                      type="text"
-                                      placeholder="Caption (optional)"
-                                      value={reelCaption || ''}
-                                      onChange={(e) => updateProjectReelCaption(i, 'horizontalReels', rIdx, e.target.value)}
-                                      className="w-full px-2 py-1 text-xs bg-gray-800 border border-gray-700 rounded text-gray-200 focus:border-blue-500 focus:outline-none"
-                                    />
-                                  </div>
-                                )
-                              })}
-                            </div>
-                          )}
-
-                          {/* Upload or Add URL for Horizontal Videos */}
-                          <div className="flex flex-col sm:flex-row gap-2">
-                            <label className={`flex-1 p-3 border-2 border-dashed border-blue-500/50 hover:border-blue-400 rounded-lg flex items-center justify-center gap-2 cursor-pointer transition-colors ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
-                              {uploading ? (
-                                <>
-                                  <Loader2 className="w-4 h-4 text-blue-400 animate-spin" />
-                                  <span className="text-xs text-blue-300">Uploading Video...</span>
-                                </>
-                              ) : (
-                                <>
-                                  <Plus className="w-4 h-4 text-blue-400" />
-                                  <span className="text-xs text-blue-300 font-medium">Click to Upload Horizontal Video(s)</span>
-                                </>
-                              )}
-                              <input
-                                type="file"
-                                accept="video/*"
-                                multiple
-                                className="hidden"
-                                onChange={(e) => handleProjectReelUpload(i, 'horizontalReels', e)}
-                                disabled={uploading}
-                              />
-                            </label>
-                            <div className="flex gap-1 sm:w-1/2">
-                              <input
-                                type="text"
-                                id={`horiz-url-input-${i}`}
-                                placeholder="Or paste video URL..."
-                                className="flex-1 px-3 py-1.5 text-xs bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:border-blue-500 focus:outline-none"
-                                onKeyDown={(e) => {
-                                  if (e.key === 'Enter') {
-                                    addProjectReelByUrl(i, 'horizontalReels', e.currentTarget.value)
-                                    e.currentTarget.value = ''
-                                  }
-                                }}
-                              />
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  const input = document.getElementById(`horiz-url-input-${i}`) as HTMLInputElement
-                                  if (input && input.value) {
-                                    addProjectReelByUrl(i, 'horizontalReels', input.value)
-                                    input.value = ''
-                                  }
-                                }}
-                                className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-lg font-medium transition-colors"
-                              >
-                                Add URL
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* 3. Featured Single Video (Optional / Fallback) */}
-                        <div className="bg-gray-800/60 p-3 rounded-lg border border-gray-700">
-                          <h5 className="text-xs font-semibold text-gray-400 mb-2 flex items-center gap-2">
-                            <Video className="w-3.5 h-3.5 text-gray-400" /> Featured Single Video (Optional / Fallback)
-                          </h5>
-                          {project.video ? (
-                            <div className="relative">
-                              <video src={project.video} controls className="w-full h-36 object-cover rounded-lg" />
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  const newItems = [...(content as any).projects.items]
-                                  newItems[i].video = ''
-                                  updateField('projects', 'items', newItems)
-                                }}
-                                className="absolute top-2 right-2 p-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors"
-                                title="Remove video"
-                              >
-                                <X className="w-4 h-4" />
-                              </button>
-                            </div>
-                          ) : (
-                            <label className="w-full h-20 border border-dashed border-gray-600 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-gray-500 transition-colors">
-                              <Video className="w-5 h-5 text-gray-500 mb-1" />
-                              <span className="text-xs text-gray-400">Click to upload single video (or use reels above)</span>
-                              <input type="file" accept="video/*" className="hidden" onChange={(e) => handleImageUpload('projects', i, 'video', e)} />
-                            </label>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* RESULTS */}
-                      <div className="bg-gray-700/50 p-4 rounded-lg">
-                        <h4 className="text-sm font-semibold mb-3">Results Achieved</h4>
-                        <div className="flex flex-wrap gap-2">
-                          {(project.results || []).map((result: string, ri: number) => (
-                            <span key={ri} className="px-3 py-1 bg-green-600/20 text-green-400 rounded-full flex items-center gap-2">
-                              {result}
-                              <button onClick={() => { const newItems = [...(content as any).projects.items]; newItems[i].results = newItems[i].results.filter((_: any, r: number) => r !== ri); updateField('projects', 'items', newItems) }}><X className="w-3 h-3" /></button>
-                            </span>
-                          ))}
-                        </div>
-                        <input type="text" placeholder="Add result (e.g., 300% Growth) and press Enter" className="w-full mt-3 px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:border-blue-500 focus:outline-none" onKeyDown={(e) => { if (e.key === 'Enter' && e.currentTarget.value) { const newItems = [...(content as any).projects.items]; newItems[i].results = [...(newItems[i].results || []), e.currentTarget.value]; updateField('projects', 'items', newItems); e.currentTarget.value = '' } }} />
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Brands Section - FOR FUTURE USE */}
-          {activeTab === 'content' && activeSection === 'brands' && (
-            <div className="space-y-6">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold flex items-center gap-2">
-                  <Building className="w-6 h-6" />
-                  Brands / Clients
-                </h2>
-                <button onClick={() => addItem('brands', { id: Date.now().toString(), name: "Brand Name", logo: "", website: "" })} className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg flex items-center gap-2">
-                  <Plus className="w-4 h-4" /> Add Brand
-                </button>
-              </div>
-              <p className="text-gray-400 text-sm mb-4">Add logos of companies you've worked with. This section is great for social proof.</p>
-              <div className="grid gap-4">
-                {(content.brands?.items || []).map((brand: any, i: number) => (
-                  <div key={i} className="bg-gray-800 p-4 rounded-lg">
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="font-semibold">Brand {i + 1}</span>
-                      <button onClick={() => removeItem('brands', i)} className="text-red-400 hover:text-red-300"><Trash2 className="w-4 h-4" /></button>
-                    </div>
-                    <div className="grid grid-cols-3 gap-3">
-                      <input type="text" value={brand.name} onChange={(e) => { const newItems = [...(content.brands?.items || [])]; newItems[i].name = e.target.value; updateField('brands', 'items', newItems) }} className="px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg" placeholder="Brand Name" />
-                      <input type="text" value={brand.website} onChange={(e) => { const newItems = [...(content.brands?.items || [])]; newItems[i].website = e.target.value; updateField('brands', 'items', newItems) }} className="px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg" placeholder="Website URL" />
-                      <div>
-                        {brand.logo ? (
-                          <div className="relative">
-                            <img src={brand.logo} alt="Logo" className="h-10 object-contain" />
-                            <button onClick={() => { const newItems = [...(content.brands?.items || [])]; newItems[i].logo = ''; updateField('brands', 'items', newItems) }} className="absolute -top-2 -right-2 p-1 bg-red-600 rounded-full"><X className="w-3 h-3" /></button>
-                          </div>
-                        ) : (
-                          <label className="h-10 border-2 border-dashed border-gray-600 rounded-lg flex items-center justify-center cursor-pointer hover:border-blue-500 transition-colors">
-                            <span className="text-xs text-gray-500">Logo</span>
-                            <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload('brands', i, 'logo', e)} />
-                          </label>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Content Showcase Section */}
-          {activeTab === 'content' && activeSection === 'contentShowcase' && (
-            <div className="space-y-8">
-              <h2 className="text-2xl font-bold flex items-center gap-2">
-                <Video className="w-6 h-6" />
-                Content Showcase
-              </h2>
-              <div className="bg-blue-900/30 border border-blue-500/50 p-4 rounded-lg">
-                <p className="text-blue-300 text-sm">
-                  <strong>Important:</strong> Before uploading, go to your Cloudinary Dashboard → Settings → Upload →
-                  Add upload preset named <code className="bg-blue-800 px-2 py-1 rounded">portfolio_unsigned</code>
-                  with signing mode set to <strong>Unsigned</strong>
-                </p>
-              </div>
-              <p className="text-gray-400 text-sm">Upload videos and images for the showcase. Each row displays different format.</p>
-
-              {/* Labels Section */}
-              <div className="bg-gray-800 p-6 rounded-lg mb-6">
-                <h3 className="font-semibold mb-4 text-white">Section Labels</h3>
-                <div className="grid gap-4">
-                  <label className="block">
-                    <span className="text-sm text-gray-400">Vertical Videos Label</span>
-                    <input
-                      type="text"
-                      value={content.contentShowcase?.labels?.verticalReels || ''}
-                      onChange={(e) => setContent((prev: any) => ({ ...prev, contentShowcase: { ...prev.contentShowcase, labels: { ...prev.contentShowcase?.labels, verticalReels: e.target.value } } }))}
-                      className="w-full mt-1 px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="text-sm text-gray-400">Horizontal Videos Label</span>
-                    <input
-                      type="text"
-                      value={content.contentShowcase?.labels?.horizontalReels || ''}
-                      onChange={(e) => setContent((prev: any) => ({ ...prev, contentShowcase: { ...prev.contentShowcase, labels: { ...prev.contentShowcase?.labels, horizontalReels: e.target.value } } }))}
-                      className="w-full mt-1 px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="text-sm text-gray-400">Vertical Posts Label</span>
-                    <input
-                      type="text"
-                      value={content.contentShowcase?.labels?.verticalPosts || ''}
-                      onChange={(e) => setContent((prev: any) => ({ ...prev, contentShowcase: { ...prev.contentShowcase, labels: { ...prev.contentShowcase?.labels, verticalPosts: e.target.value } } }))}
-                      className="w-full mt-1 px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="text-sm text-gray-400">Horizontal Posts Label</span>
-                    <input
-                      type="text"
-                      value={content.contentShowcase?.labels?.horizontalPosts || ''}
-                      onChange={(e) => setContent((prev: any) => ({ ...prev, contentShowcase: { ...prev.contentShowcase, labels: { ...prev.contentShowcase?.labels, horizontalPosts: e.target.value } } }))}
-                      className="w-full mt-1 px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg"
-                    />
-                  </label>
+          {/* 3. ABOUT / MANIFESTO */}
+          {activeSection === 'about' && (
+            <>
+              <AdminCard title="Section Labels & Headline" subtitle="Edit the section name, right tag, and 3-line display headline">
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <Field label="Section Label (Left)" value={content.about.sectionLabel} onChange={(v) => setPath('about', 'sectionLabel', v)} />
+                  <Field label="Section Tag (Right)" value={content.about.sectionRight} onChange={(v) => setPath('about', 'sectionRight', v)} />
                 </div>
-              </div>
-
-              {/* Vertical Reels */}
-              <div className="bg-gray-800 p-6 rounded-lg">
-                <h3 className="font-semibold mb-4 text-purple-400">Row 1: Vertical Videos (Reels)</h3>
-                <div className="grid gap-4">
-                  {(content.contentShowcase?.verticalReels || []).map((item: any, i: number) => (
-                    <ContentShowcaseItem key={item.id} index={i} item={item} field="verticalReels" />
-                  ))}
-                  <label className={`w-full p-4 border-2 border-dashed border-gray-600 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-purple-500 transition-colors ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
-                    {uploading ? (
-                      <>
-                        <Loader2 className="w-8 h-8 text-purple-500 mb-2 animate-spin" />
-                        <span className="text-sm text-gray-500">Uploading to Cloudinary...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Video className="w-8 h-8 text-gray-500 mb-2" />
-                        <span className="text-sm text-gray-500">Click to upload vertical video</span>
-                      </>
-                    )}
-                    <input type="file" key={`vr-${(content.contentShowcase?.verticalReels || []).length}`} accept="video/*" className="hidden" onChange={(e) => handleContentUpload(e, 'verticalReels')} disabled={uploading} />
-                  </label>
+                <div className="grid sm:grid-cols-3 gap-4">
+                  <Field label="Headline Line 1" value={content.about.headline?.line1} onChange={(v) => setNested('about', 'headline', 'line1', v)} />
+                  <Field label="Headline Line 2" value={content.about.headline?.line2} onChange={(v) => setNested('about', 'headline', 'line2', v)} />
+                  <Field label="Lime Highlight Word" value={content.about.headline?.highlight} onChange={(v) => setNested('about', 'headline', 'highlight', v)} />
                 </div>
-              </div>
+                <MediaUrlUpload
+                  label="Main Portrait (Used in Hero & Footer)"
+                  value={content.about.profileImage}
+                  previewClass="h-44"
+                  onChange={(v) => setPath('about', 'profileImage', v)}
+                />
+              </AdminCard>
 
-              {/* Horizontal Reels */}
-              <div className="bg-gray-800 p-6 rounded-lg">
-                <h3 className="font-semibold mb-4 text-blue-400">Row 2: Horizontal Videos</h3>
-                <div className="grid gap-4">
-                  {(content.contentShowcase?.horizontalReels || []).map((item: any, i: number) => (
-                    <ContentShowcaseItem key={item.id} index={i} item={item} field="horizontalReels" />
-                  ))}
-                  <label className={`w-full p-4 border-2 border-dashed border-gray-600 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-blue-500 transition-colors ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
-                    {uploading ? (
-                      <>
-                        <Loader2 className="w-8 h-8 text-blue-500 mb-2 animate-spin" />
-                        <span className="text-sm text-gray-500">Uploading...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Video className="w-8 h-8 text-gray-500 mb-2" />
-                        <span className="text-sm text-gray-500">Click to upload horizontal video</span>
-                      </>
-                    )}
-                    <input type="file" key={`hr-${(content.contentShowcase?.horizontalReels || []).length}`} accept="video/*" className="hidden" onChange={(e) => handleContentUpload(e, 'horizontalReels')} disabled={uploading} />
-                  </label>
-                </div>
-              </div>
-
-              {/* Vertical Posts */}
-              <div className="bg-gray-800 p-6 rounded-lg">
-                <h3 className="font-semibold mb-4 text-pink-400">Row 3: Vertical Posts (Images)</h3>
-                <div className="grid gap-4">
-                  {(content.contentShowcase?.verticalPosts || []).map((item: any, i: number) => (
-                    <ContentShowcaseItem key={item.id} index={i} item={item} field="verticalPosts" isImage />
-                  ))}
-                  <label className={`w-full p-4 border-2 border-dashed border-gray-600 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-pink-500 transition-colors ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
-                    {uploading ? (
-                      <>
-                        <Loader2 className="w-8 h-8 text-pink-500 mb-2 animate-spin" />
-                        <span className="text-sm text-gray-500">Uploading...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Image className="w-8 h-8 text-gray-500 mb-2" />
-                        <span className="text-sm text-gray-500">Click to upload vertical post image</span>
-                      </>
-                    )}
-                    <input type="file" key={`vp-${(content.contentShowcase?.verticalPosts || []).length}`} accept="image/*" className="hidden" onChange={(e) => handleContentUpload(e, 'verticalPosts')} disabled={uploading} />
-                  </label>
-                </div>
-              </div>
-
-              {/* Horizontal Posts */}
-              <div className="bg-gray-800 p-6 rounded-lg">
-                <h3 className="font-semibold mb-4 text-green-400">Row 4: Horizontal Posts (Images)</h3>
-                <div className="grid gap-4">
-                  {(content.contentShowcase?.horizontalPosts || []).map((item: any, i: number) => (
-                    <ContentShowcaseItem key={item.id} index={i} item={item} field="horizontalPosts" isImage />
-                  ))}
-                  <label className={`w-full p-4 border-2 border-dashed border-gray-600 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-green-500 transition-colors ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
-                    {uploading ? (
-                      <>
-                        <Loader2 className="w-8 h-8 text-green-500 mb-2 animate-spin" />
-                        <span className="text-sm text-gray-500">Uploading...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Image className="w-8 h-8 text-gray-500 mb-2" />
-                        <span className="text-sm text-gray-500">Click to upload horizontal post image</span>
-                      </>
-                    )}
-                    <input type="file" key={`hp-${(content.contentShowcase?.horizontalPosts || []).length}`} accept="image/*" className="hidden" onChange={(e) => handleContentUpload(e, 'horizontalPosts')} disabled={uploading} />
-                  </label>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Reels Section */}
-          {activeTab === 'content' && activeSection === 'reels' && (
-            <div className="space-y-6">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold flex items-center gap-2">
-                  <Video className="w-6 h-6" />
-                  Instagram Reels
-                </h2>
-                <button onClick={() => addItem('reels', { id: Date.now().toString(), url: "", caption: "", views: "" })} className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg flex items-center gap-2">
-                  <Plus className="w-4 h-4" /> Add Reel
-                </button>
-              </div>
-              <p className="text-gray-400 text-sm mb-4">Add Instagram Reel links to showcase your content on the frontend.</p>
-
-              <div className="grid gap-4">
-                {(content.reels?.items || []).map((reel: any, i: number) => (
-                  <div key={i} className="bg-gray-800 p-6 rounded-lg">
-                    <div className="flex items-center justify-between mb-4">
-                      <span className="font-semibold">Reel {i + 1}</span>
-                      <button onClick={() => removeItem('reels', i)} className="text-red-400 hover:text-red-300">
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                    <div className="grid gap-4">
-                      <div>
-                        <label className="text-sm text-gray-400 block mb-2">Instagram Reel URL</label>
-                        <input
-                          type="text"
-                          value={reel.url}
-                          onChange={(e) => {
-                            const newItems = [...(content.reels?.items || [])]
-                            newItems[i].url = e.target.value
-                            updateField('reels', 'items', newItems)
-                          }}
-                          className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg"
-                          placeholder="https://www.instagram.com/reel/XXXXXXXXX/"
-                        />
-                        <p className="text-xs text-gray-500 mt-1">Paste the full Instagram Reel URL</p>
-                      </div>
-                      <div className="grid grid-cols-2 gap-4">
-                        <div>
-                          <label className="text-sm text-gray-400 block mb-2">Caption (optional)</label>
-                          <input
-                            type="text"
-                            value={reel.caption}
-                            onChange={(e) => {
-                              const newItems = [...(content.reels?.items || [])]
-                              newItems[i].caption = e.target.value
-                              updateField('reels', 'items', newItems)
-                            }}
-                            className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg"
-                            placeholder="Reel caption"
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm text-gray-400 block mb-2">Views (optional)</label>
-                          <input
-                            type="text"
-                            value={reel.views}
-                            onChange={(e) => {
-                              const newItems = [...(content.reels?.items || [])]
-                              newItems[i].views = e.target.value
-                              updateField('reels', 'items', newItems)
-                            }}
-                            className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg"
-                            placeholder="e.g., 1M views"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Media Gallery Tab */}
-          {activeTab === 'media' && (
-            <div className="space-y-6">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold flex items-center gap-2">
-                  <Video className="w-6 h-6" />
-                  Media Gallery
-                </h2>
-                <label className="px-4 py-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 rounded-lg flex items-center gap-2 cursor-pointer">
-                  <Upload className="w-4 h-4" />
-                  Upload Media
-                  <input type="file" accept="image/*,video/*" multiple className="hidden" onChange={addToGallery} />
-                </label>
-              </div>
-              <p className="text-gray-400 text-sm mb-4">Upload images and videos to use in your portfolio. Click on any media to use it in projects.</p>
-
-              {(content.media?.gallery || []).length === 0 ? (
-                <div className="border-2 border-dashed border-gray-700 rounded-xl p-12 text-center">
-                  <Video className="w-16 h-16 text-gray-600 mx-auto mb-4" />
-                  <p className="text-gray-500">No media uploaded yet</p>
-                  <p className="text-gray-600 text-sm">Upload images and videos to use in your projects</p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  {(content.media?.gallery || []).map((item: any) => (
-                    <div key={item.id} className="relative group">
-                      {item.type === 'video' ? (
-                        <video src={item.url} className="w-full h-32 object-cover rounded-lg" />
-                      ) : (
-                        <img src={item.url} alt={item.name} className="w-full h-32 object-cover rounded-lg" />
-                      )}
-                      <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center">
-                        <button onClick={() => removeFromGallery(item.id)} className="p-2 bg-red-600 rounded-lg">
+              <AdminCard
+                title="Manifesto Thesis Points (01 / 02 / 03)"
+                subtitle="Scannable bullet points under the headline"
+                action={
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPath('about', 'thesisPoints', [
+                        ...(content.about.thesisPoints || []),
+                        {
+                          num: String((content.about.thesisPoints?.length || 0) + 1).padStart(2, '0'),
+                          title: 'New Point',
+                          text: 'Short sharp explanation.',
+                        },
+                      ])
+                    }
+                    className="lando-pill"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Add Point
+                  </button>
+                }
+              >
+                <div className="space-y-4">
+                  {(content.about.thesisPoints || []).map((pt: any, i: number) => (
+                    <div key={i} className="p-4 rounded-xl bg-[#F5F5F0] border border-[#141812]/10 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#555550]">
+                          Point {pt.num}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPath(
+                              'about',
+                              'thesisPoints',
+                              content.about.thesisPoints.filter((_: any, idx: number) => idx !== i)
+                            )
+                          }
+                          className="text-red-500"
+                        >
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
-                      <span className="absolute bottom-1 left-1 text-xs bg-black/70 px-2 py-0.5 rounded">{item.type}</span>
+                      <div className="grid sm:grid-cols-4 gap-3">
+                        <Field
+                          label="Num"
+                          value={pt.num}
+                          onChange={(v) => {
+                            const next = [...content.about.thesisPoints]
+                            next[i] = { ...next[i], num: v }
+                            setPath('about', 'thesisPoints', next)
+                          }}
+                        />
+                        <div className="sm:col-span-3">
+                          <Field
+                            label="Title"
+                            value={pt.title}
+                            onChange={(v) => {
+                              const next = [...content.about.thesisPoints]
+                              next[i] = { ...next[i], title: v }
+                              setPath('about', 'thesisPoints', next)
+                            }}
+                          />
+                        </div>
+                      </div>
+                      <Field
+                        label="Description"
+                        value={pt.text}
+                        onChange={(v) => {
+                          const next = [...content.about.thesisPoints]
+                          next[i] = { ...next[i], text: v }
+                          setPath('about', 'thesisPoints', next)
+                        }}
+                      />
                     </div>
                   ))}
                 </div>
-              )}
-            </div>
+              </AdminCard>
+
+              <AdminCard
+                title="Featured Collage & Lime Stat Card"
+                subtitle="Leave image/client blank to automatically pull from your first Project — or override with anything you like"
+              >
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <Field label="Top Photo Label" value={content.about.collage?.featuredLabel} onChange={(v) => setNested('about', 'collage', 'featuredLabel', v)} />
+                  <Field label="Client Name (blank = auto)" value={content.about.collage?.featuredClient} onChange={(v) => setNested('about', 'collage', 'featuredClient', v)} placeholder="Auto from Project #1" />
+                </div>
+                <div className="grid sm:grid-cols-3 gap-4">
+                  <Field label="Lime Card Top Text" value={content.about.collage?.badgeTop} onChange={(v) => setNested('about', 'collage', 'badgeTop', v)} />
+                  <Field label="Lime Card Big Value" value={content.about.collage?.badgeValue} onChange={(v) => setNested('about', 'collage', 'badgeValue', v)} />
+                  <Field label="Lime Card Subtitle" value={content.about.collage?.badgeLabel} onChange={(v) => setNested('about', 'collage', 'badgeLabel', v)} />
+                </div>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <MediaUrlUpload label="Main Photo Override (blank = Project #1)" value={content.about.collage?.mainImage} onChange={(v) => setNested('about', 'collage', 'mainImage', v)} />
+                  <MediaUrlUpload label="Inset Photo Override (blank = auto)" value={content.about.collage?.secondaryImage} onChange={(v) => setNested('about', 'collage', 'secondaryImage', v)} />
+                </div>
+              </AdminCard>
+
+              <AdminCard title="Impact KPIs Row (4 Figures)" subtitle="Displayed directly below the manifesto collage">
+                <div className="grid sm:grid-cols-2 gap-4">
+                  {(content.about.impact || []).map((kpi: any, i: number) => (
+                    <div key={i} className="p-4 rounded-xl bg-[#F5F5F0] border border-[#141812]/10 space-y-2.5">
+                      <div className="grid grid-cols-3 gap-2">
+                        <Field
+                          label="Value"
+                          value={kpi.value}
+                          onChange={(v) => {
+                            const next = [...content.about.impact]
+                            next[i] = { ...next[i], value: v }
+                            setPath('about', 'impact', next)
+                          }}
+                        />
+                        <div className="col-span-2">
+                          <Field
+                            label="Label"
+                            value={kpi.label}
+                            onChange={(v) => {
+                              const next = [...content.about.impact]
+                              next[i] = { ...next[i], label: v }
+                              setPath('about', 'impact', next)
+                            }}
+                          />
+                        </div>
+                      </div>
+                      <Field
+                        label="Sub Note"
+                        value={kpi.note}
+                        onChange={(v) => {
+                          const next = [...content.about.impact]
+                          next[i] = { ...next[i], note: v }
+                          setPath('about', 'impact', next)
+                        }}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </AdminCard>
+            </>
           )}
 
-          {/* Settings Section */}
-          {activeTab === 'content' && activeSection === 'settings' && (
-            <div className="space-y-6">
-              <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
-                <Settings className="w-6 h-6" />
-                Site Settings
-              </h2>
-              <div className="grid gap-6">
-                <div className="bg-gray-800 p-6 rounded-lg">
-                  <h3 className="font-semibold mb-4">General Info</h3>
-                  <div className="grid grid-cols-2 gap-4">
-                    <label className="block">
-                      <span className="text-sm text-gray-400">Site Name</span>
-                      <input type="text" value={content.settings.siteName} onChange={(e) => updateField('settings', 'siteName', e.target.value)} className="w-full mt-1 px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg" />
-                    </label>
-                    <label className="block">
-                      <span className="text-sm text-gray-400">Site Title</span>
-                      <input type="text" value={content.settings.siteTitle} onChange={(e) => updateField('settings', 'siteTitle', e.target.value)} className="w-full mt-1 px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg" />
-                    </label>
-                    <label className="block">
-                      <span className="text-sm text-gray-400">Email</span>
-                      <input type="email" value={content.settings.email} onChange={(e) => updateField('settings', 'email', e.target.value)} className="w-full mt-1 px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg" />
-                    </label>
-                    <label className="block">
-                      <span className="text-sm text-gray-400">Phone</span>
-                      <input type="text" value={content.settings.phone} onChange={(e) => updateField('settings', 'phone', e.target.value)} className="w-full mt-1 px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg" />
-                    </label>
-                    <label className="block col-span-2">
-                      <span className="text-sm text-gray-400">Location</span>
-                      <input type="text" value={content.settings.location} onChange={(e) => updateField('settings', 'location', e.target.value)} className="w-full mt-1 px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg" />
-                    </label>
-                  </div>
+          {/* 4. PROJECTS (AUTO-SYNCED TO HOME CAROUSEL + /projects + /projects/[slug]) */}
+          {activeSection === 'projects' && (
+            <>
+              <AdminCard
+                title="Projects & Home Growth Proof"
+                subtitle="Every edit here updates the Home Page swipe carousel, /projects, and /projects/[slug] live!"
+                action={
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextIdx = content.projects?.items?.length || 0
+                      setPath('projects', 'items', [
+                        ...(content.projects?.items || []),
+                        {
+                          id: String(Date.now()),
+                          slug: `project-${Date.now()}`,
+                          title: 'New Growth Campaign',
+                          client: 'Client Name',
+                          category: 'Brand Strategy',
+                          description: '',
+                          fullDescription: '',
+                          challenge: '',
+                          objectives: [],
+                          services: [],
+                          industry: '',
+                          timeline: '',
+                          tools: [],
+                          image: '',
+                          coverImage: '',
+                          video: '',
+                          verticalReels: [],
+                          horizontalReels: [],
+                          gallery: [],
+                          results: [],
+                          trajectoryMeta: '',
+                          revenueTrajectory: [],
+                          featured: false,
+                        },
+                      ])
+                      setExpandedProject(nextIdx)
+                    }}
+                    className="lando-pill"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Add Project
+                  </button>
+                }
+              >
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <Field label="Home Section Label" value={content.projects?.sectionLabel} onChange={(v) => setPath('projects', 'sectionLabel', v)} />
+                  <Field label="/projects Page Title" value={content.projects?.title} onChange={(v) => setPath('projects', 'title', v)} />
                 </div>
+                <Field label="/projects Intro Copy" value={content.projects?.description} onChange={(v) => setPath('projects', 'description', v)} multiline rows={2} />
+              </AdminCard>
 
-                <div className="bg-gray-800 p-6 rounded-lg">
-                  <h3 className="font-semibold mb-4">Brand Colors</h3>
-                  <div className="grid grid-cols-2 gap-4">
-                    <label className="block">
-                      <span className="text-sm text-gray-400">Primary Color</span>
-                      <div className="flex gap-3 mt-1">
-                        <input type="color" value={content.settings.primaryColor} onChange={(e) => updateField('settings', 'primaryColor', e.target.value)} className="w-12 h-10 bg-gray-700 border border-gray-600 rounded-lg cursor-pointer" />
-                        <input type="text" value={content.settings.primaryColor} onChange={(e) => updateField('settings', 'primaryColor', e.target.value)} className="flex-1 px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg" />
-                      </div>
-                    </label>
-                    <label className="block">
-                      <span className="text-sm text-gray-400">Secondary Color</span>
-                      <div className="flex gap-3 mt-1">
-                        <input type="color" value={content.settings.secondaryColor} onChange={(e) => updateField('settings', 'secondaryColor', e.target.value)} className="w-12 h-10 bg-gray-700 border border-gray-600 rounded-lg cursor-pointer" />
-                        <input type="text" value={content.settings.secondaryColor} onChange={(e) => updateField('settings', 'secondaryColor', e.target.value)} className="flex-1 px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg" />
-                      </div>
-                    </label>
-                  </div>
-                </div>
+              <div className="space-y-4">
+                {(content.projects?.items || []).map((proj: any, idx: number) => {
+                  const isOpen = expandedProject === idx
+                  return (
+                    <div key={proj.id || idx} className="bg-white rounded-2xl border border-[#141812]/15 overflow-hidden shadow-sm">
+                      <button
+                        type="button"
+                        onClick={() => setExpandedProject(isOpen ? -1 : idx)}
+                        className="w-full px-6 py-4 flex items-center justify-between gap-4 bg-[#141812] text-white text-left"
+                      >
+                        <div className="min-w-0">
+                          <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#D2FF00] block">
+                            Project {idx + 1} • {proj.client || 'Untitled'}
+                          </span>
+                          <span className="font-display font-bold uppercase text-lg truncate block">
+                            {proj.title || 'New Project'}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-3 shrink-0">
+                          <span className="hidden sm:inline text-[10px] uppercase tracking-[0.12em] text-white/55">
+                            {(proj.verticalReels || []).length} Reels • {(proj.horizontalReels || []).length} Films • {(proj.gallery || []).length} Posts
+                          </span>
+                          {isOpen ? <ChevronUp className="w-5 h-5 text-[#D2FF00]" /> : <ChevronDown className="w-5 h-5 text-white/70" />}
+                        </div>
+                      </button>
+
+                      {isOpen && (
+                        <div className="p-6 space-y-6">
+                          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#141812]/10">
+                            <label className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={!!proj.featured}
+                                onChange={(e) => updateProject(idx, { featured: e.target.checked })}
+                                className="w-4 h-4 accent-[#141812]"
+                              />
+                              Featured Project
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (!confirm(`Delete project "${proj.title}"?`)) return
+                                setPath(
+                                  'projects',
+                                  'items',
+                                  content.projects.items.filter((_: any, i: number) => i !== idx)
+                                )
+                              }}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50 text-red-600 text-xs font-bold hover:bg-red-100"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" /> Delete Project
+                            </button>
+                          </div>
+
+                          <div className="grid sm:grid-cols-2 gap-4">
+                            <Field label="Project Title" value={proj.title} onChange={(v) => updateProject(idx, { title: v })} />
+                            <Field label="Client Name" value={proj.client} onChange={(v) => updateProject(idx, { client: v })} />
+                            <Field label="URL Slug" value={proj.slug} onChange={(v) => updateProject(idx, { slug: v.toLowerCase().replace(/\s+/g, '-') })} />
+                            <Field label="Category" value={proj.category} onChange={(v) => updateProject(idx, { category: v })} />
+                            <Field label="Industry" value={proj.industry} onChange={(v) => updateProject(idx, { industry: v })} />
+                            <Field label="Timeline" value={proj.timeline} onChange={(v) => updateProject(idx, { timeline: v })} />
+                          </div>
+
+                          <Field label="Short Summary (Home & Card)" value={proj.description} onChange={(v) => updateProject(idx, { description: v })} multiline rows={2} />
+                          <Field label="Full Overview" value={proj.fullDescription} onChange={(v) => updateProject(idx, { fullDescription: v })} multiline rows={4} />
+                          <Field label="Business Challenge" value={proj.challenge} onChange={(v) => updateProject(idx, { challenge: v })} multiline rows={3} />
+
+                          <div className="grid sm:grid-cols-2 gap-4">
+                            <MediaUrlUpload label="Cover Image" value={proj.coverImage || proj.image} onChange={(v) => updateProject(idx, { coverImage: v, image: v })} />
+                            <div className="space-y-4">
+                              <TagListEditor label="Results Achieved" items={proj.results || []} onChange={(v) => updateProject(idx, { results: v })} placeholder="e.g. 450% Monthly Growth" />
+                              <TagListEditor label="Goals & Objectives" items={proj.objectives || []} onChange={(v) => updateProject(idx, { objectives: v })} />
+                            </div>
+                          </div>
+
+                          <div className="grid sm:grid-cols-2 gap-4">
+                            <TagListEditor label="Services / Channels" items={proj.services || []} onChange={(v) => updateProject(idx, { services: v })} />
+                            <TagListEditor label="Tools Used" items={proj.tools || []} onChange={(v) => updateProject(idx, { tools: v })} />
+                          </div>
+
+                          {/* Revenue Trajectory Editor */}
+                          <div className="p-4 rounded-2xl bg-[#141812] text-white space-y-4">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div>
+                                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#D2FF00]">
+                                  Revenue Trajectory Bars (Home Carousel)
+                                </p>
+                                <p className="text-[11px] text-white/55">Optional visual growth bars shown for this project on the Home Page</p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateProject(idx, {
+                                    revenueTrajectory: [
+                                      ...(proj.revenueTrajectory || []),
+                                      { stage: 'Milestone', amount: '₹10L', sub: '', pct: 60, accent: false },
+                                    ],
+                                  })
+                                }
+                                className="px-3 py-1.5 rounded-lg bg-[#D2FF00] text-[#141812] text-[10px] font-extrabold uppercase tracking-[0.1em] inline-flex items-center gap-1"
+                              >
+                                <Plus className="w-3.5 h-3.5" /> Add Bar
+                              </button>
+                            </div>
+                            <input
+                              type="text"
+                              value={proj.trajectoryMeta || ''}
+                              onChange={(e) => updateProject(idx, { trajectoryMeta: e.target.value })}
+                              placeholder="Top right meta (e.g. 40 → 150 Seats • 3 Outlets)"
+                              className="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder:text-white/40"
+                            />
+                            {(proj.revenueTrajectory || []).map((bar: any, bi: number) => (
+                              <div key={bi} className="grid grid-cols-2 sm:grid-cols-12 gap-2 items-end p-3 rounded-xl bg-white/5 border border-white/10">
+                                <input
+                                  value={bar.stage || ''}
+                                  onChange={(e) => {
+                                    const next = [...proj.revenueTrajectory]
+                                    next[bi] = { ...next[bi], stage: e.target.value }
+                                    updateProject(idx, { revenueTrajectory: next })
+                                  }}
+                                  placeholder="Stage"
+                                  className="sm:col-span-3 px-2.5 py-2 rounded-lg bg-white/10 text-xs text-white"
+                                />
+                                <input
+                                  value={bar.amount || ''}
+                                  onChange={(e) => {
+                                    const next = [...proj.revenueTrajectory]
+                                    next[bi] = { ...next[bi], amount: e.target.value }
+                                    updateProject(idx, { revenueTrajectory: next })
+                                  }}
+                                  placeholder="₹22L"
+                                  className="sm:col-span-2 px-2.5 py-2 rounded-lg bg-white/10 text-xs text-white"
+                                />
+                                <input
+                                  value={bar.sub || ''}
+                                  onChange={(e) => {
+                                    const next = [...proj.revenueTrajectory]
+                                    next[bi] = { ...next[bi], sub: e.target.value }
+                                    updateProject(idx, { revenueTrajectory: next })
+                                  }}
+                                  placeholder="Short note"
+                                  className="sm:col-span-3 px-2.5 py-2 rounded-lg bg-white/10 text-xs text-white"
+                                />
+                                <input
+                                  type="number"
+                                  min={5}
+                                  max={100}
+                                  value={bar.pct ?? 50}
+                                  onChange={(e) => {
+                                    const next = [...proj.revenueTrajectory]
+                                    next[bi] = { ...next[bi], pct: Number(e.target.value) }
+                                    updateProject(idx, { revenueTrajectory: next })
+                                  }}
+                                  placeholder="%"
+                                  className="sm:col-span-2 px-2.5 py-2 rounded-lg bg-white/10 text-xs text-white"
+                                />
+                                <div className="sm:col-span-2 flex items-center justify-end gap-2">
+                                  <label className="text-[10px] flex items-center gap-1 cursor-pointer">
+                                    <input
+                                      type="checkbox"
+                                      checked={!!bar.accent}
+                                      onChange={(e) => {
+                                        const next = [...proj.revenueTrajectory]
+                                        next[bi] = { ...next[bi], accent: e.target.checked }
+                                        updateProject(idx, { revenueTrajectory: next })
+                                      }}
+                                    />
+                                    Lime
+                                  </label>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      updateProject(idx, {
+                                        revenueTrajectory: proj.revenueTrajectory.filter((_: any, i: number) => i !== bi),
+                                      })
+                                    }
+                                    className="text-red-400 hover:text-red-300"
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </button>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+
+                          {/* Vertical Reels Manager */}
+                          <div className="p-4 rounded-2xl bg-[#F5F5F0] border border-[#141812]/10 space-y-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="text-[11px] font-bold uppercase tracking-[0.14em]">
+                                Vertical Reels 9:16 ({(proj.verticalReels || []).length})
+                              </span>
+                              <div className="flex gap-2">
+                                <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#D2FF00] text-[#141812] text-[10px] font-extrabold uppercase tracking-[0.1em]">
+                                  {bulkUploading === `v-${idx}` ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                                  Upload Reels
+                                  <input
+                                    type="file"
+                                    accept="video/*"
+                                    multiple
+                                    className="hidden"
+                                    onChange={(e) =>
+                                      handleMultiVideoUpload(`v-${idx}`, e.target.files, (urls) =>
+                                        updateProject(idx, {
+                                          verticalReels: [
+                                            ...(proj.verticalReels || []),
+                                            ...urls.map((u) => ({ url: u, caption: '' })),
+                                          ],
+                                        })
+                                      )
+                                    }
+                                  />
+                                </label>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    updateProject(idx, {
+                                      verticalReels: [...(proj.verticalReels || []), { url: '', caption: '' }],
+                                    })
+                                  }
+                                  className="px-3 py-1.5 rounded-lg bg-[#141812] text-white text-[10px] font-bold uppercase"
+                                >
+                                  + URL
+                                </button>
+                              </div>
+                            </div>
+                            <div className="space-y-2">
+                              {(proj.verticalReels || []).map((r: any, ri: number) => {
+                                const url = typeof r === 'string' ? r : r?.url || ''
+                                return (
+                                  <div key={ri} className="flex gap-2 items-center">
+                                    <input
+                                      value={url}
+                                      onChange={(e) => {
+                                        const next = [...proj.verticalReels]
+                                        next[ri] = typeof r === 'string' ? { url: e.target.value, caption: '' } : { ...r, url: e.target.value }
+                                        updateProject(idx, { verticalReels: next })
+                                      }}
+                                      placeholder="Cloudinary video URL"
+                                      className="flex-1 px-3 py-2 rounded-lg bg-white border border-[#141812]/15 text-xs"
+                                    />
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        updateProject(idx, {
+                                          verticalReels: proj.verticalReels.filter((_: any, i: number) => i !== ri),
+                                        })
+                                      }
+                                      className="p-2 text-red-500 hover:bg-red-50 rounded-lg"
+                                    >
+                                      <Trash2 className="w-4 h-4" />
+                                    </button>
+                                  </div>
+                                )
+                              })}
+                            </div>
+                          </div>
+
+                          {/* Horizontal Films Manager */}
+                          <div className="p-4 rounded-2xl bg-[#F5F5F0] border border-[#141812]/10 space-y-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="text-[11px] font-bold uppercase tracking-[0.14em]">
+                                Horizontal Films 16:9 ({(proj.horizontalReels || []).length})
+                              </span>
+                              <div className="flex gap-2">
+                                <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#D2FF00] text-[#141812] text-[10px] font-extrabold uppercase tracking-[0.1em]">
+                                  {bulkUploading === `h-${idx}` ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                                  Upload Films
+                                  <input
+                                    type="file"
+                                    accept="video/*"
+                                    multiple
+                                    className="hidden"
+                                    onChange={(e) =>
+                                      handleMultiVideoUpload(`h-${idx}`, e.target.files, (urls) =>
+                                        updateProject(idx, {
+                                          horizontalReels: [
+                                            ...(proj.horizontalReels || []),
+                                            ...urls.map((u) => ({ url: u, caption: '' })),
+                                          ],
+                                        })
+                                      )
+                                    }
+                                  />
+                                </label>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    updateProject(idx, {
+                                      horizontalReels: [...(proj.horizontalReels || []), { url: '', caption: '' }],
+                                    })
+                                  }
+                                  className="px-3 py-1.5 rounded-lg bg-[#141812] text-white text-[10px] font-bold uppercase"
+                                >
+                                  + URL
+                                </button>
+                              </div>
+                            </div>
+                            <div className="space-y-2">
+                              {(proj.horizontalReels || []).map((r: any, ri: number) => {
+                                const url = typeof r === 'string' ? r : r?.url || ''
+                                return (
+                                  <div key={ri} className="flex gap-2 items-center">
+                                    <input
+                                      value={url}
+                                      onChange={(e) => {
+                                        const next = [...proj.horizontalReels]
+                                        next[ri] = typeof r === 'string' ? { url: e.target.value, caption: '' } : { ...r, url: e.target.value }
+                                        updateProject(idx, { horizontalReels: next })
+                                      }}
+                                      placeholder="Cloudinary video URL"
+                                      className="flex-1 px-3 py-2 rounded-lg bg-white border border-[#141812]/15 text-xs"
+                                    />
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        updateProject(idx, {
+                                          horizontalReels: proj.horizontalReels.filter((_: any, i: number) => i !== ri),
+                                        })
+                                      }
+                                      className="p-2 text-red-500 hover:bg-red-50 rounded-lg"
+                                    >
+                                      <Trash2 className="w-4 h-4" />
+                                    </button>
+                                  </div>
+                                )
+                              })}
+                            </div>
+                          </div>
+
+                          {/* Creatives Gallery Manager */}
+                          <div className="p-4 rounded-2xl bg-[#F5F5F0] border border-[#141812]/10 space-y-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="text-[11px] font-bold uppercase tracking-[0.14em]">
+                                Creatives &amp; Posts ({(proj.gallery || []).length})
+                              </span>
+                              <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#D2FF00] text-[#141812] text-[10px] font-extrabold uppercase tracking-[0.1em]">
+                                {bulkUploading === `g-${idx}` ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                                Upload Images
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  multiple
+                                  className="hidden"
+                                  onChange={(e) =>
+                                    handleMultiImageUpload(`g-${idx}`, e.target.files, (urls) =>
+                                      updateProject(idx, { gallery: [...(proj.gallery || []), ...urls] })
+                                    )
+                                  }
+                                />
+                              </label>
+                            </div>
+                            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+                              {(proj.gallery || []).map((img: string, gi: number) => (
+                                <div key={gi} className="relative aspect-[4/5] rounded-xl overflow-hidden bg-[#141812] group">
+                                  <img src={img} alt="" className="w-full h-full object-cover" />
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      updateProject(idx, {
+                                        gallery: proj.gallery.filter((_: any, i: number) => i !== gi),
+                                      })
+                                    }
+                                    className="absolute top-1.5 right-1.5 w-6 h-6 rounded-md bg-red-600 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                                  >
+                                    <Trash2 className="w-3 h-3" />
+                                  </button>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )
+                })}
               </div>
-            </div>
+            </>
+          )}
+
+          {/* 5. SOCIALS DECK */}
+          {activeSection === 'socials' && (
+            <>
+              <AdminCard title="Socials Section Headings" subtitle="Matches the fanned deck section on the home page">
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <Field label="Top Bold Heading" value={content.contentShowcase?.titleTop} onChange={(v) => setPath('contentShowcase', 'titleTop', v)} />
+                  <Field label="Bottom Serif Italic" value={content.contentShowcase?.titleBottom} onChange={(v) => setPath('contentShowcase', 'titleBottom', v)} />
+                </div>
+                <Field label="Follow Tagline Below Deck" value={content.contentShowcase?.followText} onChange={(v) => setPath('contentShowcase', 'followText', v)} />
+              </AdminCard>
+
+              <AdminCard
+                title={`Extra Social Reels (${(content.contentShowcase?.verticalReels || []).length})`}
+                subtitle="Merged automatically with reels from your Projects inside the fanned deck"
+                action={
+                  <label className="cursor-pointer lando-pill">
+                    {bulkUploading === 'sc-v' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                    Upload Reel
+                    <input
+                      type="file"
+                      accept="video/*"
+                      multiple
+                      className="hidden"
+                      onChange={(e) =>
+                        handleMultiVideoUpload('sc-v', e.target.files, (urls) =>
+                          setPath('contentShowcase', 'verticalReels', [
+                            ...(content.contentShowcase?.verticalReels || []),
+                            ...urls.map((u) => ({ url: u, caption: '' })),
+                          ])
+                        )
+                      }
+                    />
+                  </label>
+                }
+              >
+                <div className="space-y-2">
+                  {(content.contentShowcase?.verticalReels || []).map((r: any, i: number) => (
+                    <div key={i} className="flex gap-2 items-center">
+                      <input
+                        value={typeof r === 'string' ? r : r?.url || ''}
+                        onChange={(e) => {
+                          const next = [...content.contentShowcase.verticalReels]
+                          next[i] = typeof r === 'string' ? { url: e.target.value } : { ...r, url: e.target.value }
+                          setPath('contentShowcase', 'verticalReels', next)
+                        }}
+                        className="flex-1 px-3 py-2 rounded-xl bg-[#F5F5F0] border border-[#141812]/15 text-xs"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPath(
+                            'contentShowcase',
+                            'verticalReels',
+                            content.contentShowcase.verticalReels.filter((_: any, idx: number) => idx !== i)
+                          )
+                        }
+                        className="p-2 text-red-500"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+                  {(content.contentShowcase?.verticalReels || []).length === 0 && (
+                    <p className="text-xs text-[#555550]">
+                      Currently pulling reels &amp; creatives directly from your Projects automatically.
+                    </p>
+                  )}
+                </div>
+              </AdminCard>
+            </>
+          )}
+
+          {/* 6. PLAYBOOK / SERVICES */}
+          {activeSection === 'services' && (
+            <AdminCard
+              title="Campaign Playbook (Services)"
+              subtitle="Edit section headings, outcomes, stages, and deliverable chips"
+              action={
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPath('services', 'items', [
+                      ...(content.services?.items || []),
+                      {
+                        title: 'New Capability',
+                        desc: 'Short description.',
+                        outcome: 'Measurable Outcome',
+                        stage: 'Growth & Scale',
+                        deliverables: ['Strategy', 'Execution'],
+                      },
+                    ])
+                  }
+                  className="lando-pill"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Add Service
+                </button>
+              }
+            >
+              <div className="grid sm:grid-cols-2 gap-4">
+                <Field label="Section Label (Left)" value={content.services?.sectionLabel} onChange={(v) => setPath('services', 'sectionLabel', v)} />
+                <Field label="Section Tag (Right)" value={content.services?.sectionRight} onChange={(v) => setPath('services', 'sectionRight', v)} />
+              </div>
+              <div className="space-y-4">
+                {(content.services?.items || []).map((svc: any, i: number) => (
+                  <div key={i} className="p-5 rounded-xl bg-[#F5F5F0] border border-[#141812]/10 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#555550]">
+                        Playbook {String(i + 1).padStart(2, '0')}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPath(
+                            'services',
+                            'items',
+                            content.services.items.filter((_: any, idx: number) => idx !== i)
+                          )
+                        }
+                        className="text-red-500"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <div className="grid sm:grid-cols-3 gap-3">
+                      <Field
+                        label="Service Title"
+                        value={svc.title}
+                        onChange={(v) => {
+                          const next = [...content.services.items]
+                          next[i] = { ...next[i], title: v }
+                          setPath('services', 'items', next)
+                        }}
+                      />
+                      <Field
+                        label="Big Outcome KPI"
+                        value={svc.outcome}
+                        onChange={(v) => {
+                          const next = [...content.services.items]
+                          next[i] = { ...next[i], outcome: v }
+                          setPath('services', 'items', next)
+                        }}
+                      />
+                      <Field
+                        label="Stage Tag"
+                        value={svc.stage}
+                        onChange={(v) => {
+                          const next = [...content.services.items]
+                          next[i] = { ...next[i], stage: v }
+                          setPath('services', 'items', next)
+                        }}
+                      />
+                    </div>
+                    <Field
+                      label="Description"
+                      value={svc.desc}
+                      onChange={(v) => {
+                        const next = [...content.services.items]
+                        next[i] = { ...next[i], desc: v }
+                        setPath('services', 'items', next)
+                      }}
+                    />
+                    <TagListEditor
+                      label="Deliverable Chips"
+                      items={svc.deliverables || []}
+                      onChange={(vals) => {
+                        const next = [...content.services.items]
+                        next[i] = { ...next[i], deliverables: vals }
+                        setPath('services', 'items', next)
+                      }}
+                    />
+                  </div>
+                ))}
+              </div>
+            </AdminCard>
+          )}
+
+          {/* 7. DISCIPLINES / PILLARS */}
+          {activeSection === 'pillars' && (
+            <AdminCard
+              title="Disciplines & Strategic Pillars"
+              subtitle="4-column typographic capability matrix"
+              action={
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPath('pillars', 'items', [
+                      ...(content.pillars?.items || []),
+                      { code: 'V', title: 'New Pillar', items: ['Item 1'] },
+                    ])
+                  }
+                  className="lando-pill"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Add Pillar
+                </button>
+              }
+            >
+              <div className="grid sm:grid-cols-2 gap-4">
+                <Field label="Section Label (Left)" value={content.pillars?.sectionLabel} onChange={(v) => setPath('pillars', 'sectionLabel', v)} />
+                <Field label="Section Tag (Right)" value={content.pillars?.sectionRight} onChange={(v) => setPath('pillars', 'sectionRight', v)} />
+              </div>
+              <div className="grid sm:grid-cols-2 gap-4">
+                {(content.pillars?.items || []).map((pillar: any, i: number) => (
+                  <div key={i} className="p-4 rounded-xl bg-[#F5F5F0] border border-[#141812]/10 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#555550]">
+                        Pillar {pillar.code}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPath(
+                            'pillars',
+                            'items',
+                            content.pillars.items.filter((_: any, idx: number) => idx !== i)
+                          )
+                        }
+                        className="text-red-500"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-4 gap-2">
+                      <Field
+                        label="Code"
+                        value={pillar.code}
+                        onChange={(v) => {
+                          const next = [...content.pillars.items]
+                          next[i] = { ...next[i], code: v }
+                          setPath('pillars', 'items', next)
+                        }}
+                      />
+                      <div className="col-span-3">
+                        <Field
+                          label="Pillar Title"
+                          value={pillar.title}
+                          onChange={(v) => {
+                            const next = [...content.pillars.items]
+                            next[i] = { ...next[i], title: v }
+                            setPath('pillars', 'items', next)
+                          }}
+                        />
+                      </div>
+                    </div>
+                    <TagListEditor
+                      label="Skills / Items"
+                      items={pillar.items || []}
+                      onChange={(vals) => {
+                        const next = [...content.pillars.items]
+                        next[i] = { ...next[i], items: vals }
+                        setPath('pillars', 'items', next)
+                      }}
+                    />
+                  </div>
+                ))}
+              </div>
+            </AdminCard>
+          )}
+
+          {/* 8. GROWTH OS / WORKFLOW */}
+          {activeSection === 'workflow' && (
+            <AdminCard
+              title="Growth Operating System (Workflow)"
+              subtitle="Interactive step-by-step process with animated lime rail"
+              action={
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPath('workflow', 'phases', [
+                      ...(content.workflow?.phases || []),
+                      {
+                        num: String((content.workflow?.phases?.length || 0) + 1).padStart(2, '0'),
+                        title: 'New Step',
+                        subtitle: 'Step Heading',
+                        desc: '',
+                        deliverables: [],
+                      },
+                    ])
+                  }
+                  className="lando-pill"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Add Phase
+                </button>
+              }
+            >
+              <Field label="Section Label (Left)" value={content.workflow?.sectionLabel} onChange={(v) => setPath('workflow', 'sectionLabel', v)} />
+              <div className="space-y-4">
+                {(content.workflow?.phases || []).map((ph: any, i: number) => (
+                  <div key={i} className="p-5 rounded-xl bg-[#F5F5F0] border border-[#141812]/10 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#555550]">
+                        Phase {ph.num}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPath(
+                            'workflow',
+                            'phases',
+                            content.workflow.phases.filter((_: any, idx: number) => idx !== i)
+                          )
+                        }
+                        className="text-red-500"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <div className="grid sm:grid-cols-4 gap-3">
+                      <Field
+                        label="Num"
+                        value={ph.num}
+                        onChange={(v) => {
+                          const next = [...content.workflow.phases]
+                          next[i] = { ...next[i], num: v }
+                          setPath('workflow', 'phases', next)
+                        }}
+                      />
+                      <Field
+                        label="Tab Title"
+                        value={ph.title}
+                        onChange={(v) => {
+                          const next = [...content.workflow.phases]
+                          next[i] = { ...next[i], title: v }
+                          setPath('workflow', 'phases', next)
+                        }}
+                      />
+                      <div className="sm:col-span-2">
+                        <Field
+                          label="Subtitle Heading"
+                          value={ph.subtitle}
+                          onChange={(v) => {
+                            const next = [...content.workflow.phases]
+                            next[i] = { ...next[i], subtitle: v }
+                            setPath('workflow', 'phases', next)
+                          }}
+                        />
+                      </div>
+                    </div>
+                    <Field
+                      label="Description"
+                      value={ph.desc}
+                      multiline
+                      rows={2}
+                      onChange={(v) => {
+                        const next = [...content.workflow.phases]
+                        next[i] = { ...next[i], desc: v }
+                        setPath('workflow', 'phases', next)
+                      }}
+                    />
+                    <TagListEditor
+                      label="Deliverables"
+                      items={ph.deliverables || []}
+                      onChange={(vals) => {
+                        const next = [...content.workflow.phases]
+                        next[i] = { ...next[i], deliverables: vals }
+                        setPath('workflow', 'phases', next)
+                      }}
+                    />
+                  </div>
+                ))}
+              </div>
+            </AdminCard>
+          )}
+
+          {/* 9. TRACK RECORD / TIMELINE */}
+          {activeSection === 'timeline' && (
+            <AdminCard
+              title="Track Record (Timeline)"
+              subtitle="Career roles and education displayed in the hairline ledger"
+              action={
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPath('timeline', 'items', [
+                      ...(content.timeline?.items || []),
+                      { year: '2026', type: 'job', title: 'New Role', subtitle: 'Company', description: '' },
+                    ])
+                  }
+                  className="lando-pill"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Add Entry
+                </button>
+              }
+            >
+              <div className="grid sm:grid-cols-2 gap-4">
+                <Field label="Section Label (Left)" value={content.timeline?.sectionLabel} onChange={(v) => setPath('timeline', 'sectionLabel', v)} />
+                <Field label="Section Tag (Right)" value={content.timeline?.sectionRight} onChange={(v) => setPath('timeline', 'sectionRight', v)} />
+              </div>
+              <div className="space-y-4">
+                {(content.timeline?.items || []).map((item: any, i: number) => (
+                  <div key={i} className="p-4 rounded-xl bg-[#F5F5F0] border border-[#141812]/10 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#555550]">
+                        Entry {i + 1}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPath(
+                            'timeline',
+                            'items',
+                            content.timeline.items.filter((_: any, idx: number) => idx !== i)
+                          )
+                        }
+                        className="text-red-500"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <div className="grid sm:grid-cols-4 gap-3">
+                      <Field
+                        label="Year"
+                        value={item.year}
+                        onChange={(v) => {
+                          const next = [...content.timeline.items]
+                          next[i] = { ...next[i], year: v }
+                          setPath('timeline', 'items', next)
+                        }}
+                      />
+                      <Field
+                        label="Role / Title"
+                        value={item.title}
+                        onChange={(v) => {
+                          const next = [...content.timeline.items]
+                          next[i] = { ...next[i], title: v }
+                          setPath('timeline', 'items', next)
+                        }}
+                      />
+                      <div className="sm:col-span-2">
+                        <Field
+                          label="Company / Institute"
+                          value={item.subtitle}
+                          onChange={(v) => {
+                            const next = [...content.timeline.items]
+                            next[i] = { ...next[i], subtitle: v }
+                            setPath('timeline', 'items', next)
+                          }}
+                        />
+                      </div>
+                    </div>
+                    <Field
+                      label="Description"
+                      value={item.description}
+                      onChange={(v) => {
+                        const next = [...content.timeline.items]
+                        next[i] = { ...next[i], description: v }
+                        setPath('timeline', 'items', next)
+                      }}
+                    />
+                  </div>
+                ))}
+              </div>
+            </AdminCard>
+          )}
+
+          {/* 10. CLIENT NOTES / TESTIMONIALS */}
+          {activeSection === 'testimonials' && (
+            <AdminCard
+              title="Client Notes (Testimonials)"
+              subtitle="Toggle visibility off anytime until you add verified client quotes"
+              action={
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setPath('testimonials', 'enabled', content.testimonials?.enabled === false)}
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-[0.08em] ${
+                      content.testimonials?.enabled !== false
+                        ? 'bg-[#141812] text-[#D2FF00]'
+                        : 'bg-[#EAEAE2] text-[#555550]'
+                    }`}
+                  >
+                    {content.testimonials?.enabled !== false ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                    <span>{content.testimonials?.enabled !== false ? 'Visible' : 'Hidden'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPath('testimonials', 'items', [
+                        ...(content.testimonials?.items || []),
+                        { name: 'Client Name', role: 'Founder, Brand', text: 'Quote goes here.', profileImage: '' },
+                      ])
+                    }
+                    className="lando-pill"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Add Quote
+                  </button>
+                </div>
+              }
+            >
+              <Field label="Section Label" value={content.testimonials?.sectionLabel} onChange={(v) => setPath('testimonials', 'sectionLabel', v)} />
+              <div className="space-y-4">
+                {(content.testimonials?.items || []).map((t: any, i: number) => (
+                  <div key={i} className="p-4 rounded-xl bg-[#F5F5F0] border border-[#141812]/10 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#555550]">
+                        Quote {i + 1}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPath(
+                            'testimonials',
+                            'items',
+                            content.testimonials.items.filter((_: any, idx: number) => idx !== i)
+                          )
+                        }
+                        className="text-red-500"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <div className="grid sm:grid-cols-2 gap-3">
+                      <Field
+                        label="Client Name"
+                        value={t.name}
+                        onChange={(v) => {
+                          const next = [...content.testimonials.items]
+                          next[i] = { ...next[i], name: v }
+                          setPath('testimonials', 'items', next)
+                        }}
+                      />
+                      <Field
+                        label="Role & Brand"
+                        value={t.role}
+                        onChange={(v) => {
+                          const next = [...content.testimonials.items]
+                          next[i] = { ...next[i], role: v }
+                          setPath('testimonials', 'items', next)
+                        }}
+                      />
+                    </div>
+                    <Field
+                      label="Quote Text"
+                      value={t.text}
+                      multiline
+                      rows={2}
+                      onChange={(v) => {
+                        const next = [...content.testimonials.items]
+                        next[i] = { ...next[i], text: v }
+                        setPath('testimonials', 'items', next)
+                      }}
+                    />
+                  </div>
+                ))}
+              </div>
+            </AdminCard>
+          )}
+
+          {/* 11. FOOTER & CONTACT */}
+          {activeSection === 'contact' && (
+            <>
+              <AdminCard title="Identity & Contact Settings" subtitle="Used across Hero, Header, Footer, and Enquiry Modal">
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <Field label="Your Name" value={content.settings?.siteName} onChange={(v) => setPath('settings', 'siteName', v)} />
+                  <Field label="Site Role / Title" value={content.settings?.siteTitle} onChange={(v) => setPath('settings', 'siteTitle', v)} />
+                  <Field label="Email" value={content.settings?.email} onChange={(v) => setPath('settings', 'email', v)} />
+                  <Field label="Phone" value={content.settings?.phone} onChange={(v) => setPath('settings', 'phone', v)} />
+                </div>
+                <Field label="Location" value={content.settings?.location} onChange={(v) => setPath('settings', 'location', v)} />
+              </AdminCard>
+
+              <AdminCard title="Notched Footer Headline (3 Lines)" subtitle="Giant stacked headline centered inside the neon lime footer">
+                <div className="grid sm:grid-cols-3 gap-4">
+                  <Field label="Line 1 (White)" value={content.contact?.footerHeadline?.line1} onChange={(v) => setNested('contact', 'footerHeadline', 'line1', v)} />
+                  <Field label="Line 2 (Neon Lime)" value={content.contact?.footerHeadline?.line2} onChange={(v) => setNested('contact', 'footerHeadline', 'line2', v)} />
+                  <Field label="Line 3 (White)" value={content.contact?.footerHeadline?.line3} onChange={(v) => setNested('contact', 'footerHeadline', 'line3', v)} />
+                </div>
+              </AdminCard>
+
+              <AdminCard
+                title="Social Links"
+                subtitle="Shown under the Socials Deck, inside the Menu Drawer, and in the Footer"
+                action={
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPath('contact', 'socials', [
+                        ...(content.contact?.socials || []),
+                        { icon: 'Link', label: 'New Link', url: 'https://' },
+                      ])
+                    }
+                    className="lando-pill"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Add Link
+                  </button>
+                }
+              >
+                <div className="space-y-3">
+                  {(content.contact?.socials || []).map((s: any, i: number) => (
+                    <div key={i} className="grid sm:grid-cols-12 gap-2 items-end">
+                      <div className="sm:col-span-4">
+                        <Field
+                          label="Label"
+                          value={s.label}
+                          onChange={(v) => {
+                            const next = [...content.contact.socials]
+                            next[i] = { ...next[i], label: v }
+                            setPath('contact', 'socials', next)
+                          }}
+                        />
+                      </div>
+                      <div className="sm:col-span-7">
+                        <Field
+                          label="URL"
+                          value={s.url}
+                          onChange={(v) => {
+                            const next = [...content.contact.socials]
+                            next[i] = { ...next[i], url: v }
+                            setPath('contact', 'socials', next)
+                          }}
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPath(
+                            'contact',
+                            'socials',
+                            content.contact.socials.filter((_: any, idx: number) => idx !== i)
+                          )
+                        }
+                        className="sm:col-span-1 h-10 rounded-xl border border-red-200 bg-red-50 text-red-600 flex items-center justify-center"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </AdminCard>
+            </>
+          )}
+
+          {/* 12. BACKUP & SYNC */}
+          {activeSection === 'backup' && (
+            <AdminCard title="Backup, Restore & Sync" subtitle="Your saved content.json stays completely safe on disk">
+              <div className="grid sm:grid-cols-3 gap-4">
+                <button
+                  type="button"
+                  onClick={handleExport}
+                  className="p-5 rounded-2xl bg-[#F5F5F0] border border-[#141812]/15 hover:border-[#141812] text-left space-y-2"
+                >
+                  <Download className="w-5 h-5 text-[#141812]" />
+                  <p className="font-display font-bold uppercase text-sm">Export Backup JSON</p>
+                  <p className="text-xs text-[#555550]">Download full copy of all saved data.</p>
+                </button>
+
+                <label className="cursor-pointer p-5 rounded-2xl bg-[#F5F5F0] border border-[#141812]/15 hover:border-[#141812] text-left space-y-2">
+                  <Upload className="w-5 h-5 text-[#141812]" />
+                  <p className="font-display font-bold uppercase text-sm">Import Backup JSON</p>
+                  <p className="text-xs text-[#555550]">Restore from a downloaded backup file.</p>
+                  <input type="file" accept="application/json" onChange={handleImport} className="hidden" />
+                </label>
+
+                <button
+                  type="button"
+                  onClick={handleReloadFromFile}
+                  className="p-5 rounded-2xl bg-[#F5F5F0] border border-[#141812]/15 hover:border-[#141812] text-left space-y-2"
+                >
+                  <RefreshCw className="w-5 h-5 text-[#141812]" />
+                  <p className="font-display font-bold uppercase text-sm">Reload From Disk</p>
+                  <p className="text-xs text-[#555550]">Re-read latest `public/data/content.json`.</p>
+                </button>
+              </div>
+              <div className="p-4 rounded-xl bg-[#141812] text-white/80 text-xs leading-relaxed">
+                <span className="text-[#D2FF00] font-bold uppercase tracking-[0.12em]">Safe Local Mode:</span>{' '}
+                Clicking <strong className="text-white">Save Locally</strong> updates <code className="text-[#D2FF00]">src/data/content.json</code> and <code className="text-[#D2FF00]">public/data/content.json</code> right on your PC — without pushing to GitHub or changing your live Vercel site.
+              </div>
+            </AdminCard>
           )}
         </main>
       </div>

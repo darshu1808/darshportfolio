@@ -30,8 +30,8 @@ export default function Timeline() {
     <section className="relative w-full py-24 md:py-32 px-5 sm:px-8 lg:px-14 z-10 bg-[#F5F5F0] text-[#111112] border-t border-[#111112]/12">
       <div className="max-w-[1440px] mx-auto">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-5 mb-12 border-b border-[#111112]/12 text-[11px] font-bold uppercase tracking-[0.18em] text-[#555550]">
-          <span>06 — Track Record</span>
-          <span>Career &amp; Education</span>
+          <span>{content.timeline?.sectionLabel || '06 — Track Record'}</span>
+          <span>{content.timeline?.sectionRight || 'Career & Education'}</span>
         </div>
 
         <div className="divide-y divide-[#111112]/12 border-b border-[#111112]/12">

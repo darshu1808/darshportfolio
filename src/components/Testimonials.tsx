@@ -7,9 +7,11 @@ import { useContent } from '@/context/ContentContext'
 export default function Testimonials() {
   const { content } = useContent()
   const testimonials = content.testimonials?.items || []
+  const enabled = content.testimonials?.enabled !== false
+  const sectionLabel = content.testimonials?.sectionLabel || '07 — Client Notes'
   const [idx, setIdx] = useState(0)
 
-  if (testimonials.length === 0) return null
+  if (!enabled || testimonials.length === 0) return null
 
   const current = testimonials[idx] || testimonials[0]
   const prev = () => setIdx((i) => (i - 1 + testimonials.length) % testimonials.length)
@@ -19,7 +21,7 @@ export default function Testimonials() {
     <section className="relative w-full py-24 md:py-32 px-5 sm:px-8 lg:px-14 z-10 bg-[#F5F5F0] text-[#111112] border-t border-[#111112]/12">
       <div className="max-w-4xl mx-auto">
         <div className="flex items-center justify-between pb-5 mb-14 border-b border-[#111112]/12 text-[11px] font-bold uppercase tracking-[0.18em] text-[#555550]">
-          <span>07 — Client Notes</span>
+          <span>{sectionLabel}</span>
           <span>
             {String(idx + 1).padStart(2, '0')} / {String(testimonials.length).padStart(2, '0')}
           </span>

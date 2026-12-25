@@ -37,6 +37,19 @@ export default function Hero() {
   const roleLine3 = hasTitle ? content.hero?.title?.line3 || '' : ''
   const roleText = [roleLine1, roleLine2, roleLine3].filter(Boolean).join(' ')
 
+  const stampText = content.hero?.stampText || 'BRAND • GROWTH • STRATEGY • 2026 •'
+  const positioning =
+    content.hero?.positioning ||
+    'Turning cultural storytelling, creator launches & Meta Ads into repeatable revenue.'
+  const badge = content.hero?.badge || {
+    label: 'Flagship Result',
+    metric: '₹4L → ₹22L / MO',
+    note: '+450% revenue scale for House of Falafel across 3 outlets',
+  }
+  const primaryCta = content.hero?.cta?.primary || 'Case Study'
+  const secondaryCta = content.hero?.cta?.secondary || 'Reels'
+  const portraitSrc = content.about?.profileImage || '/darsh-portrait.png'
+
   return (
     <section
       ref={sectionRef}
@@ -79,7 +92,7 @@ export default function Hero() {
             className="relative w-[250px] sm:w-[320px] md:w-[360px] lg:w-[395px] aspect-[4/5] rounded-[28px] sm:rounded-[34px] overflow-hidden shadow-[0_34px_85px_rgba(20,24,18,0.24)] border-[3px] border-[#F5F5F0] bg-[#141812] group"
           >
             <img
-              src="/darsh-portrait.png"
+              src={portraitSrc}
               alt={siteName}
               className="w-full h-full object-cover object-top scale-[1.06] group-hover:scale-[1.11] transition-transform duration-700"
             />
@@ -122,7 +135,7 @@ export default function Hero() {
               </defs>
               <text className="fill-[#141812] text-[10.5px] font-bold uppercase tracking-[0.18em]">
                 <textPath href="#stampCircle">
-                  BRAND • GROWTH • STRATEGY • 2026 •
+                  {stampText}
                 </textPath>
               </text>
             </svg>
@@ -140,13 +153,13 @@ export default function Hero() {
         >
           <span className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#555550]">
             <span className="w-2 h-2 rounded-full bg-[#D2FF00] border border-[#141812] animate-pulse" />
-            Flagship Result
+            {badge.label}
           </span>
           <span className="font-display font-bold text-lg uppercase leading-none tracking-[-0.02em] text-[#141812] mt-0.5">
-            ₹4L → ₹22L / MO
+            {badge.metric}
           </span>
           <span className="text-[11px] text-[#555550] leading-snug">
-            +450% revenue scale for House of Falafel across 3 outlets
+            {badge.note}
           </span>
         </motion.div>
 
@@ -162,12 +175,12 @@ export default function Hero() {
             {roleText}
           </h1>
           <p className="text-[11px] text-[#555550] leading-snug">
-            Turning cultural storytelling, creator launches &amp; Meta Ads into repeatable revenue.
+            {positioning}
           </p>
           <div className="flex items-center gap-2 pt-0.5">
             <MagneticWrap>
               <Link href="/projects" className="lando-pill shadow-md">
-                <span>Case Study</span>
+                <span>{primaryCta}</span>
                 <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" />
               </Link>
             </MagneticWrap>
@@ -187,18 +200,18 @@ export default function Hero() {
             {roleText}
           </h1>
           <p className="text-xs text-[#555550]">
-            ₹4L → ₹22L/mo brand scale • Creator launches • Meta Ads
+            {badge.metric} • {badge.label}
           </p>
           <div className="flex items-center gap-2.5 pt-1">
             <Link href="/projects" className="lando-pill">
-              <span>Case Study</span>
+              <span>{primaryCta}</span>
               <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" />
             </Link>
             <button
               onClick={() => document.getElementById('socials')?.scrollIntoView({ behavior: 'smooth' })}
               className="inline-flex items-center gap-1.5 rounded-lg border border-[#111112]/30 px-4 py-3 text-xs font-bold uppercase tracking-[0.06em]"
             >
-              <span>Reels</span>
+              <span>{secondaryCta}</span>
             </button>
           </div>
         </div>

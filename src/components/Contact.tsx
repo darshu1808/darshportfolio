@@ -23,6 +23,13 @@ export default function Contact({ id }: ContactProps) {
   const brands = (content.brands?.items || []).filter((b: any) => b?.name)
   const socials = content.contact?.socials || []
 
+  const footerHeadline = content.contact?.footerHeadline || {
+    line1: 'ALWAYS',
+    line2: 'SCALING',
+    line3: 'BRANDS',
+  }
+  const portraitSrc = content.about?.profileImage || '/darsh-portrait.png'
+
   const pages = [
     { label: 'HOME', href: '/' },
     { label: 'ABOUT', href: '/#about' },
@@ -100,17 +107,17 @@ export default function Contact({ id }: ContactProps) {
                 </p>
 
                 <h2 className="font-display font-bold uppercase text-[clamp(2.2rem,4.8vw,3.9rem)] leading-[0.93] tracking-[-0.035em] text-white select-none z-10">
-                  ALWAYS
+                  {footerHeadline.line1 || 'ALWAYS'}
                   <br />
-                  <span className="text-[#D2FF00]">SCALING</span>
+                  <span className="text-[#D2FF00]">{footerHeadline.line2 || 'SCALING'}</span>
                   <br />
-                  BRANDS
+                  {footerHeadline.line3 || 'BRANDS'}
                 </h2>
 
                 {/* Centered Portrait cleanly below headline so every letter stays crisp */}
                 <div className="relative mt-5 sm:mt-6 w-36 h-36 sm:w-48 sm:h-48 rounded-full overflow-hidden border-[4px] border-[#D2FF00] bg-[#141812] shadow-[0_20px_50px_rgba(0,0,0,0.45)] z-20">
                   <img
-                    src="/darsh-portrait.png"
+                    src={portraitSrc}
                     alt={siteName}
                     className="w-full h-full object-cover object-top scale-105"
                   />

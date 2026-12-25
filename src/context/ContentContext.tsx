@@ -1,31 +1,29 @@
 'use client'
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react'
 import defaultContent from '@/data/content.json'
+import { mergeWithDefaults } from '@/lib/cmsDefaults'
 
 interface ContentContextType {
-  content: typeof defaultContent
+  content: any
   loading: boolean
 }
 
 const ContentContext = createContext<ContentContextType>({
-  content: defaultContent,
-  loading: true
+  content: mergeWithDefaults(defaultContent),
+  loading: true,
 })
 
 export function ContentProvider({ children }: { children: ReactNode }) {
-  const [content, setContent] = useState<typeof defaultContent>(defaultContent)
+  const [content, setContent] = useState<any>(() => mergeWithDefaults(defaultContent))
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    // Always start with default content to prevent crash/flash
-    setContent(defaultContent)
-
     try {
       const savedContent = localStorage.getItem('portfolioContent')
       if (savedContent && typeof savedContent === 'string') {
         const parsed = JSON.parse(savedContent)
         if (parsed && typeof parsed === 'object' && parsed.hero && parsed.hero.title) {
-          setContent(parsed)
+          setContent(mergeWithDefaults(parsed))
         }
       }
     } catch (e) {
@@ -40,8 +38,13 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       })
       .then((latest) => {
         if (latest && latest.hero && latest.hero.title) {
-          setContent(latest)
-          localStorage.setItem('portfolioContent', JSON.stringify(latest))
+          const merged = mergeWithDefaults(latest)
+          setContent(merged)
+          try {
+            localStorage.setItem('portfolioContent', JSON.stringify(latest))
+          } catch {
+            // ignore quota errors
+          }
         }
       })
       .catch(() => {

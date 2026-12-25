@@ -110,7 +110,11 @@ export default function ContentShowcase() {
     return map[slot] || map[0]
   }
 
-  const firstName = content.settings?.siteName?.split(' ')[0] || 'Darsh'
+  const titleTop = (content as any).contentShowcase?.titleTop || "WHAT'S UP"
+  const titleBottom = (content as any).contentShowcase?.titleBottom || 'on socials'
+  const followText =
+    (content as any).contentShowcase?.followText ||
+    `Follow ${content.settings?.siteName?.split(' ')[0] || 'Darsh'} on social media`
 
   return (
     <section
@@ -129,10 +133,10 @@ export default function ContentShowcase() {
           className="text-center mb-12 md:mb-16"
         >
           <h2 className="font-display font-bold uppercase text-[clamp(2.2rem,4.8vw,4rem)] leading-[0.96] tracking-[-0.03em] text-[#141812]">
-            WHAT&apos;S UP
+            {titleTop}
             <br />
             <span className="font-editorial italic font-normal normal-case text-[1.06em] tracking-tight">
-              on socials
+              {titleBottom}
             </span>
           </h2>
         </motion.div>
@@ -247,7 +251,7 @@ export default function ContentShowcase() {
 
         <div className="text-center mt-10 md:mt-14 space-y-4">
           <p className="font-editorial text-2xl sm:text-3xl md:text-[2.1rem] text-[#141812]">
-            Follow {firstName} on social media
+            {followText}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-10">
             {socials.map((s: any, i: number) => (
