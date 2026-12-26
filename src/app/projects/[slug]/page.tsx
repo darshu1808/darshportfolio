@@ -56,9 +56,9 @@ function SocialFanDeck({
   const [touchEndX, setTouchEndX] = useState<number | null>(null)
 
   const total = items.length
-  // Always keep fanned layouts mathematically symmetric around center:
-  // 1 -> [0], 2 -> balanced side-by-side pair, 3 or 4 -> [-1, 0, +1], 5+ -> [-2, -1, 0, +1, +2]
-  const visibleCount = variant === 'horizontal' ? (total >= 3 ? 3 : total) : total >= 5 ? 5 : total >= 3 ? 3 : total
+  // Universal rule for ALL media types (vertical reels, horizontal films, creatives):
+  // 1 -> single centered, 2 -> balanced side-by-side pair, 3-4 -> 1L/1C/1R, 5+ -> 2L/1C/2R
+  const visibleCount = total >= 5 ? 5 : total >= 3 ? 3 : total
 
   const fannedCards = useMemo(() => {
     if (total === 0) return []
@@ -83,9 +83,11 @@ function SocialFanDeck({
   const getFanStyle = (slot: number) => {
     if (variant === 'horizontal') {
       const map: Record<number, { x: string; y: number; rotate: number; scale: number; z: number }> = {
-        [-1]: { x: '-58%', y: 20, rotate: -6, scale: 0.84, z: 16 },
+        [-2]: { x: '-96%', y: 44, rotate: -10, scale: 0.68, z: 10 },
+        [-1]: { x: '-54%', y: 16, rotate: -5, scale: 0.84, z: 22 },
         [0]: { x: '0%', y: -6, rotate: 0, scale: 1.02, z: 32 },
-        [1]: { x: '58%', y: 20, rotate: 6, scale: 0.84, z: 18 },
+        [1]: { x: '54%', y: 16, rotate: 5, scale: 0.84, z: 22 },
+        [2]: { x: '96%', y: 44, rotate: 10, scale: 0.68, z: 10 },
       }
       return map[slot] || map[0]
     }

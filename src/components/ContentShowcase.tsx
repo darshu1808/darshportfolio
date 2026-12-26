@@ -148,7 +148,51 @@ export default function ContentShowcase() {
           </h2>
         </motion.div>
 
-        {total > 0 && (
+        {total === 2 ? (
+          <div className="mx-auto grid sm:grid-cols-2 gap-6 sm:gap-8 items-center justify-center max-w-2xl px-2 sm:px-6 my-4 sm:my-6">
+            {cards.map((card, i) => (
+              <motion.div
+                key={card.id}
+                onClick={() => setLightboxItem(card)}
+                initial={false}
+                animate={{ rotate: i === 0 ? -2.5 : 2.5, y: i === 0 ? 4 : -4 }}
+                whileHover={{ rotate: 0, y: -12, scale: 1.03, zIndex: 20 }}
+                transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+                className={`relative w-full aspect-[9/16] rounded-[22px] sm:rounded-[26px] overflow-hidden cursor-pointer bg-[#141812] shadow-[0_26px_60px_rgba(20,24,18,0.22)] border-2 hover:border-[#D2FF00] ${
+                  i === 0 ? 'border-[#D2FF00]' : 'border-white'
+                }`}
+              >
+                {card.type === 'video' ? (
+                  <video
+                    src={card.url}
+                    poster={getCloudinaryPoster(card.url)}
+                    muted
+                    loop
+                    playsInline
+                    preload="metadata"
+                    onMouseEnter={(e) => e.currentTarget.play().catch(() => {})}
+                    onMouseLeave={(e) => e.currentTarget.pause()}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <img
+                    src={card.url}
+                    alt={card.caption || 'Social creative'}
+                    loading="lazy"
+                    className="w-full h-full object-cover"
+                  />
+                )}
+                {card.type === 'video' && (
+                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <div className="w-14 h-14 rounded-full bg-[#D2FF00] text-[#111112] flex items-center justify-center shadow-xl">
+                      <Play className="w-5 h-5 ml-0.5 fill-[#111112]" />
+                    </div>
+                  </div>
+                )}
+              </motion.div>
+            ))}
+          </div>
+        ) : total > 0 && (
           <motion.div
             style={{ scaleX: fanSpread }}
             className="relative h-[360px] sm:h-[430px] md:h-[500px] flex items-center justify-center my-4 sm:my-6 origin-center"
@@ -237,7 +281,7 @@ export default function ContentShowcase() {
           </motion.div>
         )}
 
-        {total > 1 && (
+        {total > 2 && (
           <div className="flex sm:hidden items-center justify-center gap-4 mt-6 mb-4">
             <button
               onClick={() => setActiveOffset((p) => (p - 1 + total) % total)}
