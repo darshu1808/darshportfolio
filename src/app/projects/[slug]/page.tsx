@@ -56,24 +56,22 @@ function SocialFanDeck({
   const [touchEndX, setTouchEndX] = useState<number | null>(null)
 
   const total = items.length
-  const visibleCount = Math.min(variant === 'horizontal' ? 3 : 5, total)
+  // Always keep fanned layouts mathematically symmetric around center:
+  // 1 -> [0], 2 -> balanced side-by-side pair, 3 or 4 -> [-1, 0, +1], 5+ -> [-2, -1, 0, +1, +2]
+  const visibleCount = variant === 'horizontal' ? (total >= 3 ? 3 : total) : total >= 5 ? 5 : total >= 3 ? 3 : total
 
   const fannedCards = useMemo(() => {
     if (total === 0) return []
-    const result: Array<{ item: DeckItem; slot: number }> = []
-    if (total === 1) {
-      return [{ item: items[0], slot: 0 }]
-    }
+    if (total === 1) return [{ item: items[0], slot: 0 }]
     if (total === 2) {
-      const curr = activeOffset % total
-      const next = (activeOffset + 1) % total
       return [
-        { item: items[next], slot: 1 },
-        { item: items[curr], slot: 0 },
+        { item: items[0], slot: -1 },
+        { item: items[1], slot: 1 },
       ]
     }
+    const result: Array<{ item: DeckItem; slot: number }> = []
     const half = Math.floor(visibleCount / 2)
-    for (let s = -half; s < visibleCount - half; s++) {
+    for (let s = -half; s <= half; s++) {
       const idx = (activeOffset + s + total * 10) % total
       result.push({ item: items[idx], slot: s })
     }
@@ -85,18 +83,18 @@ function SocialFanDeck({
   const getFanStyle = (slot: number) => {
     if (variant === 'horizontal') {
       const map: Record<number, { x: string; y: number; rotate: number; scale: number; z: number }> = {
-        [-1]: { x: '-62%', y: 24, rotate: -6, scale: 0.84, z: 16 },
+        [-1]: { x: '-58%', y: 20, rotate: -6, scale: 0.84, z: 16 },
         [0]: { x: '0%', y: -6, rotate: 0, scale: 1.02, z: 32 },
-        [1]: { x: '62%', y: 24, rotate: 6, scale: 0.84, z: 18 },
+        [1]: { x: '58%', y: 20, rotate: 6, scale: 0.84, z: 18 },
       }
       return map[slot] || map[0]
     }
     const map: Record<number, { x: string; y: number; rotate: number; scale: number; z: number }> = {
-      [-2]: { x: '-160%', y: 56, rotate: -15, scale: 0.78, z: 10 },
-      [-1]: { x: '-82%', y: 12, rotate: -7, scale: 0.92, z: 22 },
+      [-2]: { x: '-148%', y: 52, rotate: -14, scale: 0.78, z: 10 },
+      [-1]: { x: '-78%', y: 14, rotate: -7, scale: 0.91, z: 22 },
       [0]: { x: '0%', y: -6, rotate: 0, scale: 1.03, z: 32 },
-      [1]: { x: '82%', y: 16, rotate: 8, scale: 0.93, z: 24 },
-      [2]: { x: '160%', y: 52, rotate: 16, scale: 0.79, z: 12 },
+      [1]: { x: '78%', y: 14, rotate: 7, scale: 0.91, z: 22 },
+      [2]: { x: '148%', y: 52, rotate: 14, scale: 0.78, z: 10 },
     }
     return map[slot] || map[0]
   }
@@ -107,7 +105,7 @@ function SocialFanDeck({
   }
   const onTouchMove = (e: React.TouchEvent) => setTouchEndX(e.targetTouches[0].clientX)
   const onTouchEnd = () => {
-    if (touchStartX === null || touchEndX === null) return
+    if (touchStartX === null || touchEndX === null || total <= 2) return
     const dist = touchStartX - touchEndX
     if (dist > 40) setActiveOffset((p) => (p + 1) % total)
     else if (dist < -40) setActiveOffset((p) => (p - 1 + total) % total)
@@ -115,14 +113,14 @@ function SocialFanDeck({
 
   const frameSize =
     variant === 'horizontal'
-      ? 'w-[280px] sm:w-[430px] md:w-[540px] h-[162px] sm:h-[244px] md:h-[306px]'
+      ? 'w-[270px] sm:w-[410px] md:w-[500px] h-[156px] sm:h-[234px] md:h-[284px]'
       : variant === 'portrait'
-        ? 'w-[215px] sm:w-[255px] md:w-[285px] h-[270px] sm:h-[320px] md:h-[360px]'
-        : 'w-[195px] sm:w-[228px] md:w-[258px] h-[325px] sm:h-[390px] md:h-[448px]'
+        ? 'w-[215px] sm:w-[250px] md:w-[278px] h-[270px] sm:h-[314px] md:h-[348px]'
+        : 'w-[195px] sm:w-[228px] md:w-[254px] h-[325px] sm:h-[390px] md:h-[442px]'
 
   const stageHeight =
     variant === 'horizontal'
-      ? 'h-[230px] sm:h-[320px] md:h-[380px]'
+      ? 'h-[230px] sm:h-[315px] md:h-[370px]'
       : variant === 'portrait'
         ? 'h-[330px] sm:h-[390px] md:h-[430px]'
         : 'h-[365px] sm:h-[440px] md:h-[510px]'
@@ -138,14 +136,14 @@ function SocialFanDeck({
         <div className="lime-bottom-glow absolute inset-x-0 bottom-0 h-[55%] pointer-events-none" />
       )}
 
-      <div className="max-w-6xl mx-auto relative z-10">
+      <div className="max-w-7xl mx-auto relative z-10">
         {/* Clean "WHAT'S UP / on socials" Headline Style — Zero extra text */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.55 }}
-          className="text-center mb-10 md:mb-14"
+          className="text-center mb-12 md:mb-16"
         >
           <h2 className="font-display font-bold uppercase text-[clamp(2.1rem,4.6vw,3.8rem)] leading-[0.95] tracking-[-0.03em] text-[#141812]">
             {titleTop}
@@ -156,55 +154,31 @@ function SocialFanDeck({
           </h2>
         </motion.div>
 
-        {/* Fanned Card Stage */}
-        <div className={`relative ${stageHeight} flex items-center justify-center`}>
-          {total > 1 && (
-            <>
-              <button
-                onClick={() => setActiveOffset((p) => (p - 1 + total) % total)}
-                aria-label="Previous"
-                className="flex absolute left-0 sm:left-2 md:left-4 z-40 w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#F5F5F0] hover:bg-[#141812] border border-[#111112]/20 text-[#111112] hover:text-[#D2FF00] items-center justify-center shadow-lg transition-all hover:scale-105"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-              <button
-                onClick={() => setActiveOffset((p) => (p + 1) % total)}
-                aria-label="Next"
-                className="flex absolute right-0 sm:right-2 md:right-4 z-40 w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#F5F5F0] hover:bg-[#141812] border border-[#111112]/20 text-[#111112] hover:text-[#D2FF00] items-center justify-center shadow-lg transition-all hover:scale-105"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            </>
-          )}
-
-          <div className={`relative ${frameSize}`}>
-            {fannedCards.map(({ item, slot }) => {
-              const pos = getFanStyle(slot)
-              const isCenter = slot === 0
+        {/* Special 100% Symmetric Layout when total === 2 (zero empty left hole, zero arrow collision) */}
+        {total === 2 ? (
+          <div
+            className={`mx-auto grid sm:grid-cols-2 gap-6 sm:gap-8 items-center justify-center px-2 sm:px-6 ${
+              variant === 'horizontal' ? 'max-w-5xl' : 'max-w-2xl'
+            }`}
+          >
+            {items.map((item, i) => {
+              const tilt = i === 0 ? -2.5 : 2.5
               return (
                 <motion.div
-                  key={`${item.id}-${slot}`}
-                  onClick={() => {
-                    if (isCenter) onOpen(item)
-                    else setActiveOffset((p) => (p + slot + total) % total)
-                  }}
+                  key={item.id}
+                  onClick={() => onOpen(item)}
                   initial={false}
-                  animate={{
-                    x: pos.x,
-                    y: pos.y,
-                    rotate: pos.rotate,
-                    scale: pos.scale,
-                    zIndex: pos.z,
-                  }}
-                  whileHover={{
-                    y: pos.y - 20,
-                    rotate: isCenter ? 0 : pos.rotate * 0.35,
-                    scale: pos.scale * 1.05,
-                    zIndex: 45,
-                  }}
-                  transition={{ type: 'spring', stiffness: 250, damping: 24 }}
-                  className={`absolute inset-0 rounded-[22px] sm:rounded-[26px] overflow-hidden cursor-pointer bg-[#141812] shadow-[0_26px_60px_rgba(20,24,18,0.24)] border-2 ${
-                    isCenter ? 'border-[#D2FF00]' : 'border-white'
+                  animate={{ rotate: tilt, y: i === 0 ? 4 : -4 }}
+                  whileHover={{ rotate: 0, y: -12, scale: 1.03, zIndex: 20 }}
+                  transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+                  className={`relative w-full rounded-[22px] sm:rounded-[26px] overflow-hidden cursor-pointer bg-[#141812] shadow-[0_26px_60px_rgba(20,24,18,0.22)] border-2 hover:border-[#D2FF00] ${
+                    i === 0 ? 'border-[#D2FF00]' : 'border-white'
+                  } ${
+                    variant === 'horizontal'
+                      ? 'aspect-video'
+                      : variant === 'portrait'
+                        ? 'aspect-[4/5]'
+                        : 'aspect-[9/16]'
                   }`}
                 >
                   {item.type === 'video' ? (
@@ -214,7 +188,7 @@ function SocialFanDeck({
                       muted
                       loop
                       playsInline
-                      preload={isCenter ? 'metadata' : 'none'}
+                      preload="metadata"
                       onMouseEnter={(e) => e.currentTarget.play().catch(() => {})}
                       onMouseLeave={(e) => e.currentTarget.pause()}
                       className="w-full h-full object-cover"
@@ -227,8 +201,7 @@ function SocialFanDeck({
                       className="w-full h-full object-cover"
                     />
                   )}
-
-                  {item.type === 'video' && isCenter && (
+                  {item.type === 'video' && (
                     <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                       <div className="w-14 h-14 rounded-full bg-[#D2FF00] text-[#111112] flex items-center justify-center shadow-xl">
                         <Play className="w-5 h-5 ml-0.5 fill-[#111112]" />
@@ -239,7 +212,92 @@ function SocialFanDeck({
               )
             })}
           </div>
-        </div>
+        ) : (
+          /* Symmetric Odd-Count Fanned Card Stage (1, 3, or 5 visible cards) */
+          <div className={`relative ${stageHeight} flex items-center justify-center px-10 sm:px-16`}>
+            {total > 1 && (
+              <>
+                <button
+                  onClick={() => setActiveOffset((p) => (p - 1 + total) % total)}
+                  aria-label="Previous"
+                  className="flex absolute left-0 sm:left-2 z-40 w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#F5F5F0] hover:bg-[#141812] border border-[#111112]/20 text-[#111112] hover:text-[#D2FF00] items-center justify-center shadow-lg transition-all hover:scale-105"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+                <button
+                  onClick={() => setActiveOffset((p) => (p + 1) % total)}
+                  aria-label="Next"
+                  className="flex absolute right-0 sm:right-2 z-40 w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#F5F5F0] hover:bg-[#141812] border border-[#111112]/20 text-[#111112] hover:text-[#D2FF00] items-center justify-center shadow-lg transition-all hover:scale-105"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              </>
+            )}
+
+            <div className={`relative ${frameSize}`}>
+              {fannedCards.map(({ item, slot }) => {
+                const pos = getFanStyle(slot)
+                const isCenter = slot === 0
+                return (
+                  <motion.div
+                    key={`${item.id}-${slot}`}
+                    onClick={() => {
+                      if (isCenter) onOpen(item)
+                      else setActiveOffset((p) => (p + slot + total) % total)
+                    }}
+                    initial={false}
+                    animate={{
+                      x: pos.x,
+                      y: pos.y,
+                      rotate: pos.rotate,
+                      scale: pos.scale,
+                      zIndex: pos.z,
+                    }}
+                    whileHover={{
+                      y: pos.y - 20,
+                      rotate: isCenter ? 0 : pos.rotate * 0.35,
+                      scale: pos.scale * 1.05,
+                      zIndex: 45,
+                    }}
+                    transition={{ type: 'spring', stiffness: 250, damping: 24 }}
+                    className={`absolute inset-0 rounded-[22px] sm:rounded-[26px] overflow-hidden cursor-pointer bg-[#141812] shadow-[0_26px_60px_rgba(20,24,18,0.24)] border-2 ${
+                      isCenter ? 'border-[#D2FF00]' : 'border-white'
+                    }`}
+                  >
+                    {item.type === 'video' ? (
+                      <video
+                        src={item.url}
+                        poster={getCloudinaryPoster(item.url)}
+                        muted
+                        loop
+                        playsInline
+                        preload={isCenter ? 'metadata' : 'none'}
+                        onMouseEnter={(e) => e.currentTarget.play().catch(() => {})}
+                        onMouseLeave={(e) => e.currentTarget.pause()}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <img
+                        src={item.url}
+                        alt={item.caption || ''}
+                        loading="lazy"
+                        className="w-full h-full object-cover"
+                      />
+                    )}
+
+                    {item.type === 'video' && isCenter && (
+                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <div className="w-14 h-14 rounded-full bg-[#D2FF00] text-[#111112] flex items-center justify-center shadow-xl">
+                          <Play className="w-5 h-5 ml-0.5 fill-[#111112]" />
+                        </div>
+                      </div>
+                    )}
+                  </motion.div>
+                )
+              })}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )

@@ -84,13 +84,20 @@ export default function ContentShowcase() {
   }, [content])
 
   const total = cards.length
-  const visibleCount = Math.min(5, total)
+  const visibleCount = total >= 5 ? 5 : total >= 3 ? 3 : total
 
   const fannedCards = useMemo(() => {
     if (total === 0) return []
     const result: Array<{ card: MediaCard; slot: number }> = []
+    if (total === 1) return [{ card: cards[0], slot: 0 }]
+    if (total === 2) {
+      return [
+        { card: cards[0], slot: -1 },
+        { card: cards[1], slot: 1 },
+      ]
+    }
     const half = Math.floor(visibleCount / 2)
-    for (let s = -half; s < visibleCount - half; s++) {
+    for (let s = -half; s <= half; s++) {
       const idx = (activeOffset + s + total * 10) % total
       result.push({ card: cards[idx], slot: s })
     }
