@@ -250,7 +250,7 @@
     "tagline": "Testimonials",
     "title": "Client Success",
     "items": [],
-    "enabled": true,
+    "enabled": false,
     "sectionLabel": "07 — Client Notes"
   },
   "workflow": {
