@@ -249,29 +249,7 @@
   "testimonials": {
     "tagline": "Testimonials",
     "title": "Client Success",
-    "items": [
-      {
-        "name": "Sarah J.",
-        "role": "Founder, Aura",
-        "text": "Darsh completely transformed our social presence.",
-        "gradient": "from-[#00C2FF] to-[#6D5EF3]",
-        "profileImage": ""
-      },
-      {
-        "name": "Michael T.",
-        "role": "CMO, Nexus",
-        "text": "The AI workflow integration saved our team 20 hours a week.",
-        "gradient": "from-[#6D5EF3] to-[#00C2FF]",
-        "profileImage": ""
-      },
-      {
-        "name": "Elena R.",
-        "role": "Director, TechNova",
-        "text": "Our launch reached over a million people organically.",
-        "gradient": "from-[#00C2FF] to-[#6D5EF3]",
-        "profileImage": ""
-      }
-    ],
+    "items": [],
     "enabled": true,
     "sectionLabel": "07 — Client Notes"
   },
