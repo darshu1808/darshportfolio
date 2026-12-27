@@ -1173,8 +1173,8 @@ export default function AdminPanel() {
               </AdminCard>
 
               <AdminCard
-                title={`Extra Social Reels (${(content.contentShowcase?.verticalReels || []).length})`}
-                subtitle="Merged automatically with reels from your Projects inside the fanned deck"
+                title={`Vertical Reels (${(content.contentShowcase?.verticalReels || []).length})`}
+                subtitle="Shown exclusively in the Home Page WHAT'S UP on socials fanned deck (no posts or horizontal videos)"
                 action={
                   <label className="cursor-pointer lando-pill">
                     {bulkUploading === 'sc-v' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}

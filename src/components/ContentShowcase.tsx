@@ -35,50 +35,16 @@ export default function ContentShowcase() {
   // Spread factor: cards smoothly fan open from tight stack as user scrolls in
   const fanSpread = useTransform(scrollYProgress, [0, 0.85], [0.22, 1])
 
+  // ONLY vertical reels from contentShowcase.verticalReels — NO posts, NO horizontal videos, NO project gallery images
   const cards = useMemo<MediaCard[]>(() => {
     const collected: MediaCard[] = []
     const showcase = (content as any).contentShowcase || {}
 
     ;(showcase.verticalReels || []).forEach((r: any, i: number) => {
       const url = typeof r === 'string' ? r : r?.url
-      if (url) collected.push({ id: `sc-v-${i}`, url, type: 'video', caption: r?.caption })
-    })
-    ;(showcase.verticalPosts || []).forEach((p: any, i: number) => {
-      const url = typeof p === 'string' ? p : p?.url
-      if (url) {
-        collected.push({
-          id: `sc-p-${i}`,
-          url,
-          type: p?.type === 'video' ? 'video' : 'image',
-          caption: p?.caption,
-        })
+      if (url && !collected.some((c) => c.url === url)) {
+        collected.push({ id: `sc-v-${i}`, url, type: 'video', caption: r?.caption })
       }
-    })
-    ;((content as any).projects?.items || []).forEach((proj: any) => {
-      const slug = proj.slug || proj.id
-      ;(proj.verticalReels || []).forEach((r: any, i: number) => {
-        const url = typeof r === 'string' ? r : r?.url
-        if (url && !collected.some((c) => c.url === url)) {
-          collected.push({
-            id: `pr-${slug}-v-${i}`,
-            url,
-            type: 'video',
-            caption: r?.caption || proj.title,
-            projectSlug: slug,
-          })
-        }
-      })
-      ;(proj.gallery || []).forEach((img: string, i: number) => {
-        if (img && !collected.some((c) => c.url === img)) {
-          collected.push({
-            id: `pr-${slug}-g-${i}`,
-            url: img,
-            type: 'image',
-            caption: proj.title,
-            projectSlug: slug,
-          })
-        }
-      })
     })
     return collected
   }, [content])
@@ -163,17 +129,34 @@ export default function ContentShowcase() {
                 }`}
               >
                 {card.type === 'video' ? (
-                  <video
-                    src={card.url}
-                    poster={getCloudinaryPoster(card.url)}
-                    muted
-                    loop
-                    playsInline
-                    preload="metadata"
-                    onMouseEnter={(e) => e.currentTarget.play().catch(() => {})}
-                    onMouseLeave={(e) => e.currentTarget.pause()}
-                    className="w-full h-full object-cover"
-                  />
+                  <>
+                    {getCloudinaryPoster(card.url) && (
+                      <img
+                        src={getCloudinaryPoster(card.url)}
+                        alt={card.caption || 'Vertical reel'}
+                        loading="lazy"
+                        className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+                      />
+                    )}
+                    <video
+                      src={card.url}
+                      poster={getCloudinaryPoster(card.url)}
+                      muted
+                      loop
+                      playsInline
+                      preload="none"
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.opacity = '1'
+                        e.currentTarget.play().catch(() => {})
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.pause()
+                        e.currentTarget.style.opacity = '0'
+                      }}
+                      style={{ opacity: 0 }}
+                      className="relative z-10 w-full h-full object-cover transition-opacity duration-200"
+                    />
+                  </>
                 ) : (
                   <img
                     src={card.url}
@@ -183,7 +166,7 @@ export default function ContentShowcase() {
                   />
                 )}
                 {card.type === 'video' && (
-                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                  <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
                     <div className="w-14 h-14 rounded-full bg-[#D2FF00] text-[#111112] flex items-center justify-center shadow-xl">
                       <Play className="w-5 h-5 ml-0.5 fill-[#111112]" />
                     </div>
@@ -247,17 +230,34 @@ export default function ContentShowcase() {
                     }`}
                   >
                     {card.type === 'video' ? (
-                      <video
-                        src={card.url}
-                        poster={getCloudinaryPoster(card.url)}
-                        muted
-                        loop
-                        playsInline
-                        preload={isCenter ? 'metadata' : 'none'}
-                        onMouseEnter={(e) => e.currentTarget.play().catch(() => {})}
-                        onMouseLeave={(e) => e.currentTarget.pause()}
-                        className="w-full h-full object-cover"
-                      />
+                      <>
+                        {getCloudinaryPoster(card.url) && (
+                          <img
+                            src={getCloudinaryPoster(card.url)}
+                            alt={card.caption || 'Vertical reel'}
+                            loading="lazy"
+                            className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+                          />
+                        )}
+                        <video
+                          src={card.url}
+                          poster={getCloudinaryPoster(card.url)}
+                          muted
+                          loop
+                          playsInline
+                          preload="none"
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.opacity = '1'
+                            e.currentTarget.play().catch(() => {})
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.pause()
+                            e.currentTarget.style.opacity = '0'
+                          }}
+                          style={{ opacity: 0 }}
+                          className="relative z-10 w-full h-full object-cover transition-opacity duration-200"
+                        />
+                      </>
                     ) : (
                       <img
                         src={card.url}
@@ -267,13 +267,13 @@ export default function ContentShowcase() {
                       />
                     )}
 
-                    {card.type === 'video' && isCenter && (
-                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                        <div className="w-14 h-14 rounded-full bg-[#D2FF00] text-[#111112] flex items-center justify-center shadow-xl">
-                          <Play className="w-5 h-5 ml-0.5 fill-[#111112]" />
-                        </div>
+                  {card.type === 'video' && isCenter && (
+                    <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
+                      <div className="w-14 h-14 rounded-full bg-[#D2FF00] text-[#111112] flex items-center justify-center shadow-xl">
+                        <Play className="w-5 h-5 ml-0.5 fill-[#111112]" />
                       </div>
-                    )}
+                    </div>
+                  )}
                   </motion.div>
                 )
               })}
